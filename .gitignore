@@ -1,0 +1,58 @@
+# build output
+dist/
+
+# generated types & runtime sessions
+.astro/
+.sessions/
+
+# dependencies
+node_modules/
+
+# logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+firebase-debug.log*
+firestore-debug.log*
+
+# environment variables & local overrides
+.env
+.env.*
+!.env.example
+*.local
+
+# secret keys, certificates & credentials
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.cer
+*.der
+*.jks
+*.keystore
+*.secret
+*.secrets
+secrets/
+credentials.json
+client_secret*.json
+*serviceAccount*.json
+*service-account*.json
+serviceAccountKey.json
+firebase-adminsdk-*.json
+
+# firebase config & local cache
+firebase-applet-config.json
+google-services.json
+GoogleService-Info.plist
+.firebase/
+
+# local uploaded media & internal workspace data
+data/
+.aistudio/
+
+# OS & editor files
+.DS_Store
+.idea/
+

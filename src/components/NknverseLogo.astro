@@ -1,0 +1,87 @@
+---
+interface Props {
+  size?: 'sm' | 'md' | 'lg';
+  showDescriptor?: boolean;
+}
+
+const { size = 'md', showDescriptor = false } = Astro.props;
+
+const boxSizes = {
+  sm: 'h-8 w-8',
+  md: 'h-9 w-9',
+  lg: 'h-11 w-11',
+};
+
+const wordSizes = {
+  sm: 'text-base',
+  md: 'text-lg',
+  lg: 'text-xl',
+};
+---
+
+<span class="inline-flex items-center gap-3 select-none">
+  <span
+    class:list={[
+      'relative inline-flex shrink-0 items-center justify-center rounded-xl border border-white/12 bg-[#121A2B] shadow-inner shadow-black/40',
+      boxSizes[size],
+    ]}
+    aria-hidden="true"
+  >
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 64 64"
+      fill="none"
+      class="h-[78%] w-[78%]"
+    >
+      <ellipse
+        cx="32"
+        cy="32"
+        rx="24"
+        ry="11"
+        transform="rotate(-24 32 32)"
+        stroke="url(#nkn-logo-grad)"
+        stroke-width="3"
+        stroke-linecap="round"
+      />
+      <path
+        d="M20 45V19L44 45V19"
+        stroke="#E9F1FF"
+        stroke-width="4.4"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+      <circle cx="50" cy="20" r="3.4" fill="#35C8FF" />
+      <defs>
+        <linearGradient
+          id="nkn-logo-grad"
+          x1="8"
+          y1="32"
+          x2="56"
+          y2="32"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop stop-color="#635BFF" />
+          <stop offset="1" stop-color="#35C8FF" />
+        </linearGradient>
+      </defs>
+    </svg>
+  </span>
+
+  <span class="flex flex-col leading-none">
+    <span
+      class:list={[
+        'font-display font-extrabold tracking-[0.12em] text-[#E9F1FF] whitespace-nowrap',
+        wordSizes[size],
+      ]}
+    >
+      NKN<span class="text-[#35C8FF]">VERSE</span>
+    </span>
+    {
+      showDescriptor && (
+        <span class="mt-1 font-mono text-[10px] tracking-[0.14em] text-[#9CA9BD] uppercase whitespace-nowrap">
+          by Nafeka Kreasi Nusantara
+        </span>
+      )
+    }
+  </span>
+</span>

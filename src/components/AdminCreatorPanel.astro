@@ -1,0 +1,514 @@
+---
+import { CREATOR_CONSTRAINTS } from '../data/creator';
+---
+
+<div id="admin-creator-workspace" class="hidden space-y-8">
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <h2 class="font-display text-xl font-bold tracking-tight text-[#E9F1FF]">
+        Kelola Creator Profile
+      </h2>
+      <p class="mt-1 text-xs text-[#9CA9BD]">
+        Perbarui identitas kreatif, biografi, perjalanan karya, keahlian, dan minat yang tampil di halaman <a href="/creator" class="text-[#35C8FF] hover:underline">/creator</a>.
+      </p>
+    </div>
+
+    <a
+      href="/creator"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="inline-flex min-h-10 items-center rounded-xl border border-white/15 bg-[#121A2B] px-4 py-2 text-xs font-medium text-[#E9F1FF] transition hover:border-[#35C8FF]/60 hover:text-[#35C8FF] whitespace-nowrap"
+    >
+      Lihat Halaman Creator ↗
+    </a>
+  </div>
+
+  <div
+    id="creator-banner"
+    role="status"
+    class="hidden rounded-xl border px-4 py-3 text-xs font-medium"
+  ></div>
+
+  <div class="grid gap-8 lg:grid-cols-12">
+    <!-- Creator Form -->
+    <form
+      id="creator-profile-form"
+      class="space-y-5 rounded-2xl border border-white/10 bg-[#121A2B] p-6 sm:p-8 lg:col-span-7"
+    >
+      <div class="space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <label for="creator-field-avatarUrl" class="block text-xs font-medium uppercase tracking-wider text-[#E9F1FF]">
+            Foto / Portrait Creator
+          </label>
+          <span id="creator-avatar-status" class="font-mono text-[11px] text-[#9CA9BD]">
+            PNG, JPG, WebP · Maks 5 MB
+          </span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <input
+            id="creator-avatar-file"
+            type="file"
+            accept="image/png,image/jpeg,image/webp"
+            class="sr-only"
+          />
+          <button
+            id="creator-avatar-upload-btn"
+            type="button"
+            class="inline-flex min-h-10 items-center rounded-xl border border-white/15 bg-[#0B1020] px-4 py-2 text-xs font-medium text-[#35C8FF] transition hover:border-[#35C8FF]/60 whitespace-nowrap"
+          >
+            Unggah Foto
+          </button>
+          <input
+            id="creator-field-avatarUrl"
+            name="avatarUrl"
+            type="text"
+            maxlength={CREATOR_CONSTRAINTS.MAX_AVATAR_URL_LENGTH}
+            placeholder="/api/covers/... atau https://..."
+            class="min-w-[200px] flex-1 rounded-xl border border-white/12 bg-[#0B1020] px-4 py-2.5 font-mono text-xs text-[#E9F1FF] outline-none transition placeholder:text-[#9CA9BD]/50 focus:border-[#35C8FF]"
+          />
+        </div>
+      </div>
+
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label for="creator-field-displayName" class="mb-2 block text-xs font-medium uppercase tracking-wider text-[#E9F1FF]">
+            Nama Tampilan *
+          </label>
+          <input
+            id="creator-field-displayName"
+            name="displayName"
+            type="text"
+            required
+            maxlength={CREATOR_CONSTRAINTS.MAX_DISPLAY_NAME_LENGTH}
+            placeholder="Contoh: Nafeka Creator"
+            class="w-full rounded-xl border border-white/12 bg-[#0B1020] px-4 py-2.5 text-sm text-[#E9F1FF] outline-none transition placeholder:text-[#9CA9BD]/45 focus:border-[#35C8FF]"
+          />
+        </div>
+
+        <div>
+          <label for="creator-field-location" class="mb-2 block text-xs font-medium uppercase tracking-wider text-[#E9F1FF]">
+            Lokasi / Afiliasi
+          </label>
+          <input
+            id="creator-field-location"
+            name="location"
+            type="text"
+            maxlength={CREATOR_CONSTRAINTS.MAX_LOCATION_LENGTH}
+            placeholder="Contoh: Indonesia"
+            class="w-full rounded-xl border border-white/12 bg-[#0B1020] px-4 py-2.5 text-sm text-[#E9F1FF] outline-none transition placeholder:text-[#9CA9BD]/45 focus:border-[#35C8FF]"
+          />
+        </div>
+      </div>
+
+      <div>
+        <label for="creator-field-role" class="mb-2 block text-xs font-medium uppercase tracking-wider text-[#E9F1FF]">
+          Peran Utama *
+        </label>
+        <input
+          id="creator-field-role"
+          name="role"
+          type="text"
+          required
+          maxlength={CREATOR_CONSTRAINTS.MAX_ROLE_LENGTH}
+          placeholder="Contoh: Digital Creator & Product Architect"
+          class="w-full rounded-xl border border-white/12 bg-[#0B1020] px-4 py-2.5 text-sm text-[#E9F1FF] outline-none transition placeholder:text-[#9CA9BD]/45 focus:border-[#35C8FF]"
+        />
+      </div>
+
+      <div>
+        <label for="creator-field-headline" class="mb-2 block text-xs font-medium uppercase tracking-wider text-[#E9F1FF]">
+          Headline Editorial *
+        </label>
+        <input
+          id="creator-field-headline"
+          name="headline"
+          type="text"
+          required
+          maxlength={CREATOR_CONSTRAINTS.MAX_HEADLINE_LENGTH}
+          placeholder="Ringkasan visi kreatif satu kalimat..."
+          class="w-full rounded-xl border border-white/12 bg-[#0B1020] px-4 py-2.5 text-sm text-[#E9F1FF] outline-none transition placeholder:text-[#9CA9BD]/45 focus:border-[#35C8FF]"
+        />
+      </div>
+
+      <div>
+        <label for="creator-field-bio" class="mb-2 block text-xs font-medium uppercase tracking-wider text-[#E9F1FF]">
+          Biografi Singkat *
+        </label>
+        <textarea
+          id="creator-field-bio"
+          name="bio"
+          rows="4"
+          required
+          maxlength={CREATOR_CONSTRAINTS.MAX_BIO_LENGTH}
+          placeholder="Tuliskan latar belakang, fokus karya, dan pendekatan kreatif Anda..."
+          class="w-full rounded-xl border border-white/12 bg-[#0B1020] px-4 py-2.5 text-sm text-[#E9F1FF] outline-none transition placeholder:text-[#9CA9BD]/45 focus:border-[#35C8FF]"
+        ></textarea>
+      </div>
+
+      <div>
+        <label for="creator-field-journeySummary" class="mb-2 block text-xs font-medium uppercase tracking-wider text-[#E9F1FF]">
+          Ringkasan Perjalanan Kreatif *
+        </label>
+        <textarea
+          id="creator-field-journeySummary"
+          name="journeySummary"
+          rows="3"
+          required
+          maxlength={CREATOR_CONSTRAINTS.MAX_JOURNEY_LENGTH}
+          placeholder="Ceritakan perjalanan dan evolusi karya Anda hingga saat ini..."
+          class="w-full rounded-xl border border-white/12 bg-[#0B1020] px-4 py-2.5 text-sm text-[#E9F1FF] outline-none transition placeholder:text-[#9CA9BD]/45 focus:border-[#35C8FF]"
+        ></textarea>
+      </div>
+
+      <div>
+        <label for="creator-field-skills" class="mb-2 block text-xs font-medium uppercase tracking-wider text-[#E9F1FF]">
+          Keahlian (pisahkan koma, maks {CREATOR_CONSTRAINTS.MAX_SKILLS})
+        </label>
+        <input
+          id="creator-field-skills"
+          name="skills"
+          type="text"
+          placeholder="Product Design, Interactive Web, Creative Strategy"
+          class="w-full rounded-xl border border-white/12 bg-[#0B1020] px-4 py-2.5 text-sm text-[#E9F1FF] outline-none transition placeholder:text-[#9CA9BD]/45 focus:border-[#35C8FF]"
+        />
+      </div>
+
+      <div>
+        <label for="creator-field-interests" class="mb-2 block text-xs font-medium uppercase tracking-wider text-[#E9F1FF]">
+          Minat Personal (pisahkan koma, maks {CREATOR_CONSTRAINTS.MAX_INTERESTS})
+        </label>
+        <input
+          id="creator-field-interests"
+          name="interests"
+          type="text"
+          placeholder="Visual Storytelling, Indie Games, Digital Culture"
+          class="w-full rounded-xl border border-white/12 bg-[#0B1020] px-4 py-2.5 text-sm text-[#E9F1FF] outline-none transition placeholder:text-[#9CA9BD]/45 focus:border-[#35C8FF]"
+        />
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-5">
+        <button
+          id="delete-creator-btn"
+          type="button"
+          class="inline-flex min-h-10 items-center rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-2 text-xs font-semibold text-rose-200 transition hover:bg-rose-500/20 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          Kosongkan Profil
+        </button>
+
+        <button
+          id="save-creator-btn"
+          type="submit"
+          class="inline-flex min-h-11 items-center rounded-xl bg-[#635BFF] px-7 py-2.5 text-xs font-bold text-[#E9F1FF] transition hover:bg-[#756EFF] disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          Simpan Profil Creator
+        </button>
+      </div>
+    </form>
+
+    <!-- Live Creator Preview -->
+    <aside class="lg:col-span-5">
+      <div class="sticky top-24 space-y-4 rounded-2xl border border-white/10 bg-[#121A2B] p-6">
+        <div class="flex items-center justify-between">
+          <span class="font-mono text-xs uppercase tracking-wider text-[#35C8FF]">
+            Pratinjau Kartu Creator
+          </span>
+          <span id="creator-preview-location" class="font-mono text-[11px] text-[#9CA9BD]">
+            Belum diatur
+          </span>
+        </div>
+
+        <div class="flex items-center gap-4 border-b border-white/10 pb-5">
+          <div class="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-white/15 bg-[#0B1020]">
+            <img
+              id="creator-preview-avatar"
+              src=""
+              alt="Avatar preview"
+              referrerpolicy="no-referrer"
+              class="hidden h-full w-full object-cover object-top"
+            />
+            <span id="creator-preview-avatar-fallback" class="font-mono text-xs text-[#9CA9BD]">
+              NKN
+            </span>
+          </div>
+          <div class="min-w-0">
+            <h3 id="creator-preview-name" class="truncate font-display text-lg font-bold text-[#E9F1FF]">
+              Nama Creator
+            </h3>
+            <p id="creator-preview-role" class="mt-0.5 truncate font-mono text-xs text-[#A59EFF]">
+              Peran Creator
+            </p>
+          </div>
+        </div>
+
+        <p id="creator-preview-headline" class="font-display text-sm font-semibold leading-6 text-[#E9F1FF]">
+          Headline profil akan tampil di sini.
+        </p>
+        <p id="creator-preview-bio" class="line-clamp-4 text-xs leading-6 text-[#9CA9BD]">
+          Isi formulir di sebelah kiri untuk memublikasikan identitas kreator ke halaman /creator.
+        </p>
+
+        <div id="creator-preview-skills" class="flex flex-wrap gap-1.5 pt-2"></div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<script>
+  import { onAuthStateChanged, type User } from 'firebase/auth';
+  import { auth } from '../lib/firebase';
+  import { CREATOR_CONSTRAINTS } from '../data/creator';
+  import {
+    deleteCreatorProfileInFirestore,
+    getCreatorProfile,
+    saveCreatorProfileInFirestore,
+  } from '../lib/creator';
+
+  const banner = document.getElementById('creator-banner')!;
+  const form = document.getElementById('creator-profile-form') as HTMLFormElement;
+  const saveBtn = document.getElementById('save-creator-btn') as HTMLButtonElement;
+  const deleteCreatorBtn = document.getElementById('delete-creator-btn') as HTMLButtonElement;
+
+  const avatarFileInput = document.getElementById('creator-avatar-file') as HTMLInputElement;
+  const avatarUploadBtn = document.getElementById('creator-avatar-upload-btn') as HTMLButtonElement;
+  const avatarStatus = document.getElementById('creator-avatar-status')!;
+
+  const fieldAvatarUrl = document.getElementById('creator-field-avatarUrl') as HTMLInputElement;
+  const fieldDisplayName = document.getElementById('creator-field-displayName') as HTMLInputElement;
+  const fieldLocation = document.getElementById('creator-field-location') as HTMLInputElement;
+  const fieldRole = document.getElementById('creator-field-role') as HTMLInputElement;
+  const fieldHeadline = document.getElementById('creator-field-headline') as HTMLInputElement;
+  const fieldBio = document.getElementById('creator-field-bio') as HTMLTextAreaElement;
+  const fieldJourney = document.getElementById('creator-field-journeySummary') as HTMLTextAreaElement;
+  const fieldSkills = document.getElementById('creator-field-skills') as HTMLInputElement;
+  const fieldInterests = document.getElementById('creator-field-interests') as HTMLInputElement;
+
+  const previewAvatar = document.getElementById('creator-preview-avatar') as HTMLImageElement;
+  const previewAvatarFallback = document.getElementById('creator-preview-avatar-fallback')!;
+  const previewName = document.getElementById('creator-preview-name')!;
+  const previewRole = document.getElementById('creator-preview-role')!;
+  const previewLocation = document.getElementById('creator-preview-location')!;
+  const previewHeadline = document.getElementById('creator-preview-headline')!;
+  const previewBio = document.getElementById('creator-preview-bio')!;
+  const previewSkills = document.getElementById('creator-preview-skills')!;
+
+  let isUploadingAvatar = false;
+  let loadedOnce = false;
+
+  function showCreatorBanner(message: string, tone: 'success' | 'error') {
+    banner.textContent = message;
+    banner.className =
+      tone === 'success'
+        ? 'rounded-xl border border-emerald-400/30 bg-emerald-400/10 px-4 py-3 text-xs font-medium text-emerald-200'
+        : 'rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-xs font-medium text-rose-200';
+  }
+
+  function updateCreatorPreview() {
+    previewName.textContent = fieldDisplayName.value.trim() || 'Nama Creator';
+    previewRole.textContent = fieldRole.value.trim() || 'Peran Creator';
+    previewLocation.textContent = fieldLocation.value.trim() || 'Belum diatur';
+    previewHeadline.textContent =
+      fieldHeadline.value.trim() || 'Headline profil akan tampil di sini.';
+    previewBio.textContent =
+      fieldBio.value.trim() ||
+      'Isi formulir di sebelah kiri untuk memublikasikan identitas kreator ke halaman /creator.';
+
+    const url = fieldAvatarUrl.value.trim();
+    if (url) {
+      previewAvatar.src = url;
+      previewAvatar.classList.remove('hidden');
+      previewAvatarFallback.classList.add('hidden');
+    } else {
+      previewAvatar.removeAttribute('src');
+      previewAvatar.classList.add('hidden');
+      previewAvatarFallback.classList.remove('hidden');
+    }
+
+    const skills = fieldSkills.value
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean)
+      .slice(0, CREATOR_CONSTRAINTS.MAX_SKILLS);
+
+    previewSkills.replaceChildren();
+    for (const skill of skills.slice(0, 6)) {
+      const span = document.createElement('span');
+      span.className =
+        'rounded-md border border-white/10 bg-[#0B1020] px-2.5 py-1 font-mono text-[11px] text-[#E9F1FF]';
+      span.textContent = skill;
+      previewSkills.appendChild(span);
+    }
+  }
+
+  function clearCreatorForm() {
+    form.reset();
+    fieldAvatarUrl.value = '';
+    fieldDisplayName.value = '';
+    fieldLocation.value = '';
+    fieldRole.value = '';
+    fieldHeadline.value = '';
+    fieldBio.value = '';
+    fieldJourney.value = '';
+    fieldSkills.value = '';
+    fieldInterests.value = '';
+    updateCreatorPreview();
+  }
+
+  async function loadCreatorProfile() {
+    try {
+      const profile = await getCreatorProfile();
+      loadedOnce = true;
+      if (!profile) {
+        clearCreatorForm();
+        return;
+      }
+      fieldDisplayName.value = profile.displayName;
+      fieldRole.value = profile.role;
+      fieldHeadline.value = profile.headline;
+      fieldBio.value = profile.bio;
+      fieldJourney.value = profile.journeySummary;
+      fieldAvatarUrl.value = profile.avatarUrl ?? '';
+      fieldLocation.value = profile.location ?? '';
+      fieldSkills.value = profile.skills.join(', ');
+      fieldInterests.value = profile.interests.join(', ');
+      updateCreatorPreview();
+    } catch {
+      updateCreatorPreview();
+    }
+  }
+
+  async function uploadAvatar(rawFile: File) {
+    const allowed = ['image/png', 'image/jpeg', 'image/webp'];
+    if (!allowed.includes(rawFile.type)) {
+      avatarStatus.textContent = 'Format harus PNG, JPG, atau WebP';
+      avatarStatus.className = 'font-mono text-[11px] text-rose-400';
+      return;
+    }
+    if (rawFile.size > 5 * 1024 * 1024) {
+      avatarStatus.textContent = 'Maksimal ukuran file 5 MB';
+      avatarStatus.className = 'font-mono text-[11px] text-rose-400';
+      return;
+    }
+
+    const user = auth.currentUser;
+    if (!user) return;
+
+    isUploadingAvatar = true;
+    saveBtn.disabled = true;
+    avatarStatus.textContent = 'Mengunggah...';
+    avatarStatus.className = 'font-mono text-[11px] text-[#35C8FF]';
+
+    try {
+      const token = await user.getIdToken();
+      const formData = new FormData();
+      formData.append('file', rawFile);
+      formData.append('slug', 'creator-portrait');
+
+      const res = await fetch('/api/upload-cover', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+        body: formData,
+      });
+
+      const body = (await res.json()) as { url?: string; error?: string };
+      if (!res.ok || !body.url) {
+        throw new Error(body.error || 'Gagal mengunggah foto.');
+      }
+
+      fieldAvatarUrl.value = body.url;
+      avatarStatus.textContent = 'Terunggah ✓';
+      avatarStatus.className = 'font-mono text-[11px] text-emerald-400';
+      updateCreatorPreview();
+    } catch (error) {
+      avatarStatus.textContent = error instanceof Error ? error.message : 'Gagal unggah';
+      avatarStatus.className = 'font-mono text-[11px] text-rose-400';
+    } finally {
+      isUploadingAvatar = false;
+      saveBtn.disabled = false;
+    }
+  }
+
+  avatarUploadBtn.addEventListener('click', () => avatarFileInput.click());
+  avatarFileInput.addEventListener('change', () => {
+    const file = avatarFileInput.files?.[0];
+    if (file) void uploadAvatar(file);
+  });
+
+  [
+    fieldAvatarUrl,
+    fieldDisplayName,
+    fieldLocation,
+    fieldRole,
+    fieldHeadline,
+    fieldBio,
+    fieldJourney,
+    fieldSkills,
+    fieldInterests,
+  ].forEach((el) => el.addEventListener('input', updateCreatorPreview));
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (isUploadingAvatar) {
+      showCreatorBanner('Tunggu proses unggah foto selesai.', 'error');
+      return;
+    }
+
+    saveBtn.disabled = true;
+    saveBtn.textContent = 'Menyimpan...';
+
+    try {
+      await saveCreatorProfileInFirestore({
+        displayName: fieldDisplayName.value.trim(),
+        role: fieldRole.value.trim(),
+        headline: fieldHeadline.value.trim(),
+        bio: fieldBio.value.trim(),
+        journeySummary: fieldJourney.value.trim(),
+        avatarUrl: fieldAvatarUrl.value.trim() || undefined,
+        location: fieldLocation.value.trim() || undefined,
+        skills: fieldSkills.value
+          .split(',')
+          .map((s) => s.trim())
+          .filter(Boolean),
+        interests: fieldInterests.value
+          .split(',')
+          .map((s) => s.trim())
+          .filter(Boolean),
+      });
+      showCreatorBanner('Profil Creator berhasil diperbarui di Firestore.', 'success');
+    } catch (error) {
+      const msg = error instanceof Error ? error.message : String(error);
+      showCreatorBanner(msg, 'error');
+    } finally {
+      saveBtn.disabled = false;
+      saveBtn.textContent = 'Simpan Profil Creator';
+    }
+  });
+
+  deleteCreatorBtn.addEventListener('click', async () => {
+    deleteCreatorBtn.disabled = true;
+    deleteCreatorBtn.textContent = 'Menghapus...';
+    try {
+      await deleteCreatorProfileInFirestore();
+      clearCreatorForm();
+      showCreatorBanner('Data Creator Profile berhasil dikosongkan dari Firestore.', 'success');
+    } catch (error) {
+      const msg = error instanceof Error ? error.message : String(error);
+      showCreatorBanner(msg, 'error');
+    } finally {
+      deleteCreatorBtn.disabled = false;
+      deleteCreatorBtn.textContent = 'Kosongkan Profil';
+    }
+  });
+
+  window.addEventListener('nkn:database-purged', () => {
+    clearCreatorForm();
+  });
+
+  onAuthStateChanged(auth, (user: User | null) => {
+    if (user && user.emailVerified && !loadedOnce) {
+      void loadCreatorProfile();
+    } else if (!user) {
+      loadedOnce = false;
+    }
+  });
+</script>

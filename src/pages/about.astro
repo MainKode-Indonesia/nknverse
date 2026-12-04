@@ -1,0 +1,131 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import NknverseLogo from '../components/NknverseLogo.astro';
+import NafekaEndorsement from '../components/NafekaEndorsement.astro';
+import universePortalImg from '../assets/images/nknverse_universe_portal_1796385129909.jpg';
+---
+
+<BaseLayout
+  title="About | NKNVERSE — An Ecosystem by Nafeka Kreasi Nusantara"
+  description="Mengenal NKNVERSE (Nafeka Kreasi Nusantara Universe): visi, struktur ekosistem digital, dan hubungan dengan induk Nafeka."
+  image="/og-image.png"
+  imageAlt="About NKNVERSE"
+>
+  <section class="relative isolate overflow-hidden border-b border-white/10 py-24 sm:py-32">
+    <div
+      aria-hidden="true"
+      class="pointer-events-none absolute right-0 top-0 -z-10 h-96 w-96 rounded-full bg-[#635BFF]/18 blur-3xl"
+    ></div>
+
+    <div class="mx-auto grid max-w-7xl items-center gap-12 px-6 lg:grid-cols-12 lg:px-10">
+      <div class="lg:col-span-7">
+        <span class="nkn-hero-rise block font-mono text-xs tracking-[0.22em] text-[#35C8FF] uppercase" style="--nkn-delay: 0ms;">
+          ABOUT NKNVERSE
+        </span>
+
+        <h1 class="nkn-hero-rise mt-6 text-balance font-display text-5xl font-extrabold tracking-tight text-[#E9F1FF] sm:text-6xl" style="--nkn-delay: 90ms;">
+          One Universe.{' '}
+          <span class="text-[#35C8FF]">Endless Creations.</span>
+        </h1>
+
+        <p class="nkn-hero-rise mt-7 max-w-2xl text-lg leading-8 text-[#9CA9BD]" style="--nkn-delay: 170ms;">
+          <strong class="font-semibold text-[#E9F1FF]">NKNVERSE</strong> merupakan singkatan
+          kreatif dari <strong class="font-semibold text-[#E9F1FF]">Nafeka Kreasi Nusantara</strong>
+          (<span class="font-mono text-[#35C8FF]">NKN</span>) dan{' '}
+          <strong class="font-semibold text-[#E9F1FF]">Universe</strong>
+          (<span class="font-mono text-[#A59EFF]">VERSE</span>) — sebuah rumah digital
+          yang menyatukan beragam karya, publikasi, identitas kreator, dan pengalaman interaktif.
+        </p>
+
+        <div class="nkn-hero-rise mt-9 inline-block rounded-2xl border border-white/10 bg-[#121A2B] px-6 py-4" style="--nkn-delay: 250ms;">
+          <NknverseLogo size="md" showDescriptor={true} />
+        </div>
+      </div>
+
+      <div class="nkn-portal-bloom lg:col-span-5">
+        <div class="overflow-hidden rounded-3xl border border-white/15 bg-[#121A2B] p-2 shadow-2xl shadow-black/60">
+          <img
+            src={universePortalImg.src}
+            alt="Representasi visual NKNVERSE"
+            loading="eager"
+            decoding="async"
+            class="aspect-[16/10] w-full rounded-2xl object-cover"
+          />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Philosophy & Dimensions -->
+  <section class="border-b border-white/10 py-20 sm:py-24">
+    <div class="mx-auto max-w-7xl px-6 lg:px-10">
+      <div class="max-w-3xl">
+        <span class="font-mono text-xs tracking-[0.22em] text-[#35C8FF] uppercase">
+          PLATFORM ARCHITECTURE
+        </span>
+        <h2 class="mt-4 font-display text-3xl font-bold tracking-tight text-[#E9F1FF] sm:text-4xl">
+          A Digital Universe of Creativity, Ideas, and Experiences.
+        </h2>
+        <p class="mt-4 text-base leading-8 text-[#9CA9BD]">
+          NKNVERSE tidak dibatasi sebagai profil perusahaan jasa teknis ataupun etalase source code semata. Platform ini dibangun agar dapat terus bertumbuh menaungi berbagai dimensi kreatif dan produk digital di masa depan.
+        </p>
+      </div>
+
+      <div class="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+        <a
+          href="/journal"
+          data-anim="tilt-unfold"
+          data-anim-delay="0"
+          class="nkn-top-beam rounded-2xl border border-white/10 bg-[#121A2B] p-7 transition hover:-translate-y-1 hover:border-[#35C8FF]/50"
+        >
+          <p class="font-mono text-xs uppercase tracking-wider text-[#35C8FF]">01 · Journal</p>
+          <h3 class="mt-3 font-display text-xl font-bold text-[#E9F1FF]">Publication Hub</h3>
+          <p class="mt-3 text-sm leading-6 text-[#9CA9BD]">
+            Evolusi dari ruang tulis KataKode menuju pusat artikel kreativitas digital, teknologi, panduan, opini, dan catatan pengalaman.
+          </p>
+        </a>
+
+        <a
+          href="/projects"
+          data-anim="tilt-unfold"
+          data-anim-delay="95"
+          class="nkn-top-beam rounded-2xl border border-white/10 bg-[#121A2B] p-7 transition hover:-translate-y-1 hover:border-[#635BFF]/60"
+        >
+          <p class="font-mono text-xs uppercase tracking-wider text-[#A59EFF]">02 · Projects</p>
+          <h3 class="mt-3 font-display text-xl font-bold text-[#E9F1FF]">Portfolio &amp; Archive</h3>
+          <p class="mt-3 text-sm leading-6 text-[#9CA9BD]">
+            Etalase portofolio dan arsip karya pengembangan digital NKNVERSE dalam ekosistem Nafeka Kreasi Nusantara.
+          </p>
+        </a>
+
+        <a
+          href="/gamevault"
+          data-anim="tilt-unfold"
+          data-anim-delay="190"
+          class="nkn-top-beam rounded-2xl border border-white/10 bg-[#121A2B] p-7 transition hover:-translate-y-1 hover:border-[#35C8FF]/50"
+        >
+          <p class="font-mono text-xs uppercase tracking-wider text-[#35C8FF]">03 · GameVault</p>
+          <h3 class="mt-3 font-display text-xl font-bold text-[#E9F1FF]">Digital Playground</h3>
+          <p class="mt-3 text-sm leading-6 text-[#9CA9BD]">
+            Dimensi khusus permainan dan hiburan interaktif dengan kurasi poster, banner, spesifikasi Steam, dan tautan langsung.
+          </p>
+        </a>
+
+        <a
+          href="/creator"
+          data-anim="tilt-unfold"
+          data-anim-delay="285"
+          class="nkn-top-beam rounded-2xl border border-white/10 bg-[#121A2B] p-7 transition hover:-translate-y-1 hover:border-[#635BFF]/60"
+        >
+          <p class="font-mono text-xs uppercase tracking-wider text-[#A59EFF]">04 · Creator</p>
+          <h3 class="mt-3 font-display text-xl font-bold text-[#E9F1FF]">Personal Identity</h3>
+          <p class="mt-3 text-sm leading-6 text-[#9CA9BD]">
+            Profil kreator di balik semesta NKNVERSE beserta keahlian, perjalanan kreatif, dan karya pilihan.
+          </p>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <NafekaEndorsement />
+</BaseLayout>

@@ -1,0 +1,247 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const contactEmail = 'mainkode4@gmail.com';
+---
+
+<BaseLayout
+  title="Contact | NKNVERSE — Collaboration & Inquiries"
+  description="Hubungi NKNVERSE dan Nafeka Kreasi Nusantara untuk kolaborasi kreatif, diskusi produk digital, atau pertanyaan ekosistem."
+  image="/og-image.png"
+  imageAlt="Contact NKNVERSE"
+>
+  <section class="relative isolate overflow-hidden border-b border-white/10 py-24 sm:py-28">
+    <div
+      aria-hidden="true"
+      class="pointer-events-none absolute left-1/3 top-0 -z-10 h-96 w-96 rounded-full bg-[#35C8FF]/14 blur-3xl"
+    ></div>
+
+    <div class="mx-auto max-w-7xl px-6 lg:px-10">
+      <div class="grid gap-14 lg:grid-cols-12">
+        <!-- Left Intro & Direct Channels -->
+        <div class="lg:col-span-5">
+          <span class="nkn-hero-rise block font-mono text-xs tracking-[0.22em] text-[#35C8FF] uppercase" style="--nkn-delay: 0ms;">
+            CONNECT WITH NKNVERSE
+          </span>
+
+          <h1 class="nkn-hero-rise mt-6 text-balance font-display text-5xl font-extrabold tracking-tight text-[#E9F1FF] sm:text-6xl" style="--nkn-delay: 90ms;">
+            Let’s Create{' '}
+            <span class="text-[#35C8FF]">Something Meaningful.</span>
+          </h1>
+
+          <p class="nkn-hero-rise mt-6 text-base leading-8 text-[#9CA9BD]" style="--nkn-delay: 170ms;">
+            Terbuka untuk peluang kolaborasi kreatif, pengembangan produk
+            ekosistem, publikasi gagasan, maupun diskusi seputar proyek
+            NKNVERSE dan Nafeka Kreasi Nusantara.
+          </p>
+
+          <div class="nkn-hero-rise mt-10 space-y-6 rounded-2xl border border-white/10 bg-[#121A2B] p-7" style="--nkn-delay: 250ms;">
+            <div>
+              <p class="font-mono text-xs uppercase tracking-widest text-[#9CA9BD]">
+                Official Email
+              </p>
+              <div class="mt-2 flex flex-wrap items-center gap-3">
+                <a
+                  href={`mailto:${contactEmail}`}
+                  class="font-mono text-sm font-semibold text-[#35C8FF] hover:text-[#E9F1FF]"
+                >
+                  {contactEmail}
+                </a>
+                <button
+                  id="copy-contact-email"
+                  type="button"
+                  data-email={contactEmail}
+                  class="rounded-lg border border-white/15 bg-[#0B1020] px-3 py-1 font-mono text-[11px] text-[#E9F1FF] transition hover:border-[#35C8FF]/60"
+                >
+                  Salin Email
+                </button>
+              </div>
+            </div>
+
+            <div class="border-t border-white/10 pt-5">
+              <p class="font-mono text-xs uppercase tracking-widest text-[#9CA9BD]">
+                Verified Ecosystem Channels
+              </p>
+              <div class="mt-3 flex flex-col gap-2.5 text-sm">
+                <a
+                  href="https://nafeka.my.id/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="w-fit text-[#E9F1FF] transition hover:text-[#35C8FF]"
+                >
+                  Nafeka Kreasi Nusantara (nafeka.my.id) ↗
+                </a>
+                <a
+                  href="https://github.com/MainKode-Indonesia"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="w-fit text-[#E9F1FF] transition hover:text-[#35C8FF]"
+                >
+                  GitHub · MainKode-Indonesia ↗
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Interactive Collaboration Inquiry Form -->
+        <div class="nkn-portal-bloom lg:col-span-7">
+          <div class="overflow-hidden rounded-3xl border border-white/12 bg-[#121A2B]">
+            <div class="border-b border-white/10 bg-[#0B1020]/70 px-7 py-5">
+              <h2 class="font-display text-lg font-bold text-[#E9F1FF]">
+                Collaboration Inquiry Form
+              </h2>
+              <p class="mt-1 text-xs text-[#9CA9BD]">
+                Isi ringkasan pesan Anda di bawah untuk menyiapkan pesan langsung ke email resmi NKNVERSE.
+              </p>
+            </div>
+
+            <form id="nknverse-contact-form" class="space-y-5 p-7 sm:p-8">
+              <div
+                id="contact-form-status"
+                role="status"
+                class="hidden rounded-xl border border-[#35C8FF]/40 bg-[#35C8FF]/10 px-4 py-3 text-xs leading-6 text-[#E9F1FF]"
+              ></div>
+
+              <div class="grid gap-5 sm:grid-cols-2">
+                <div>
+                  <label
+                    for="contact-name"
+                    class="mb-2 block text-xs font-medium uppercase tracking-wider text-[#E9F1FF]"
+                  >
+                    Nama Anda *
+                  </label>
+                  <input
+                    id="contact-name"
+                    name="name"
+                    type="text"
+                    required
+                    placeholder="Nama lengkap"
+                    class="w-full rounded-xl border border-white/12 bg-[#0B1020] px-4 py-3 text-sm text-[#E9F1FF] outline-none transition placeholder:text-[#9CA9BD]/50 focus:border-[#35C8FF]"
+                  />
+                </div>
+
+                <div>
+                  <label
+                    for="contact-email"
+                    class="mb-2 block text-xs font-medium uppercase tracking-wider text-[#E9F1FF]"
+                  >
+                    Email Anda *
+                  </label>
+                  <input
+                    id="contact-email"
+                    name="email"
+                    type="email"
+                    required
+                    placeholder="nama@domain.com"
+                    class="w-full rounded-xl border border-white/12 bg-[#0B1020] px-4 py-3 text-sm text-[#E9F1FF] outline-none transition placeholder:text-[#9CA9BD]/50 focus:border-[#35C8FF]"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label
+                  for="contact-topic"
+                  class="mb-2 block text-xs font-medium uppercase tracking-wider text-[#E9F1FF]"
+                >
+                  Topik Kolaborasi
+                </label>
+                <select
+                  id="contact-topic"
+                  name="topic"
+                  class="w-full rounded-xl border border-white/12 bg-[#0B1020] px-4 py-3 text-sm text-[#E9F1FF] outline-none transition focus:border-[#35C8FF]"
+                >
+                  <option value="Kolaborasi Proyek Digital">Kolaborasi Proyek Digital</option>
+                  <option value="Kontribusi Journal / Publikasi">Kontribusi Journal / Publikasi</option>
+                  <option value="Kemitraan Ekosistem Nafeka">Kemitraan Ekosistem Nafeka</option>
+                  <option value="GameVault & Interactive Media">GameVault &amp; Interactive Media</option>
+                  <option value="Pertanyaan Umum">Pertanyaan Umum</option>
+                </select>
+              </div>
+
+              <div>
+                <label
+                  for="contact-message"
+                  class="mb-2 block text-xs font-medium uppercase tracking-wider text-[#E9F1FF]"
+                >
+                  Pesan *
+                </label>
+                <textarea
+                  id="contact-message"
+                  name="message"
+                  rows="5"
+                  required
+                  placeholder="Ceritakan ide, kebutuhan, atau pertanyaan Anda..."
+                  class="w-full rounded-xl border border-white/12 bg-[#0B1020] px-4 py-3 text-sm text-[#E9F1FF] outline-none transition placeholder:text-[#9CA9BD]/50 focus:border-[#35C8FF]"
+                ></textarea>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-4 pt-2">
+                <p class="text-xs text-[#9CA9BD]">
+                  Tujuan resmi: <span class="font-mono text-[#35C8FF]">{contactEmail}</span>
+                </p>
+
+                <button
+                  type="submit"
+                  class="inline-flex min-h-12 items-center gap-2 rounded-full bg-[#635BFF] px-7 py-3 text-sm font-bold text-[#E9F1FF] transition hover:bg-[#756EFF] whitespace-nowrap"
+                >
+                  <span>Kirim via Email</span>
+                  <span aria-hidden="true">↗</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const copyBtn = document.getElementById('copy-contact-email') as HTMLButtonElement | null;
+  const form = document.getElementById('nknverse-contact-form') as HTMLFormElement | null;
+  const statusEl = document.getElementById('contact-form-status');
+
+  copyBtn?.addEventListener('click', async () => {
+    const email = copyBtn.dataset.email ?? 'mainkode4@gmail.com';
+    try {
+      await navigator.clipboard.writeText(email);
+      copyBtn.textContent = 'Tersalin ✓';
+      window.setTimeout(() => {
+        copyBtn.textContent = 'Salin Email';
+      }, 2000);
+    } catch {
+      copyBtn.textContent = email;
+    }
+  });
+
+  form?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const formData = new FormData(form);
+    const name = String(formData.get('name') ?? '').trim();
+    const senderEmail = String(formData.get('email') ?? '').trim();
+    const topic = String(formData.get('topic') ?? 'Kolaborasi NKNVERSE').trim();
+    const message = String(formData.get('message') ?? '').trim();
+
+    if (!name || !senderEmail || !message) return;
+
+    const subject = `[NKNVERSE] ${topic} — ${name}`;
+    const body = `Halo NKNVERSE / Nafeka Kreasi Nusantara,\n\nNama: ${name}\nEmail: ${senderEmail}\nTopik: ${topic}\n\nPesan:\n${message}\n`;
+    const mailtoUrl = `mailto:mainkode4@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+
+    if (statusEl) {
+      statusEl.innerHTML = '';
+      const textNode = document.createTextNode(
+        'Draf pesan telah disiapkan. Jika aplikasi email tidak terbuka otomatis, ',
+      );
+      const fallbackLink = document.createElement('a');
+      fallbackLink.href = mailtoUrl;
+      fallbackLink.className = 'font-semibold text-[#35C8FF] underline';
+      fallbackLink.textContent = 'klik tautan ini untuk mengirim ke mainkode4@gmail.com';
+      statusEl.append(textNode, fallbackLink, document.createTextNode('.'));
+      statusEl.classList.remove('hidden');
+    }
+
+    window.location.href = mailtoUrl;
+  });
+</script>

@@ -1,0 +1,188 @@
+---
+interface Props {
+  title: string;
+  excerpt: string;
+  shareUrl: string;
+  heading?: string;
+}
+
+const { title, excerpt, shareUrl, heading = 'Bagikan Karya' } = Astro.props;
+const shareSummary = excerpt ? `${title} — ${excerpt}` : title;
+
+const whatsappHref = `https://wa.me/?text=${encodeURIComponent(`${shareSummary}\n${shareUrl}`)}`;
+const linkedinHref = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(shareUrl)}`;
+const xHref = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareSummary)}&url=${encodeURIComponent(shareUrl)}`;
+const facebookHref = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`;
+const telegramHref = `https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(shareSummary)}`;
+const threadsHref = `https://www.threads.net/intent/post?text=${encodeURIComponent(`${shareSummary} ${shareUrl}`)}`;
+---
+
+<div
+  class="overflow-hidden rounded-2xl border border-white/10 bg-[#121A2B]"
+  data-share-widget
+  data-share-title={title}
+  data-share-excerpt={excerpt}
+  data-share-url={shareUrl}
+>
+  <div class="flex items-center justify-between border-b border-white/10 bg-[#0B1020]/70 px-6 py-4">
+    <h2 class="font-display text-sm font-bold tracking-wide text-[#E9F1FF]">
+      {heading}
+    </h2>
+    <span class="font-mono text-[11px] uppercase tracking-wider text-[#35C8FF]">
+      Share
+    </span>
+  </div>
+
+  <div class="space-y-3 p-6">
+    <div class="grid grid-cols-2 gap-2.5">
+      <a
+        href={whatsappHref}
+        target="_blank"
+        rel="noopener noreferrer"
+        data-share-channel="whatsapp"
+        class="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-emerald-400/30 bg-emerald-500/12 px-3.5 py-2.5 text-xs font-semibold text-emerald-300 transition hover:border-emerald-400/60 hover:bg-emerald-500/20"
+      >
+        <span>WhatsApp</span>
+      </a>
+
+      <a
+        href={linkedinHref}
+        target="_blank"
+        rel="noopener noreferrer"
+        data-share-channel="linkedin"
+        class="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-[#35C8FF]/30 bg-[#35C8FF]/12 px-3.5 py-2.5 text-xs font-semibold text-[#35C8FF] transition hover:border-[#35C8FF]/60 hover:bg-[#35C8FF]/20"
+      >
+        <span>LinkedIn</span>
+      </a>
+    </div>
+
+    <div class="grid grid-cols-4 gap-2">
+      <a
+        href={xHref}
+        target="_blank"
+        rel="noopener noreferrer"
+        data-share-channel="x"
+        aria-label="Bagikan ke X"
+        class="inline-flex min-h-9 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] px-2 text-xs font-medium text-[#9CA9BD] transition hover:border-[#35C8FF]/45 hover:text-[#E9F1FF]"
+      >
+        X
+      </a>
+
+      <a
+        href={facebookHref}
+        target="_blank"
+        rel="noopener noreferrer"
+        data-share-channel="facebook"
+        aria-label="Bagikan ke Facebook"
+        class="inline-flex min-h-9 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] px-2 text-xs font-medium text-[#9CA9BD] transition hover:border-[#35C8FF]/45 hover:text-[#E9F1FF]"
+      >
+        FB
+      </a>
+
+      <a
+        href={telegramHref}
+        target="_blank"
+        rel="noopener noreferrer"
+        data-share-channel="telegram"
+        aria-label="Bagikan ke Telegram"
+        class="inline-flex min-h-9 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] px-2 text-xs font-medium text-[#9CA9BD] transition hover:border-[#35C8FF]/45 hover:text-[#E9F1FF]"
+      >
+        TG
+      </a>
+
+      <a
+        href={threadsHref}
+        target="_blank"
+        rel="noopener noreferrer"
+        data-share-channel="threads"
+        aria-label="Bagikan ke Threads"
+        class="inline-flex min-h-9 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] px-2 text-xs font-medium text-[#9CA9BD] transition hover:border-[#35C8FF]/45 hover:text-[#E9F1FF]"
+      >
+        Threads
+      </a>
+    </div>
+
+    <div class="flex items-center gap-2 pt-1">
+      <button
+        type="button"
+        data-copy-share-link
+        class="inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-xl border border-white/12 bg-[#0B1020] px-3.5 py-2 text-xs font-medium text-[#E9F1FF] transition hover:border-[#35C8FF]/50 hover:text-[#35C8FF]"
+      >
+        <span data-copy-share-label>Salin Link</span>
+      </button>
+
+      <button
+        type="button"
+        data-native-share
+        class="hidden min-h-10 items-center justify-center gap-1.5 rounded-xl border border-[#635BFF]/40 bg-[#635BFF]/15 px-3.5 py-2 text-xs font-semibold text-[#E9F1FF] transition hover:bg-[#635BFF]/30"
+      >
+        <span>Lainnya</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-share-widget]').forEach((widget) => {
+    const title = widget.dataset.shareTitle ?? document.title;
+    const excerpt = widget.dataset.shareExcerpt ?? '';
+    const isLocalhost =
+      window.location.hostname === 'localhost' ||
+      window.location.hostname === '127.0.0.1';
+    const currentUrl = isLocalhost
+      ? widget.dataset.shareUrl || window.location.href
+      : window.location.href;
+    const summary = excerpt ? `${title} — ${excerpt}` : title;
+
+    const channelHrefs: Record<string, string> = {
+      whatsapp: `https://wa.me/?text=${encodeURIComponent(`${summary}\n${currentUrl}`)}`,
+      linkedin: `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(currentUrl)}`,
+      x: `https://twitter.com/intent/tweet?text=${encodeURIComponent(summary)}&url=${encodeURIComponent(currentUrl)}`,
+      facebook: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(currentUrl)}`,
+      telegram: `https://t.me/share/url?url=${encodeURIComponent(currentUrl)}&text=${encodeURIComponent(summary)}`,
+      threads: `https://www.threads.net/intent/post?text=${encodeURIComponent(`${summary} ${currentUrl}`)}`,
+    };
+
+    widget.querySelectorAll<HTMLAnchorElement>('[data-share-channel]').forEach((link) => {
+      const channel = link.dataset.shareChannel ?? '';
+      if (channelHrefs[channel]) {
+        link.href = channelHrefs[channel];
+      }
+    });
+
+    const copyBtn = widget.querySelector<HTMLButtonElement>('[data-copy-share-link]');
+    const copyLabel = widget.querySelector<HTMLElement>('[data-copy-share-label]');
+    copyBtn?.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(currentUrl);
+        if (copyLabel) {
+          copyLabel.textContent = 'Link Tersalin ✓';
+          window.setTimeout(() => {
+            copyLabel.textContent = 'Salin Link';
+          }, 2200);
+        }
+      } catch {
+        if (copyLabel) {
+          copyLabel.textContent = 'Gagal Menyalin';
+        }
+      }
+    });
+
+    const nativeBtn = widget.querySelector<HTMLButtonElement>('[data-native-share]');
+    if (nativeBtn && typeof navigator.share === 'function') {
+      nativeBtn.classList.remove('hidden');
+      nativeBtn.classList.add('inline-flex');
+      nativeBtn.addEventListener('click', async () => {
+        try {
+          await navigator.share({
+            title,
+            text: excerpt,
+            url: currentUrl,
+          });
+        } catch {
+          // User cancelled share sheet
+        }
+      });
+    }
+  });
+</script>

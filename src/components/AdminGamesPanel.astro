@@ -1,0 +1,1035 @@
+---
+import { GAME_CONSTRAINTS } from '../data/games';
+---
+
+<div id="admin-games-workspace" class="hidden space-y-8">
+  <!-- Toolbar Header -->
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <h2 class="text-xl font-bold tracking-tight text-white">
+        Kelola GameVault
+      </h2>
+      <p class="mt-1 text-xs text-slate-400">
+        Tambahkan poster game vertical, banner, tautan Steam Spec, dan link Download eksternal ke <a href="/gamevault" class="text-cyan-400 hover:underline">/gamevault</a>.
+      </p>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-3">
+      <a
+        href="/gamevault"
+        class="inline-flex min-h-10 items-center rounded-xl border border-white/15 bg-[#121926] px-4 py-2 text-xs font-medium text-slate-200 transition hover:border-white/30 hover:text-white whitespace-nowrap shrink-0"
+      >
+        Lihat GameVault ↗
+      </a>
+
+      <button
+        id="new-game-btn"
+        type="button"
+        class="inline-flex min-h-10 items-center gap-2 rounded-xl bg-cyan-400 px-5 py-2 text-xs font-bold text-slate-950 transition hover:bg-cyan-300 whitespace-nowrap shrink-0"
+      >
+        <span>+ Tambah Game</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Feedback Banner -->
+  <div
+    id="games-banner"
+    role="status"
+    class="hidden rounded-xl border px-4 py-3 text-xs font-medium"
+  ></div>
+
+  <!-- Summary KPI Strip -->
+  <div class="grid grid-cols-3 gap-4">
+    <div class="rounded-2xl border border-white/10 bg-[#121926] p-5">
+      <p class="font-mono text-[11px] uppercase tracking-wider text-slate-400">
+        Total Game
+      </p>
+      <p id="games-kpi-total" class="mt-2 font-mono text-3xl font-bold tabular-nums text-white">
+        00
+      </p>
+    </div>
+
+    <div class="rounded-2xl border border-white/10 bg-[#121926] p-5">
+      <p class="font-mono text-[11px] uppercase tracking-wider text-slate-400">
+        Published
+      </p>
+      <p id="games-kpi-published" class="mt-2 font-mono text-3xl font-bold tabular-nums text-emerald-400">
+        00
+      </p>
+    </div>
+
+    <div class="rounded-2xl border border-white/10 bg-[#121926] p-5">
+      <p class="font-mono text-[11px] uppercase tracking-wider text-slate-400">
+        Draft
+      </p>
+      <p id="games-kpi-draft" class="mt-2 font-mono text-3xl font-bold tabular-nums text-amber-300">
+        00
+      </p>
+    </div>
+  </div>
+
+  <!-- Search & Filter Toolbar -->
+  <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+    <div class="relative w-full sm:max-w-sm">
+      <input
+        id="games-search"
+        type="search"
+        placeholder="Cari judul atau slug game..."
+        class="w-full rounded-xl border border-white/10 bg-[#121926] px-4 py-2.5 text-sm text-white outline-none transition placeholder:text-slate-500 focus:border-cyan-400"
+      />
+    </div>
+
+    <div
+      class="flex items-center gap-1 self-start rounded-xl border border-white/10 bg-[#121926] p-1"
+      role="group"
+      aria-label="Filter status game"
+    >
+      <button
+        type="button"
+        data-game-filter="all"
+        class="rounded-lg bg-cyan-400 px-3 py-1.5 text-xs font-semibold text-slate-950 transition"
+      >
+        Semua
+      </button>
+      <button
+        type="button"
+        data-game-filter="published"
+        class="rounded-lg px-3 py-1.5 text-xs font-medium text-slate-400 transition hover:text-white"
+      >
+        Published
+      </button>
+      <button
+        type="button"
+        data-game-filter="draft"
+        class="rounded-lg px-3 py-1.5 text-xs font-medium text-slate-400 transition hover:text-white"
+      >
+        Draft
+      </button>
+    </div>
+  </div>
+
+  <!-- Games Table Container -->
+  <div class="overflow-hidden rounded-2xl border border-white/10 bg-[#121926]">
+    <div id="games-table-loading" class="p-8 text-center text-sm text-slate-400">
+      Memuat daftar game dari Firestore...
+    </div>
+
+    <div id="games-empty-state" class="hidden p-12 text-center">
+      <h3 class="text-lg font-semibold text-white">
+        Belum ada game di GameVault
+      </h3>
+      <p class="mt-2 text-sm text-slate-400">
+        Tambahkan game pertama Anda lengkap dengan poster vertical, banner, link Steam Spec, dan link Download.
+      </p>
+      <div class="mt-6 flex flex-wrap justify-center gap-3">
+        <button
+          id="games-empty-add-btn"
+          type="button"
+          class="inline-flex min-h-10 items-center rounded-xl bg-cyan-400 px-4 py-2 text-xs font-bold text-slate-950 transition hover:bg-cyan-300"
+        >
+          + Tambah Game Pertama
+        </button>
+      </div>
+    </div>
+
+    <div id="games-table-wrapper" class="hidden overflow-x-auto">
+      <table class="w-full min-w-[780px] border-collapse text-left text-sm">
+        <thead>
+          <tr class="border-b border-white/8 bg-[#0D131F] font-mono text-[11px] uppercase tracking-wider text-slate-400">
+            <th class="px-5 py-3.5">Game</th>
+            <th class="px-4 py-3.5">Visibilitas</th>
+            <th class="px-4 py-3.5">Steam Spec</th>
+            <th class="px-4 py-3.5">Download</th>
+            <th class="px-5 py-3.5 text-right">Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="games-tbody" class="divide-y divide-white/8"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Create / Edit Game Modal -->
+<div
+  id="admin-game-modal"
+  class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="admin-game-modal-title"
+>
+  <div class="max-h-[92vh] w-full max-w-5xl overflow-y-auto rounded-2xl border border-white/12 bg-[#121926] shadow-2xl">
+    <div class="sticky top-0 z-20 flex items-center justify-between border-b border-white/8 bg-[#0D131F] px-6 py-4">
+      <div>
+        <h2 id="admin-game-modal-title" class="text-base font-bold text-white">
+          Tambah Game Baru
+        </h2>
+        <p class="mt-0.5 text-xs text-slate-400">
+          Isi detail game di kiri dan pantau simulasi modal GameVault di kanan.
+        </p>
+      </div>
+      <button
+        id="close-admin-game-modal-btn"
+        type="button"
+        aria-label="Tutup modal game"
+        class="rounded-lg px-2.5 py-1 text-sm text-slate-400 transition hover:bg-white/10 hover:text-white"
+      >
+        ✕
+      </button>
+    </div>
+
+    <div class="grid gap-8 p-6 lg:grid-cols-12">
+      <form id="admin-game-form" class="space-y-5 lg:col-span-7">
+        <div
+          id="admin-game-modal-error"
+          role="alert"
+          class="hidden rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-xs text-rose-200"
+        ></div>
+
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label for="game-field-title" class="mb-2 block text-xs font-medium uppercase tracking-wider text-slate-300">
+              Judul Game *
+            </label>
+            <input
+              id="game-field-title"
+              name="title"
+              type="text"
+              required
+              maxlength={GAME_CONSTRAINTS.MAX_TITLE_LENGTH}
+              placeholder="Contoh: Elden Ring"
+              class="w-full rounded-xl border border-white/10 bg-[#0B0F19] px-4 py-2.5 text-sm text-white outline-none transition placeholder:text-slate-600 focus:border-cyan-400"
+            />
+          </div>
+
+          <div>
+            <label for="game-field-slug" class="mb-2 block text-xs font-medium uppercase tracking-wider text-slate-300">
+              Slug URL *
+            </label>
+            <input
+              id="game-field-slug"
+              name="slug"
+              type="text"
+              required
+              maxlength={GAME_CONSTRAINTS.MAX_SLUG_LENGTH}
+              pattern="^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              placeholder="contoh: elden-ring"
+              class="w-full rounded-xl border border-white/10 bg-[#0B0F19] px-4 py-2.5 font-mono text-sm text-white outline-none transition placeholder:text-slate-600 focus:border-cyan-400 read-only:opacity-60"
+            />
+          </div>
+        </div>
+
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label for="game-field-category" class="mb-2 block text-xs font-medium uppercase tracking-wider text-slate-300">
+              Kategori / Genre (Opsional)
+            </label>
+            <input
+              id="game-field-category"
+              name="category"
+              type="text"
+              maxlength={GAME_CONSTRAINTS.MAX_CATEGORY_LENGTH}
+              placeholder="Action RPG / Indie / Arcade"
+              class="w-full rounded-xl border border-white/10 bg-[#0B0F19] px-4 py-2.5 text-sm text-white outline-none transition placeholder:text-slate-600 focus:border-cyan-400"
+            />
+          </div>
+
+          <div>
+            <label for="game-field-playUrl" class="mb-2 block text-xs font-medium uppercase tracking-wider text-slate-300">
+              Link Play Online (Opsional)
+            </label>
+            <input
+              id="game-field-playUrl"
+              name="playUrl"
+              type="url"
+              maxlength={GAME_CONSTRAINTS.MAX_URL_LENGTH}
+              placeholder="https://..."
+              class="w-full rounded-xl border border-white/10 bg-[#0B0F19] px-4 py-2.5 text-sm text-white outline-none transition placeholder:text-slate-600 focus:border-cyan-400"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label for="game-field-description" class="mb-2 block text-xs font-medium uppercase tracking-wider text-slate-300">
+            Deskripsi Singkat (Opsional)
+          </label>
+          <textarea
+            id="game-field-description"
+            name="description"
+            rows="2"
+            maxlength={GAME_CONSTRAINTS.MAX_DESCRIPTION_LENGTH}
+            placeholder="Deskripsi singkat pengalaman bermain game..."
+            class="w-full rounded-xl border border-white/10 bg-[#0B0F19] px-4 py-2.5 text-sm text-white outline-none transition placeholder:text-slate-600 focus:border-cyan-400"
+          ></textarea>
+        </div>
+
+        <!-- Poster Vertical Upload + URL -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <label for="game-field-posterUrl" class="block text-xs font-medium uppercase tracking-wider text-slate-300">
+              Poster Game Vertical (Rasio 2:3) *
+            </label>
+            <span id="game-poster-status" class="font-mono text-[11px] text-slate-400">
+              PNG, JPG, WebP · Maks 5 MB
+            </span>
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            <input
+              id="game-poster-file"
+              type="file"
+              accept="image/png,image/jpeg,image/webp"
+              class="sr-only"
+            />
+            <button
+              id="game-poster-upload-btn"
+              type="button"
+              class="inline-flex min-h-10 items-center rounded-xl border border-white/15 bg-[#0B0F19] px-4 py-2 text-xs font-medium text-cyan-300 transition hover:border-cyan-400/50 whitespace-nowrap"
+            >
+              Unggah Poster
+            </button>
+            <input
+              id="game-field-posterUrl"
+              name="posterUrl"
+              type="text"
+              required
+              maxlength={GAME_CONSTRAINTS.MAX_IMAGE_URL_LENGTH}
+              placeholder="/api/covers/... atau https://..."
+              class="min-w-[200px] flex-1 rounded-xl border border-white/10 bg-[#0B0F19] px-4 py-2.5 font-mono text-xs text-slate-200 outline-none transition placeholder:text-slate-600 focus:border-cyan-400"
+            />
+          </div>
+        </div>
+
+        <!-- Banner Game Upload + URL -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <label for="game-field-bannerUrl" class="block text-xs font-medium uppercase tracking-wider text-slate-300">
+              Banner Game Landscape (Rasio 16:9) *
+            </label>
+            <span id="game-banner-status" class="font-mono text-[11px] text-slate-400">
+              PNG, JPG, WebP · Maks 5 MB
+            </span>
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            <input
+              id="game-banner-file"
+              type="file"
+              accept="image/png,image/jpeg,image/webp"
+              class="sr-only"
+            />
+            <button
+              id="game-banner-upload-btn"
+              type="button"
+              class="inline-flex min-h-10 items-center rounded-xl border border-white/15 bg-[#0B0F19] px-4 py-2 text-xs font-medium text-cyan-300 transition hover:border-cyan-400/50 whitespace-nowrap"
+            >
+              Unggah Banner
+            </button>
+            <input
+              id="game-field-bannerUrl"
+              name="bannerUrl"
+              type="text"
+              required
+              maxlength={GAME_CONSTRAINTS.MAX_IMAGE_URL_LENGTH}
+              placeholder="/api/covers/... atau https://..."
+              class="min-w-[200px] flex-1 rounded-xl border border-white/10 bg-[#0B0F19] px-4 py-2.5 font-mono text-xs text-slate-200 outline-none transition placeholder:text-slate-600 focus:border-cyan-400"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label for="game-field-steamUrl" class="mb-2 block text-xs font-medium uppercase tracking-wider text-slate-300">
+            Link Spec (URL Steam) *
+          </label>
+          <input
+            id="game-field-steamUrl"
+            name="steamUrl"
+            type="url"
+            required
+            maxlength={GAME_CONSTRAINTS.MAX_URL_LENGTH}
+            placeholder="https://store.steampowered.com/app/..."
+            class="w-full rounded-xl border border-white/10 bg-[#0B0F19] px-4 py-2.5 text-sm text-white outline-none transition placeholder:text-slate-600 focus:border-cyan-400"
+          />
+        </div>
+
+        <div>
+          <label for="game-field-downloadUrl" class="mb-2 block text-xs font-medium uppercase tracking-wider text-slate-300">
+            Link Download (URL External Sendiri) *
+          </label>
+          <input
+            id="game-field-downloadUrl"
+            name="downloadUrl"
+            type="url"
+            required
+            maxlength={GAME_CONSTRAINTS.MAX_URL_LENGTH}
+            placeholder="https://link-download-anda.com/..."
+            class="w-full rounded-xl border border-white/10 bg-[#0B0F19] px-4 py-2.5 text-sm text-white outline-none transition placeholder:text-slate-600 focus:border-cyan-400"
+          />
+        </div>
+
+        <div>
+          <label for="game-field-status" class="mb-2 block text-xs font-medium uppercase tracking-wider text-slate-300">
+            Visibilitas
+          </label>
+          <select
+            id="game-field-status"
+            name="status"
+            class="w-full rounded-xl border border-white/10 bg-[#0B0F19] px-4 py-2.5 text-sm text-white outline-none transition focus:border-cyan-400"
+          >
+            <option value="published">Published</option>
+            <option value="draft">Draft</option>
+          </select>
+        </div>
+
+        <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-white/10 bg-[#0B0F19] px-4 py-3 text-sm text-slate-200">
+          <input
+            id="game-field-featured"
+            name="featured"
+            type="checkbox"
+            class="h-4 w-4 rounded border-white/20 accent-cyan-400"
+          />
+          <span>Jadikan Game Pilihan (Featured) di Beranda &amp; Spotlight</span>
+        </label>
+
+        <div class="flex items-center justify-end gap-3 border-t border-white/8 pt-4">
+          <button
+            id="cancel-admin-game-modal-btn"
+            type="button"
+            class="inline-flex min-h-10 items-center rounded-xl border border-white/15 px-5 py-2 text-xs font-semibold text-slate-300 transition hover:text-white"
+          >
+            Batal
+          </button>
+          <button
+            id="save-game-btn"
+            type="submit"
+            class="inline-flex min-h-10 items-center rounded-xl bg-cyan-400 px-6 py-2 text-xs font-bold text-slate-950 transition hover:bg-cyan-300 disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            Simpan Game
+          </button>
+        </div>
+      </form>
+
+      <!-- Live Modal Preview -->
+      <aside class="lg:col-span-5">
+        <div class="sticky top-20 space-y-4">
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-xs uppercase tracking-wider text-cyan-400">
+              Simulasi Modal GameVault
+            </span>
+            <span id="game-preview-status" class="font-mono text-[11px] text-emerald-400">
+              Published
+            </span>
+          </div>
+
+          <div class="overflow-hidden rounded-2xl border border-white/12 bg-[#0B0F19] shadow-xl">
+            <!-- Banner Preview -->
+            <div class="relative aspect-[16/9] w-full overflow-hidden bg-[#0D131F]">
+              <div
+                aria-hidden="true"
+                class="absolute inset-0 flex items-center justify-center bg-[#0D131F]"
+                style="background-image: linear-gradient(to right, rgba(255,255,255,0.035) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.035) 1px, transparent 1px); background-size: 24px 24px;"
+              >
+                <span class="font-mono text-[11px] text-slate-500">Banner Game (16:9)</span>
+              </div>
+              <img
+                id="game-preview-banner"
+                src=""
+                alt="Pratinjau banner game"
+                referrerpolicy="no-referrer"
+                class="relative z-10 hidden h-full w-full object-cover"
+              />
+              <div
+                aria-hidden="true"
+                class="pointer-events-none absolute inset-0 z-20 bg-gradient-to-t from-[#0B0F19] via-[#0B0F19]/25 to-transparent"
+              ></div>
+            </div>
+
+            <!-- Centered Vertical Poster Preview -->
+            <div class="relative z-20 -mt-16 flex justify-center px-4">
+              <div class="relative aspect-[2/3] w-28 overflow-hidden rounded-xl border border-white/15 bg-[#121926] shadow-2xl">
+                <div
+                  aria-hidden="true"
+                  class="absolute inset-0 flex items-center justify-center p-2 text-center"
+                >
+                  <span id="game-preview-poster-fallback" class="font-mono text-[10px] text-slate-500">
+                    Poster 2:3
+                  </span>
+                </div>
+                <img
+                  id="game-preview-poster"
+                  src=""
+                  alt="Pratinjau poster vertical"
+                  referrerpolicy="no-referrer"
+                  class="relative z-10 hidden h-full w-full object-cover"
+                />
+              </div>
+            </div>
+
+            <!-- 2 Buttons Preview -->
+            <div class="grid grid-cols-2 gap-3 p-5 pt-5">
+              <span class="inline-flex min-h-10 items-center justify-center rounded-xl border border-white/15 bg-[#121926] px-4 py-2 text-xs font-semibold text-white">
+                Spec ↗
+              </span>
+              <span class="inline-flex min-h-10 items-center justify-center rounded-xl bg-cyan-400 px-4 py-2 text-xs font-bold text-slate-950">
+                Download ↗
+              </span>
+            </div>
+          </div>
+
+          <p id="game-preview-title" class="text-center font-mono text-xs text-slate-400">
+            Judul Game
+          </p>
+        </div>
+      </aside>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Game Modal -->
+<div
+  id="admin-game-delete-modal"
+  class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="admin-game-delete-title"
+>
+  <div class="w-full max-w-md rounded-2xl border border-white/12 bg-[#121926] p-6 shadow-2xl">
+    <h2 id="admin-game-delete-title" class="text-lg font-bold text-white">
+      Hapus game ini?
+    </h2>
+    <p class="mt-2 text-sm leading-6 text-slate-400">
+      Game <span id="admin-game-delete-name" class="font-semibold text-white"></span> akan dihapus permanen dari Firestore.
+    </p>
+    <div class="mt-6 flex justify-end gap-3">
+      <button
+        id="cancel-admin-game-delete-btn"
+        type="button"
+        class="inline-flex min-h-10 items-center rounded-xl border border-white/15 px-4 py-2 text-xs font-semibold text-slate-300 transition hover:text-white"
+      >
+        Batal
+      </button>
+      <button
+        id="confirm-admin-game-delete-btn"
+        type="button"
+        class="inline-flex min-h-10 items-center rounded-xl bg-rose-500 px-4 py-2 text-xs font-bold text-white transition hover:bg-rose-400 disabled:opacity-60"
+      >
+        Ya, Hapus
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+  import { onAuthStateChanged, type User } from 'firebase/auth';
+  import { auth } from '../lib/firebase';
+  import { GAME_CONSTRAINTS, type Game } from '../data/games';
+  import {
+    createGameInFirestore,
+    deleteGameInFirestore,
+    getAllGamesForAdmin,
+    updateGameInFirestore,
+  } from '../lib/games';
+
+  const banner = document.getElementById('games-banner')!;
+  const newGameBtn = document.getElementById('new-game-btn') as HTMLButtonElement;
+  const emptyAddBtn = document.getElementById('games-empty-add-btn') as HTMLButtonElement;
+  const searchInput = document.getElementById('games-search') as HTMLInputElement;
+  const filterButtons = document.querySelectorAll<HTMLButtonElement>('[data-game-filter]');
+
+  const kpiTotal = document.getElementById('games-kpi-total')!;
+  const kpiPublished = document.getElementById('games-kpi-published')!;
+  const kpiDraft = document.getElementById('games-kpi-draft')!;
+
+  const tableLoading = document.getElementById('games-table-loading')!;
+  const emptyState = document.getElementById('games-empty-state')!;
+  const tableWrapper = document.getElementById('games-table-wrapper')!;
+  const tbody = document.getElementById('games-tbody')!;
+
+  const modal = document.getElementById('admin-game-modal')!;
+  const modalTitle = document.getElementById('admin-game-modal-title')!;
+  const modalError = document.getElementById('admin-game-modal-error')!;
+  const form = document.getElementById('admin-game-form') as HTMLFormElement;
+  const closeModalBtn = document.getElementById('close-admin-game-modal-btn') as HTMLButtonElement;
+  const cancelModalBtn = document.getElementById('cancel-admin-game-modal-btn') as HTMLButtonElement;
+  const saveBtn = document.getElementById('save-game-btn') as HTMLButtonElement;
+
+  const fieldTitle = document.getElementById('game-field-title') as HTMLInputElement;
+  const fieldSlug = document.getElementById('game-field-slug') as HTMLInputElement;
+  const fieldCategory = document.getElementById('game-field-category') as HTMLInputElement;
+  const fieldDescription = document.getElementById('game-field-description') as HTMLTextAreaElement;
+  const fieldPlayUrl = document.getElementById('game-field-playUrl') as HTMLInputElement;
+  const fieldPosterUrl = document.getElementById('game-field-posterUrl') as HTMLInputElement;
+  const fieldBannerUrl = document.getElementById('game-field-bannerUrl') as HTMLInputElement;
+  const fieldSteamUrl = document.getElementById('game-field-steamUrl') as HTMLInputElement;
+  const fieldDownloadUrl = document.getElementById('game-field-downloadUrl') as HTMLInputElement;
+  const fieldStatus = document.getElementById('game-field-status') as HTMLSelectElement;
+  const fieldFeatured = document.getElementById('game-field-featured') as HTMLInputElement;
+
+  const posterFileInput = document.getElementById('game-poster-file') as HTMLInputElement;
+  const posterUploadBtn = document.getElementById('game-poster-upload-btn') as HTMLButtonElement;
+  const posterStatus = document.getElementById('game-poster-status')!;
+
+  const bannerFileInput = document.getElementById('game-banner-file') as HTMLInputElement;
+  const bannerUploadBtn = document.getElementById('game-banner-upload-btn') as HTMLButtonElement;
+  const bannerStatus = document.getElementById('game-banner-status')!;
+
+  const previewStatus = document.getElementById('game-preview-status')!;
+  const previewBanner = document.getElementById('game-preview-banner') as HTMLImageElement;
+  const previewPoster = document.getElementById('game-preview-poster') as HTMLImageElement;
+  const previewPosterFallback = document.getElementById('game-preview-poster-fallback')!;
+  const previewTitle = document.getElementById('game-preview-title')!;
+
+  const deleteModal = document.getElementById('admin-game-delete-modal')!;
+  const deleteName = document.getElementById('admin-game-delete-name')!;
+  const cancelDeleteBtn = document.getElementById('cancel-admin-game-delete-btn') as HTMLButtonElement;
+  const confirmDeleteBtn = document.getElementById('confirm-admin-game-delete-btn') as HTMLButtonElement;
+
+  let allGames: Game[] = [];
+  let activeFilter: 'all' | 'published' | 'draft' = 'all';
+  let searchTerm = '';
+  let editingSlug: string | null = null;
+  let deletingSlug: string | null = null;
+  let activeUploads = 0;
+  let hasLoadedOnce = false;
+
+  function showGameBanner(message: string, tone: 'success' | 'error') {
+    banner.textContent = message;
+    banner.className =
+      tone === 'success'
+        ? 'rounded-xl border border-emerald-400/30 bg-emerald-400/10 px-4 py-3 text-xs font-medium text-emerald-200'
+        : 'rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-xs font-medium text-rose-200';
+  }
+
+  function formatFirestoreError(error: unknown): string {
+    const msg = error instanceof Error ? error.message : String(error);
+    if (msg.includes('Missing or insufficient permissions')) {
+      return 'Akses ditolak Firestore Rules. Pastikan aturan Firestore terbaru sudah diterapkan dan email admin terverifikasi.';
+    }
+    return msg;
+  }
+
+  function slugify(value: string): string {
+    return value
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9\s-]/g, '')
+      .replace(/\s+/g, '-')
+      .replace(/-+/g, '-')
+      .replace(/^-|-$/g, '')
+      .slice(0, GAME_CONSTRAINTS.MAX_SLUG_LENGTH);
+  }
+
+  function updateKpis() {
+    const total = allGames.length;
+    const published = allGames.filter((g) => g.status === 'published').length;
+    const draft = total - published;
+    kpiTotal.textContent = String(total).padStart(2, '0');
+    kpiPublished.textContent = String(published).padStart(2, '0');
+    kpiDraft.textContent = String(draft).padStart(2, '0');
+  }
+
+  function renderGamesTable() {
+    const filtered = allGames.filter((game) => {
+      const matchesStatus = activeFilter === 'all' || game.status === activeFilter;
+      const q = searchTerm.trim().toLowerCase();
+      const matchesSearch =
+        !q ||
+        game.title.toLowerCase().includes(q) ||
+        game.slug.toLowerCase().includes(q);
+      return matchesStatus && matchesSearch;
+    });
+
+    tableLoading.classList.add('hidden');
+
+    if (allGames.length === 0) {
+      emptyState.classList.remove('hidden');
+      tableWrapper.classList.add('hidden');
+      return;
+    }
+
+    emptyState.classList.add('hidden');
+    tableWrapper.classList.remove('hidden');
+    tbody.replaceChildren();
+
+    if (filtered.length === 0) {
+      const row = document.createElement('tr');
+      const cell = document.createElement('td');
+      cell.colSpan = 5;
+      cell.className = 'px-5 py-10 text-center text-sm text-slate-400';
+      cell.textContent = 'Tidak ada game yang cocok dengan filter atau pencarian.';
+      row.appendChild(cell);
+      tbody.appendChild(row);
+      return;
+    }
+
+    for (const game of filtered) {
+      const tr = document.createElement('tr');
+      tr.className = 'transition-colors hover:bg-white/[0.025]';
+
+      const tdGame = document.createElement('td');
+      tdGame.className = 'px-5 py-4';
+      const wrap = document.createElement('div');
+      wrap.className = 'flex items-center gap-3.5';
+
+      const thumb = document.createElement('div');
+      thumb.className = 'h-14 w-10 shrink-0 overflow-hidden rounded-md border border-white/10 bg-[#0D131F]';
+      if (game.posterUrl) {
+        const img = document.createElement('img');
+        img.src = game.posterUrl;
+        img.alt = game.title;
+        img.referrerPolicy = 'no-referrer';
+        img.className = 'h-full w-full object-cover';
+        img.onerror = () => {
+          img.style.display = 'none';
+        };
+        thumb.appendChild(img);
+      }
+
+      const titleCol = document.createElement('div');
+      const titleEl = document.createElement('p');
+      titleEl.className = 'font-semibold text-white';
+      titleEl.textContent = game.title;
+      const slugEl = document.createElement('p');
+      slugEl.className = 'mt-0.5 font-mono text-[11px] text-slate-500';
+      slugEl.textContent = `/${game.slug}`;
+      titleCol.append(titleEl, slugEl);
+      wrap.append(thumb, titleCol);
+      tdGame.appendChild(wrap);
+
+      const tdStatus = document.createElement('td');
+      tdStatus.className = 'px-4 py-4 text-xs font-medium';
+      const statusSpan = document.createElement('span');
+      statusSpan.className = game.status === 'published' ? 'text-emerald-400' : 'text-amber-300';
+      statusSpan.textContent = game.status === 'published' ? 'Published' : 'Draft';
+      tdStatus.appendChild(statusSpan);
+
+      const tdSteam = document.createElement('td');
+      tdSteam.className = 'px-4 py-4 text-xs';
+      const steamLink = document.createElement('a');
+      steamLink.href = game.steamUrl;
+      steamLink.target = '_blank';
+      steamLink.rel = 'noopener noreferrer';
+      steamLink.className = 'text-cyan-400 hover:underline';
+      steamLink.textContent = 'Steam Spec ↗';
+      tdSteam.appendChild(steamLink);
+
+      const tdDownload = document.createElement('td');
+      tdDownload.className = 'px-4 py-4 text-xs';
+      const dlLink = document.createElement('a');
+      dlLink.href = game.downloadUrl;
+      dlLink.target = '_blank';
+      dlLink.rel = 'noopener noreferrer';
+      dlLink.className = 'text-slate-300 hover:text-cyan-300 hover:underline';
+      dlLink.textContent = 'Link Download ↗';
+      tdDownload.appendChild(dlLink);
+
+      const tdActions = document.createElement('td');
+      tdActions.className = 'px-5 py-4 text-right whitespace-nowrap';
+
+      const editBtn = document.createElement('button');
+      editBtn.type = 'button';
+      editBtn.className =
+        'mr-2 rounded-lg border border-white/10 px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:border-cyan-400/40 hover:text-cyan-300';
+      editBtn.textContent = 'Edit';
+      editBtn.addEventListener('click', () => openGameModal(game));
+
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className =
+        'rounded-lg border border-white/10 px-3 py-1.5 text-xs font-medium text-slate-400 transition hover:border-rose-400/40 hover:text-rose-300';
+      delBtn.textContent = 'Hapus';
+      delBtn.addEventListener('click', () => openGameDeleteModal(game));
+
+      tdActions.append(editBtn, delBtn);
+      tr.append(tdGame, tdStatus, tdSteam, tdDownload, tdActions);
+      tbody.appendChild(tr);
+    }
+  }
+
+  async function loadGames() {
+    tableLoading.classList.remove('hidden');
+    emptyState.classList.add('hidden');
+    tableWrapper.classList.add('hidden');
+    try {
+      allGames = await getAllGamesForAdmin();
+      hasLoadedOnce = true;
+      updateKpis();
+      renderGamesTable();
+    } catch (error) {
+      tableLoading.classList.add('hidden');
+      showGameBanner(formatFirestoreError(error), 'error');
+    }
+  }
+
+  function updateGamePreview() {
+    const title = fieldTitle.value.trim() || 'Judul Game';
+    const posterUrl = fieldPosterUrl.value.trim();
+    const bannerUrl = fieldBannerUrl.value.trim();
+    const isPub = fieldStatus.value === 'published';
+
+    previewTitle.textContent = title;
+    previewPosterFallback.textContent = title;
+    previewStatus.textContent = isPub ? 'Published' : 'Draft';
+    previewStatus.className = isPub
+      ? 'font-mono text-[11px] text-emerald-400'
+      : 'font-mono text-[11px] text-amber-300';
+
+    if (bannerUrl) {
+      previewBanner.classList.remove('hidden');
+      previewBanner.style.display = '';
+      previewBanner.src = bannerUrl;
+      previewBanner.onerror = () => {
+        previewBanner.style.display = 'none';
+      };
+    } else {
+      previewBanner.classList.add('hidden');
+      previewBanner.removeAttribute('src');
+    }
+
+    if (posterUrl) {
+      previewPoster.classList.remove('hidden');
+      previewPoster.style.display = '';
+      previewPoster.src = posterUrl;
+      previewPoster.onerror = () => {
+        previewPoster.style.display = 'none';
+      };
+    } else {
+      previewPoster.classList.add('hidden');
+      previewPoster.removeAttribute('src');
+    }
+  }
+
+  function openGameModal(game?: Game) {
+    modalError.classList.add('hidden');
+    posterFileInput.value = '';
+    bannerFileInput.value = '';
+    posterStatus.textContent = 'PNG, JPG, WebP · Maks 5 MB';
+    posterStatus.className = 'font-mono text-[11px] text-slate-400';
+    bannerStatus.textContent = 'PNG, JPG, WebP · Maks 5 MB';
+    bannerStatus.className = 'font-mono text-[11px] text-slate-400';
+
+    if (game) {
+      editingSlug = game.slug;
+      modalTitle.textContent = `Edit Game — ${game.title}`;
+      fieldTitle.value = game.title;
+      fieldSlug.value = game.slug;
+      fieldSlug.readOnly = true;
+      fieldCategory.value = game.category ?? '';
+      fieldDescription.value = game.description ?? '';
+      fieldPlayUrl.value = game.playUrl ?? '';
+      fieldPosterUrl.value = game.posterUrl;
+      fieldBannerUrl.value = game.bannerUrl;
+      fieldSteamUrl.value = game.steamUrl;
+      fieldDownloadUrl.value = game.downloadUrl;
+      fieldStatus.value = game.status;
+      fieldFeatured.checked = Boolean(game.featured);
+    } else {
+      editingSlug = null;
+      modalTitle.textContent = 'Tambah Game Baru';
+      form.reset();
+      fieldSlug.readOnly = false;
+      fieldStatus.value = 'published';
+      fieldFeatured.checked = false;
+    }
+
+    updateGamePreview();
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+  }
+
+  function closeGameModal() {
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+  }
+
+  function openGameDeleteModal(game: Game) {
+    deletingSlug = game.slug;
+    deleteName.textContent = game.title;
+    deleteModal.classList.remove('hidden');
+    deleteModal.classList.add('flex');
+  }
+
+  function closeGameDeleteModal() {
+    deletingSlug = null;
+    deleteModal.classList.add('hidden');
+    deleteModal.classList.remove('flex');
+  }
+
+  async function uploadGameImage(
+    rawFile: File,
+    targetInput: HTMLInputElement,
+    statusEl: HTMLElement,
+    prefix: string,
+  ) {
+    const allowed = ['image/png', 'image/jpeg', 'image/webp'];
+    if (!allowed.includes(rawFile.type)) {
+      statusEl.textContent = 'Format harus PNG, JPG, atau WebP';
+      statusEl.className = 'font-mono text-[11px] text-rose-400';
+      return;
+    }
+    if (rawFile.size > 5 * 1024 * 1024) {
+      statusEl.textContent = 'Maksimal ukuran file 5 MB';
+      statusEl.className = 'font-mono text-[11px] text-rose-400';
+      return;
+    }
+
+    const user = auth.currentUser;
+    if (!user) return;
+
+    activeUploads += 1;
+    saveBtn.disabled = true;
+    statusEl.textContent = 'Mengunggah...';
+    statusEl.className = 'font-mono text-[11px] text-cyan-300';
+
+    try {
+      const token = await user.getIdToken();
+      const formData = new FormData();
+      formData.append('file', rawFile);
+      formData.append('slug', `${fieldSlug.value.trim() || 'game'}-${prefix}`);
+
+      const res = await fetch('/api/upload-cover', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+        body: formData,
+      });
+
+      const body = (await res.json()) as { url?: string; error?: string };
+      if (!res.ok || !body.url) {
+        throw new Error(body.error || 'Gagal mengunggah gambar.');
+      }
+
+      targetInput.value = body.url;
+      statusEl.textContent = 'Terunggah ✓';
+      statusEl.className = 'font-mono text-[11px] text-emerald-400';
+      updateGamePreview();
+    } catch (error) {
+      statusEl.textContent = error instanceof Error ? error.message : 'Gagal unggah';
+      statusEl.className = 'font-mono text-[11px] text-rose-400';
+    } finally {
+      activeUploads = Math.max(0, activeUploads - 1);
+      saveBtn.disabled = activeUploads > 0;
+    }
+  }
+
+  newGameBtn.addEventListener('click', () => openGameModal());
+  emptyAddBtn.addEventListener('click', () => openGameModal());
+  closeModalBtn.addEventListener('click', closeGameModal);
+  cancelModalBtn.addEventListener('click', closeGameModal);
+
+  posterUploadBtn.addEventListener('click', () => posterFileInput.click());
+  posterFileInput.addEventListener('change', () => {
+    const file = posterFileInput.files?.[0];
+    if (file) void uploadGameImage(file, fieldPosterUrl, posterStatus, 'poster');
+  });
+
+  bannerUploadBtn.addEventListener('click', () => bannerFileInput.click());
+  bannerFileInput.addEventListener('change', () => {
+    const file = bannerFileInput.files?.[0];
+    if (file) void uploadGameImage(file, fieldBannerUrl, bannerStatus, 'banner');
+  });
+
+  fieldTitle.addEventListener('input', () => {
+    if (!editingSlug) {
+      fieldSlug.value = slugify(fieldTitle.value);
+    }
+    updateGamePreview();
+  });
+  fieldSlug.addEventListener('input', updateGamePreview);
+  fieldPosterUrl.addEventListener('input', updateGamePreview);
+  fieldBannerUrl.addEventListener('input', updateGamePreview);
+  fieldStatus.addEventListener('change', updateGamePreview);
+
+  searchInput.addEventListener('input', () => {
+    searchTerm = searchInput.value;
+    renderGamesTable();
+  });
+
+  filterButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      activeFilter = (btn.dataset.gameFilter as 'all' | 'published' | 'draft') ?? 'all';
+      filterButtons.forEach((item) => {
+        const active = item === btn;
+        item.className = active
+          ? 'rounded-lg bg-cyan-400 px-3 py-1.5 text-xs font-semibold text-slate-950 transition'
+          : 'rounded-lg px-3 py-1.5 text-xs font-medium text-slate-400 transition hover:text-white';
+      });
+      renderGamesTable();
+    });
+  });
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (activeUploads > 0) {
+      modalError.textContent = 'Tunggu proses unggah gambar selesai.';
+      modalError.classList.remove('hidden');
+      return;
+    }
+
+    modalError.classList.add('hidden');
+    saveBtn.disabled = true;
+    saveBtn.textContent = 'Menyimpan...';
+
+    const payload = {
+      slug: fieldSlug.value.trim(),
+      title: fieldTitle.value.trim(),
+      category: fieldCategory.value.trim() || undefined,
+      description: fieldDescription.value.trim() || undefined,
+      playUrl: fieldPlayUrl.value.trim() || undefined,
+      featured: fieldFeatured.checked,
+      posterUrl: fieldPosterUrl.value.trim(),
+      bannerUrl: fieldBannerUrl.value.trim(),
+      steamUrl: fieldSteamUrl.value.trim(),
+      downloadUrl: fieldDownloadUrl.value.trim(),
+      status: fieldStatus.value as 'draft' | 'published',
+    };
+
+    try {
+      if (editingSlug) {
+        await updateGameInFirestore(editingSlug, payload);
+        showGameBanner(`Game "${payload.title}" berhasil diperbarui.`, 'success');
+      } else {
+        await createGameInFirestore(payload);
+        showGameBanner(`Game "${payload.title}" berhasil ditambahkan ke GameVault.`, 'success');
+      }
+      closeGameModal();
+      await loadGames();
+    } catch (error) {
+      modalError.textContent = formatFirestoreError(error);
+      modalError.classList.remove('hidden');
+    } finally {
+      saveBtn.disabled = false;
+      saveBtn.textContent = 'Simpan Game';
+    }
+  });
+
+  cancelDeleteBtn.addEventListener('click', closeGameDeleteModal);
+  confirmDeleteBtn.addEventListener('click', async () => {
+    if (!deletingSlug) return;
+    confirmDeleteBtn.disabled = true;
+    confirmDeleteBtn.textContent = 'Menghapus...';
+    try {
+      await deleteGameInFirestore(deletingSlug);
+      showGameBanner(`Game "${deletingSlug}" berhasil dihapus.`, 'success');
+      closeGameDeleteModal();
+      await loadGames();
+    } catch (error) {
+      closeGameDeleteModal();
+      showGameBanner(formatFirestoreError(error), 'error');
+    } finally {
+      confirmDeleteBtn.disabled = false;
+      confirmDeleteBtn.textContent = 'Ya, Hapus';
+    }
+  });
+
+  window.addEventListener('nkn:database-purged', () => {
+    allGames = [];
+    void loadGames();
+  });
+
+  onAuthStateChanged(auth, (user: User | null) => {
+    if (user && user.emailVerified && !hasLoadedOnce) {
+      void loadGames();
+    } else if (!user) {
+      hasLoadedOnce = false;
+      allGames = [];
+    }
+  });
+</script>

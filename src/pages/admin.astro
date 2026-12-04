@@ -1,0 +1,2422 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import NknverseLogo from "../components/NknverseLogo.astro";
+import AdminArticlesPanel from "../components/AdminArticlesPanel.astro";
+import AdminGamesPanel from "../components/AdminGamesPanel.astro";
+import AdminCreatorPanel from "../components/AdminCreatorPanel.astro";
+import { PROJECT_CONSTRAINTS } from "../data/projects";
+---
+
+<BaseLayout
+  title="Admin Console | NKNVERSE"
+  description="Panel manajemen ekosistem NKNVERSE untuk Projects, Journal, GameVault, dan Creator Profile berbasis Firebase."
+  noindex={true}
+>
+  <section class="relative isolate min-h-[calc(100svh-160px)] py-12 sm:py-16">
+    <div
+      aria-hidden="true"
+      class="pointer-events-none absolute right-0 top-0 -z-10 h-96 w-96 rounded-full bg-[#635BFF]/12 blur-3xl"
+    ></div>
+
+    <div class="mx-auto max-w-7xl px-6 lg:px-10">
+      <!-- Loading State -->
+      <div
+        id="admin-loading"
+        class="mx-auto max-w-md rounded-2xl border border-white/10 bg-[#121A2B] p-8 text-center"
+      >
+        <div
+          class="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-white/15 border-t-[#35C8FF]"
+          aria-hidden="true"
+        ></div>
+        <p class="mt-4 text-sm text-[#9CA9BD]">Memeriksa sesi autentikasi...</p>
+      </div>
+
+      <!-- Login Panel (Email & Password ONLY) -->
+      <div id="admin-login-view" class="mx-auto hidden max-w-md">
+        <div class="overflow-hidden rounded-2xl border border-white/10 bg-[#121A2B]">
+          <div class="border-b border-white/8 bg-[#0B1020]/70 px-7 py-5">
+            <div class="flex items-center justify-between">
+              <NknverseLogo size="sm" />
+              <span class="font-mono text-xs text-[#9CA9BD]">Studio Console</span>
+            </div>
+          </div>
+
+          <div class="p-7">
+            <h1 class="text-2xl font-bold tracking-tight text-white">
+              Masuk ke Panel Admin
+            </h1>
+            <p class="mt-2 text-sm leading-6 text-slate-400">
+              Gunakan akun email dan password admin Firebase untuk mengelola proyek dan cover showcase.
+            </p>
+
+            <div
+              id="login-error"
+              role="alert"
+              class="mt-5 hidden rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-xs leading-5 text-rose-200"
+            ></div>
+
+            <form id="admin-login-form" class="mt-6 space-y-5">
+              <div>
+                <label
+                  for="login-email"
+                  class="mb-2 block text-xs font-medium uppercase tracking-wider text-slate-300"
+                >
+                  Email Admin
+                </label>
+                <input
+                  id="login-email"
+                  name="email"
+                  type="email"
+                  required
+                  autocomplete="email"
+                  placeholder="mainkode4@gmail.com"
+                  class="w-full rounded-xl border border-white/10 bg-[#0B0F19] px-4 py-3 text-sm text-white outline-none transition placeholder:text-slate-600 focus:border-cyan-400"
+                />
+              </div>
+
+              <div>
+                <label
+                  for="login-password"
+                  class="mb-2 block text-xs font-medium uppercase tracking-wider text-slate-300"
+                >
+                  Password
+                </label>
+                <div class="relative">
+                  <input
+                    id="login-password"
+                    name="password"
+                    type="password"
+                    required
+                    minlength="6"
+                    autocomplete="current-password"
+                    placeholder="Masukkan password"
+                    class="w-full rounded-xl border border-white/10 bg-[#0B0F19] px-4 py-3 pr-16 text-sm text-white outline-none transition placeholder:text-slate-600 focus:border-cyan-400"
+                  />
+                  <button
+                    id="toggle-password"
+                    type="button"
+                    class="absolute right-3 top-1/2 -translate-y-1/2 rounded-md px-2 py-1 font-mono text-[11px] text-slate-400 transition hover:text-white"
+                  >
+                    Lihat
+                  </button>
+                </div>
+              </div>
+
+              <button
+                id="login-submit-btn"
+                type="submit"
+                class="inline-flex min-h-11 w-full items-center justify-center rounded-full bg-cyan-400 px-6 py-3 text-sm font-bold text-slate-950 transition hover:bg-cyan-300 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                Masuk ke Admin
+              </button>
+            </form>
+
+            <!-- Setup guide for Email/Password in Firebase Console -->
+            <details class="mt-6 border-t border-white/8 pt-4 text-xs text-slate-400">
+              <summary class="cursor-pointer font-medium text-slate-300 transition hover:text-cyan-300">
+                Panduan aktifkan Email & Password di Firebase Console
+              </summary>
+              <ol class="mt-3 list-decimal space-y-1.5 pl-4 leading-5 text-slate-400">
+                <li>
+                  Buka <span class="text-slate-200">Firebase Console</span> proyek Anda, lalu masuk ke <span class="text-slate-200">Authentication → Sign-in method</span>.
+                </li>
+                <li>
+                  Aktifkan provider <span class="text-slate-200">Email/Password</span> dan simpan.
+                </li>
+                <li>
+                  Buka tab <span class="text-slate-200">Users</span>, klik <span class="text-slate-200">Add user</span> dengan email admin terotorisasi (<span class="font-mono text-cyan-300">mainkode4@gmail.com</span> atau <span class="font-mono text-cyan-300">codeversetechno@gmail.com</span>) dan password yang diinginkan.
+                </li>
+              </ol>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      <!-- Email Verification Gate -->
+      <div id="admin-verify-view" class="mx-auto hidden max-w-lg">
+        <div class="overflow-hidden rounded-2xl border border-amber-400/25 bg-[#121926] p-8">
+          <span class="font-mono text-xs tracking-widest text-amber-300">
+            VERIFIKASI DIPERLUKAN
+          </span>
+          <h2 class="mt-3 text-2xl font-bold text-white">
+            Verifikasi email admin terlebih dahulu
+          </h2>
+          <p class="mt-3 text-sm leading-6 text-slate-400">
+            Akun <span id="verify-email-label" class="font-mono text-white"></span> sudah masuk, tetapi status email belum terverifikasi. Demi keamanan Firestore Rules, penulisan data hanya diizinkan untuk akun admin yang sudah terverifikasi.
+          </p>
+
+          <div
+            id="verify-feedback"
+            class="mt-4 hidden rounded-xl border border-white/10 bg-[#0B0F19] px-4 py-3 text-xs text-slate-200"
+          ></div>
+
+          <div class="mt-6 flex flex-wrap gap-3">
+            <button
+              id="send-verify-btn"
+              type="button"
+              class="inline-flex min-h-10 items-center rounded-full bg-cyan-400 px-5 py-2.5 text-xs font-bold text-slate-950 transition hover:bg-cyan-300"
+            >
+              Kirim Email Verifikasi
+            </button>
+            <button
+              id="recheck-verify-btn"
+              type="button"
+              class="inline-flex min-h-10 items-center rounded-full border border-white/15 px-5 py-2.5 text-xs font-semibold text-white transition hover:border-cyan-400/50 hover:text-cyan-300"
+            >
+              Sudah Verifikasi, Cek Ulang
+            </button>
+            <button
+              id="verify-logout-btn"
+              type="button"
+              class="inline-flex min-h-10 items-center rounded-full border border-white/10 px-4 py-2.5 text-xs text-slate-400 transition hover:text-white"
+            >
+              Keluar
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Admin Dashboard Workspace -->
+      <div id="admin-dashboard-view" class="hidden space-y-8">
+        <!-- Workspace Top Bar -->
+        <div class="flex flex-col justify-between gap-5 border-b border-white/10 pb-6 lg:flex-row lg:items-center">
+          <div>
+            <div class="flex items-center gap-2 font-mono text-xs text-[#9CA9BD]">
+              <span>NKNVERSE</span>
+              <span aria-hidden="true" class="text-white/25">/</span>
+              <span class="text-[#35C8FF]">Admin</span>
+              <span aria-hidden="true" class="text-white/25">/</span>
+              <span id="admin-breadcrumb-section">Proyek</span>
+            </div>
+            <h1 class="mt-2 font-display text-2xl font-extrabold tracking-tight text-[#E9F1FF] sm:text-3xl">
+              NKNVERSE Studio Console
+            </h1>
+            <p class="mt-1 text-xs text-[#9CA9BD]">
+              Masuk sebagai <span id="admin-user-email" class="font-mono text-[#E9F1FF]"></span>
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3">
+            <!-- Section Switcher -->
+            <div
+              class="flex flex-wrap items-center gap-1 rounded-xl border border-white/10 bg-[#121A2B] p-1"
+              role="tablist"
+              aria-label="Pilih modul manajemen"
+            >
+              <button
+                type="button"
+                role="tab"
+                data-admin-tab="projects"
+                aria-selected="true"
+                class="rounded-lg bg-[#635BFF] px-4 py-2 text-xs font-bold text-[#E9F1FF] transition whitespace-nowrap"
+              >
+                Projects
+              </button>
+              <button
+                type="button"
+                role="tab"
+                data-admin-tab="articles"
+                aria-selected="false"
+                class="rounded-lg px-4 py-2 text-xs font-medium text-[#9CA9BD] transition hover:text-[#E9F1FF] whitespace-nowrap"
+              >
+                Journal
+              </button>
+              <button
+                type="button"
+                role="tab"
+                data-admin-tab="games"
+                aria-selected="false"
+                class="rounded-lg px-4 py-2 text-xs font-medium text-[#9CA9BD] transition hover:text-[#E9F1FF] whitespace-nowrap"
+              >
+                GameVault
+              </button>
+              <button
+                type="button"
+                role="tab"
+                data-admin-tab="creator"
+                aria-selected="false"
+                class="rounded-lg px-4 py-2 text-xs font-medium text-[#9CA9BD] transition hover:text-[#E9F1FF] whitespace-nowrap"
+              >
+                Creator
+              </button>
+            </div>
+
+            <button
+              id="purge-db-btn"
+              type="button"
+              class="inline-flex min-h-10 items-center rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-2 text-xs font-semibold text-rose-200 transition hover:bg-rose-500/20 whitespace-nowrap shrink-0"
+            >
+              Hapus Semua Data
+            </button>
+
+            <button
+              id="logout-btn"
+              type="button"
+              class="inline-flex min-h-10 items-center rounded-xl border border-white/10 px-4 py-2 text-xs font-medium text-slate-400 transition hover:border-rose-400/30 hover:text-rose-300 whitespace-nowrap shrink-0"
+            >
+              Keluar
+            </button>
+          </div>
+        </div>
+
+        <div id="admin-projects-workspace" class="space-y-8">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h2 class="text-xl font-bold tracking-tight text-white">
+                Manajemen Proyek
+              </h2>
+              <p class="mt-1 text-xs text-slate-400">
+                Kelola proyek showcase dan cover yang ditampilkan di Beranda dan <a href="/projects" class="text-cyan-400 hover:underline">/projects</a>.
+              </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3">
+              <a
+                href="/projects"
+                class="inline-flex min-h-10 items-center rounded-xl border border-white/15 bg-[#121926] px-4 py-2 text-xs font-medium text-slate-200 transition hover:border-white/30 hover:text-white whitespace-nowrap shrink-0"
+              >
+                Lihat Katalog ↗
+              </a>
+
+              <button
+                id="new-project-btn"
+                type="button"
+                class="inline-flex min-h-10 items-center gap-2 rounded-xl bg-cyan-400 px-5 py-2 text-xs font-bold text-slate-950 transition hover:bg-cyan-300 whitespace-nowrap shrink-0"
+              >
+                <span>+ Tambah Proyek</span>
+              </button>
+            </div>
+          </div>
+
+        <!-- Global Feedback Banner -->
+        <div
+          id="dashboard-banner"
+          role="status"
+          class="hidden rounded-xl border px-4 py-3 text-xs font-medium"
+        ></div>
+
+        <!-- Summary KPI Strip -->
+        <div class="grid grid-cols-2 gap-4 lg:grid-cols-4">
+          <div class="rounded-2xl border border-white/10 bg-[#121926] p-5">
+            <p class="font-mono text-[11px] uppercase tracking-wider text-slate-400">
+              Total Proyek
+            </p>
+            <p id="kpi-total" class="mt-2 font-mono text-3xl font-bold tabular-nums text-white">
+              00
+            </p>
+          </div>
+
+          <div class="rounded-2xl border border-white/10 bg-[#121926] p-5">
+            <p class="font-mono text-[11px] uppercase tracking-wider text-slate-400">
+              Published
+            </p>
+            <p id="kpi-published" class="mt-2 font-mono text-3xl font-bold tabular-nums text-emerald-400">
+              00
+            </p>
+          </div>
+
+          <div class="rounded-2xl border border-white/10 bg-[#121926] p-5">
+            <p class="font-mono text-[11px] uppercase tracking-wider text-slate-400">
+              Draft
+            </p>
+            <p id="kpi-draft" class="mt-2 font-mono text-3xl font-bold tabular-nums text-amber-300">
+              00
+            </p>
+          </div>
+
+          <div class="rounded-2xl border border-white/10 bg-[#121926] p-5">
+            <p class="font-mono text-[11px] uppercase tracking-wider text-slate-400">
+              Featured
+            </p>
+            <p id="kpi-featured" class="mt-2 font-mono text-3xl font-bold tabular-nums text-cyan-400">
+              00
+            </p>
+          </div>
+        </div>
+
+        <!-- Search & Filter Toolbar -->
+        <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+          <div class="relative w-full sm:max-w-sm">
+            <input
+              id="admin-search"
+              type="search"
+              placeholder="Cari judul, slug, kategori, atau teknologi..."
+              class="w-full rounded-xl border border-white/10 bg-[#121926] px-4 py-2.5 text-sm text-white outline-none transition placeholder:text-slate-500 focus:border-cyan-400"
+            />
+          </div>
+
+          <div
+            class="flex items-center gap-1 self-start rounded-xl border border-white/10 bg-[#121926] p-1"
+            role="group"
+            aria-label="Filter status publikasi"
+          >
+            <button
+              type="button"
+              data-admin-filter="all"
+              class="rounded-lg bg-cyan-400 px-3 py-1.5 text-xs font-semibold text-slate-950 transition"
+            >
+              Semua
+            </button>
+            <button
+              type="button"
+              data-admin-filter="published"
+              class="rounded-lg px-3 py-1.5 text-xs font-medium text-slate-400 transition hover:text-white"
+            >
+              Published
+            </button>
+            <button
+              type="button"
+              data-admin-filter="draft"
+              class="rounded-lg px-3 py-1.5 text-xs font-medium text-slate-400 transition hover:text-white"
+            >
+              Draft
+            </button>
+          </div>
+        </div>
+
+        <!-- Projects Table Container -->
+        <div class="overflow-hidden rounded-2xl border border-white/10 bg-[#121926]">
+          <div id="admin-table-loading" class="p-8 text-center text-sm text-slate-400">
+            Memuat data proyek dari Firestore...
+          </div>
+
+          <div id="admin-empty-state" class="hidden p-12 text-center">
+            <h2 class="text-lg font-semibold text-white">
+              Belum ada proyek di Firestore
+            </h2>
+            <p class="mt-2 text-sm text-slate-400">
+              Tambahkan proyek pertama Anda dan unggah cover-nya untuk mulai mempublikasikan karya.
+            </p>
+            <div class="mt-6 flex flex-wrap justify-center gap-3">
+              <button
+                id="empty-add-btn"
+                type="button"
+                class="inline-flex min-h-10 items-center rounded-xl bg-cyan-400 px-4 py-2 text-xs font-bold text-slate-950 transition hover:bg-cyan-300"
+              >
+                + Tambah Proyek Pertama
+              </button>
+            </div>
+          </div>
+
+          <div id="admin-table-wrapper" class="hidden overflow-x-auto">
+            <table class="w-full min-w-[780px] border-collapse text-left text-sm">
+              <thead>
+                <tr class="border-b border-white/8 bg-[#0D131F] font-mono text-[11px] uppercase tracking-wider text-slate-400">
+                  <th class="px-5 py-3.5">Proyek</th>
+                  <th class="px-4 py-3.5">Kategori</th>
+                  <th class="px-4 py-3.5">Visibilitas</th>
+                  <th class="px-4 py-3.5">Progress</th>
+                  <th class="px-4 py-3.5">Tech Stack</th>
+                  <th class="px-5 py-3.5 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="admin-projects-tbody" class="divide-y divide-white/8"></tbody>
+            </table>
+          </div>
+        </div>
+        </div>
+
+        <AdminArticlesPanel />
+        <AdminGamesPanel />
+        <AdminCreatorPanel />
+      </div>
+    </div>
+  </section>
+
+  <!-- Create / Edit Project Modal with Live Card Preview -->
+  <div
+    id="project-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modal-title"
+  >
+    <div class="max-h-[92vh] w-full max-w-5xl overflow-y-auto rounded-2xl border border-white/12 bg-[#121926] shadow-2xl">
+      <div class="sticky top-0 z-20 flex items-center justify-between border-b border-white/8 bg-[#0D131F] px-6 py-4">
+        <div>
+          <h2 id="modal-title" class="text-base font-bold text-white">
+            Tambah Proyek
+          </h2>
+          <p class="mt-0.5 text-xs text-slate-400">
+            Isi detail proyek di kiri dan pantau simulasi kartu secara langsung di kanan sebelum dipublikasikan.
+          </p>
+        </div>
+        <button
+          id="close-modal-btn"
+          type="button"
+          aria-label="Tutup modal"
+          class="rounded-lg px-2.5 py-1 text-sm text-slate-400 transition hover:bg-white/10 hover:text-white"
+        >
+          ✕
+        </button>
+      </div>
+
+      <div class="grid gap-8 p-6 lg:grid-cols-12">
+        <form id="project-form" class="space-y-5 lg:col-span-7">
+          <div
+            id="modal-error"
+            role="alert"
+            class="hidden rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-xs text-rose-200"
+          ></div>
+
+          <!-- Cover Image Upload & Fallback URL/Presets -->
+          <div class="space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <label
+                for="field-cover-file"
+                class="block text-xs font-medium uppercase tracking-wider text-slate-300"
+              >
+                Upload Gambar Cover *
+              </label>
+              <span
+                id="cover-upload-status"
+                class="font-mono text-[11px] text-slate-400"
+              >
+                PNG, JPG, WebP · Maks 5 MB
+              </span>
+            </div>
+
+            <div
+              id="cover-dropzone"
+              class="group/drop relative flex flex-col items-center justify-center rounded-xl border border-dashed border-white/15 bg-[#0B0F19] px-4 py-5 text-center transition hover:border-cyan-400/50 hover:bg-[#0D131F]"
+            >
+              <input
+                id="field-cover-file"
+                type="file"
+                accept="image/png,image/jpeg,image/webp"
+                class="sr-only"
+              />
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="22"
+                height="22"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+                class="text-cyan-400"
+              >
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="17 8 12 3 7 8" />
+                <line x1="12" x2="12" y1="3" y2="15" />
+              </svg>
+              <p class="mt-2 text-xs font-medium text-slate-200">
+                Seret gambar ke sini atau
+                <button
+                  id="cover-upload-btn"
+                  type="button"
+                  class="font-semibold text-cyan-400 underline decoration-cyan-400/40 underline-offset-2 transition hover:text-cyan-300"
+                >
+                  pilih file dari perangkat
+                </button>
+              </p>
+              <p class="mt-1 text-[11px] text-slate-500">
+                Rasio ideal 16:10 (mis. 1280×800). Gambar otomatis dipratinjau di kartu sebelah kanan.
+              </p>
+            </div>
+
+            <div>
+              <label
+                for="field-coverUrl"
+                class="mb-1.5 block text-[11px] font-medium uppercase tracking-wider text-slate-400"
+              >
+                Path / URL Cover Aktif
+              </label>
+              <input
+                id="field-coverUrl"
+                name="coverUrl"
+                type="text"
+                required
+                maxlength={PROJECT_CONSTRAINTS.MAX_COVER_URL_LENGTH}
+                placeholder="/api/covers/... atau https://..."
+                class="w-full rounded-xl border border-white/10 bg-[#0B0F19] px-4 py-2 font-mono text-xs text-slate-200 outline-none transition placeholder:text-slate-600 focus:border-cyan-400"
+              />
+            </div>
+          </div>
+
+
+
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label
+              for="field-title"
+              class="mb-2 block text-xs font-medium uppercase tracking-wider text-slate-300"
+            >
+              Judul Proyek *
+            </label>
+            <input
+              id="field-title"
+              name="title"
+              type="text"
+              required
+              maxlength={PROJECT_CONSTRAINTS.MAX_TITLE_LENGTH}
+              placeholder="Contoh: LokaRaya"
+              class="w-full rounded-xl border border-white/10 bg-[#0B0F19] px-4 py-2.5 text-sm text-white outline-none transition placeholder:text-slate-600 focus:border-cyan-400"
+            />
+          </div>
+
+          <div>
+            <label
+              for="field-slug"
+              class="mb-2 block text-xs font-medium uppercase tracking-wider text-slate-300"
+            >
+              Slug URL *
+            </label>
+            <input
+              id="field-slug"
+              name="slug"
+              type="text"
+              required
+              maxlength={PROJECT_CONSTRAINTS.MAX_SLUG_LENGTH}
+              pattern="^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              placeholder="contoh: lokaraya-platform"
+              class="w-full rounded-xl border border-white/10 bg-[#0B0F19] px-4 py-2.5 font-mono text-sm text-white outline-none transition placeholder:text-slate-600 focus:border-cyan-400 read-only:opacity-60"
+            />
+          </div>
+        </div>
+
+        <div class="grid gap-4 sm:grid-cols-3">
+          <div>
+            <label
+              for="field-category"
+              class="mb-2 block text-xs font-medium uppercase tracking-wider text-slate-300"
+            >
+              Kategori *
+            </label>
+            <input
+              id="field-category"
+              name="category"
+              type="text"
+              required
+              maxlength={PROJECT_CONSTRAINTS.MAX_CATEGORY_LENGTH}
+              placeholder="Web Development"
+              class="w-full rounded-xl border border-white/10 bg-[#0B0F19] px-4 py-2.5 text-sm text-white outline-none transition placeholder:text-slate-600 focus:border-cyan-400"
+            />
+          </div>
+
+          <div>
+            <label
+              for="field-cmsStatus"
+              class="mb-2 block text-xs font-medium uppercase tracking-wider text-slate-300"
+            >
+              Visibilitas
+            </label>
+            <select
+              id="field-cmsStatus"
+              name="cmsStatus"
+              class="w-full rounded-xl border border-white/10 bg-[#0B0F19] px-4 py-2.5 text-sm text-white outline-none transition focus:border-cyan-400"
+            >
+              <option value="published">Published</option>
+              <option value="draft">Draft</option>
+            </select>
+          </div>
+
+          <div>
+            <label
+              for="field-status"
+              class="mb-2 block text-xs font-medium uppercase tracking-wider text-slate-300"
+            >
+              Status Progress
+            </label>
+            <select
+              id="field-status"
+              name="status"
+              class="w-full rounded-xl border border-white/10 bg-[#0B0F19] px-4 py-2.5 text-sm text-white outline-none transition focus:border-cyan-400"
+            >
+              <option value="archived">Archived</option>
+              <option value="completed">Completed</option>
+              <option value="concept">Concept</option>
+              <option value="development">In Development</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <div class="mb-2 flex items-center justify-between">
+            <label
+              for="field-description"
+              class="block text-xs font-medium uppercase tracking-wider text-slate-300"
+            >
+              Deskripsi *
+            </label>
+            <span
+              id="desc-char-count"
+              class="font-mono text-[11px] tabular-nums text-slate-500"
+            >
+              0 / {PROJECT_CONSTRAINTS.MAX_DESCRIPTION_LENGTH}
+            </span>
+          </div>
+          <textarea
+            id="field-description"
+            name="description"
+            rows="4"
+            required
+            maxlength={PROJECT_CONSTRAINTS.MAX_DESCRIPTION_LENGTH}
+            placeholder="Jelaskan tujuan, arsitektur, dan fitur utama proyek..."
+            class="w-full rounded-xl border border-white/10 bg-[#0B0F19] px-4 py-2.5 text-sm text-white outline-none transition placeholder:text-slate-600 focus:border-cyan-400"
+          ></textarea>
+        </div>
+
+        <div>
+          <label
+            for="field-technologies"
+            class="mb-2 block text-xs font-medium uppercase tracking-wider text-slate-300"
+          >
+            Technology Stack / Kapabilitas (pisahkan dengan koma, maks {PROJECT_CONSTRAINTS.MAX_TECHNOLOGIES})
+          </label>
+          <input
+            id="field-technologies"
+            name="technologies"
+            type="text"
+            placeholder="Astro, TypeScript, Interactive Map"
+            class="w-full rounded-xl border border-white/10 bg-[#0B0F19] px-4 py-2.5 text-sm text-white outline-none transition placeholder:text-slate-600 focus:border-cyan-400"
+          />
+        </div>
+
+        <div>
+          <label
+            for="field-highlights"
+            class="mb-2 block text-xs font-medium uppercase tracking-wider text-slate-300"
+          >
+            Development Highlights (1 poin per baris, maks {PROJECT_CONSTRAINTS.MAX_HIGHLIGHTS})
+          </label>
+          <textarea
+            id="field-highlights"
+            name="highlights"
+            rows="3"
+            placeholder="Eksplorasi katalog destinasi&#10;Integrasi peta interaktif&#10;Alur perencanaan perjalanan"
+            class="w-full rounded-xl border border-white/10 bg-[#0B0F19] px-4 py-2.5 text-sm text-white outline-none transition placeholder:text-slate-600 focus:border-cyan-400"
+          ></textarea>
+        </div>
+
+        <div>
+          <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+            <label
+              for="field-screenshots"
+              class="block text-xs font-medium uppercase tracking-wider text-slate-300"
+            >
+              Project Screenshots (1 URL/path per baris, maks {PROJECT_CONSTRAINTS.MAX_SCREENSHOTS})
+            </label>
+            <div class="flex items-center gap-2">
+              <input
+                id="field-screenshot-file"
+                type="file"
+                accept="image/png,image/jpeg,image/webp"
+                class="sr-only"
+              />
+              <button
+                id="screenshot-upload-btn"
+                type="button"
+                class="rounded-lg border border-white/15 bg-[#0B0F19] px-2.5 py-1 font-mono text-[11px] text-cyan-300 transition hover:border-cyan-400/50"
+              >
+                + Upload Screenshot
+              </button>
+            </div>
+          </div>
+          <textarea
+            id="field-screenshots"
+            name="screenshots"
+            rows="2"
+            placeholder="/api/covers/screenshot-1.webp"
+            class="w-full rounded-xl border border-white/10 bg-[#0B0F19] px-4 py-2.5 font-mono text-xs text-slate-200 outline-none transition placeholder:text-slate-600 focus:border-cyan-400"
+          ></textarea>
+        </div>
+
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label
+              for="field-demoUrl"
+              class="mb-2 block text-xs font-medium uppercase tracking-wider text-slate-300"
+            >
+              Website URL (nonaktif untuk Archived / Concept)
+            </label>
+            <input
+              id="field-demoUrl"
+              name="demoUrl"
+              type="url"
+              maxlength={PROJECT_CONSTRAINTS.MAX_URL_LENGTH}
+              placeholder="https://example.com"
+              class="w-full rounded-xl border border-white/10 bg-[#0B0F19] px-4 py-2.5 text-sm text-white outline-none transition placeholder:text-slate-600 focus:border-cyan-400"
+            />
+          </div>
+
+          <div>
+            <label
+              for="field-githubUrl"
+              class="mb-2 block text-xs font-medium uppercase tracking-wider text-slate-300"
+            >
+              GitHub Repository URL
+            </label>
+            <input
+              id="field-githubUrl"
+              name="githubUrl"
+              type="url"
+              maxlength={PROJECT_CONSTRAINTS.MAX_URL_LENGTH}
+              placeholder="https://github.com/..."
+              class="w-full rounded-xl border border-white/10 bg-[#0B0F19] px-4 py-2.5 text-sm text-white outline-none transition placeholder:text-slate-600 focus:border-cyan-400"
+            />
+          </div>
+        </div>
+
+        <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-white/10 bg-[#0B0F19] px-4 py-3 text-sm text-slate-200">
+          <input
+            id="field-featured"
+            name="featured"
+            type="checkbox"
+            class="h-4 w-4 rounded border-white/20 accent-cyan-400"
+          />
+          <span>Tampilkan di bagian Featured Projects pada halaman Beranda</span>
+        </label>
+
+        <div class="flex items-center justify-end gap-3 border-t border-white/8 pt-4">
+          <button
+            id="cancel-modal-btn"
+            type="button"
+            class="inline-flex min-h-10 items-center rounded-xl border border-white/15 px-5 py-2 text-xs font-semibold text-slate-300 transition hover:text-white"
+          >
+            Batal
+          </button>
+          <button
+            id="save-project-btn"
+            type="submit"
+            class="inline-flex min-h-10 items-center rounded-xl bg-cyan-400 px-6 py-2 text-xs font-bold text-slate-950 transition hover:bg-cyan-300 disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            Simpan Proyek
+          </button>
+        </div>
+        </form>
+
+        <!-- Right Column: Live ProjectCard Simulation -->
+        <aside class="lg:col-span-5">
+          <div class="sticky top-20 space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-xs uppercase tracking-wider text-cyan-400">
+                Simulasi Kartu Proyek
+              </span>
+              <span
+                id="live-preview-visibility"
+                class="font-mono text-[11px] text-emerald-400"
+              >
+                Published
+              </span>
+            </div>
+
+            <!-- Simulated ProjectCard (mirrors ProjectCard.astro) -->
+            <div class="rounded-2xl border border-white/8 bg-[#0B0F19] p-4">
+              <article
+                class="group relative flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#121926] shadow-xl shadow-black/30"
+              >
+                <div class="relative block aspect-[16/10] w-full overflow-hidden border-b border-white/8 bg-[#0D131F]">
+                  <div
+                    aria-hidden="true"
+                    class="absolute inset-0 flex flex-col items-center justify-center bg-[#0D131F]"
+                    style="background-image: linear-gradient(to right, rgba(255,255,255,0.035) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.035) 1px, transparent 1px); background-size: 28px 28px;"
+                  >
+                    <span
+                      id="live-preview-fallback-title"
+                      class="px-4 text-center font-mono text-xs tracking-widest text-slate-500"
+                    >
+                      Belum ada cover
+                    </span>
+                  </div>
+
+                  <img
+                    id="cover-preview-img"
+                    src=""
+                    alt="Simulasi cover proyek"
+                    referrerpolicy="no-referrer"
+                    class="relative z-10 hidden h-full w-full object-cover"
+                  />
+
+                  <div
+                    aria-hidden="true"
+                    class="pointer-events-none absolute inset-0 z-20 bg-gradient-to-t from-[#121926] via-[#121926]/20 to-black/25"
+                  ></div>
+
+                  <div
+                    aria-hidden="true"
+                    class="pointer-events-none absolute inset-x-4 top-3.5 z-30 flex items-center justify-between gap-2"
+                  >
+                    <span
+                      id="live-preview-number-badge"
+                      class="rounded-md border border-white/15 bg-[#0B0F19]/80 px-2 py-1 font-mono text-[11px] tabular-nums text-cyan-300 backdrop-blur-md"
+                    >
+                      01
+                    </span>
+                    <span
+                      id="live-preview-host"
+                      class="max-w-[180px] truncate rounded-md border border-white/15 bg-[#0B0F19]/80 px-2.5 py-1 font-mono text-[10px] tracking-tight text-slate-200 backdrop-blur-md"
+                    >
+                      nknverse.id/proyek-baru
+                    </span>
+                  </div>
+                </div>
+
+                <div class="flex flex-1 flex-col p-6">
+                  <div class="flex items-center justify-between gap-4 text-xs">
+                    <div class="flex min-w-0 items-center gap-2 font-mono text-slate-400">
+                      <span id="live-preview-number" class="tabular-nums text-cyan-400">01</span>
+                      <span aria-hidden="true" class="text-slate-600">/</span>
+                      <span id="live-preview-category" class="truncate uppercase tracking-wider">
+                        Web Development
+                      </span>
+                    </div>
+
+                    <span
+                      id="live-preview-status"
+                      class="inline-flex shrink-0 items-center gap-1.5 font-medium whitespace-nowrap text-emerald-400"
+                    >
+                      <svg
+                        id="live-preview-status-icon-completed"
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="13"
+                        height="13"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2.25"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <circle cx="12" cy="12" r="10" />
+                        <path d="m9 12 2 2 4-4" />
+                      </svg>
+                      <svg
+                        id="live-preview-status-icon-dev"
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="13"
+                        height="13"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2.25"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                        class="hidden"
+                      >
+                        <circle cx="12" cy="12" r="10" />
+                        <polyline points="12 6 12 12 16 14" />
+                      </svg>
+                      <span id="live-preview-status-text">Completed</span>
+                    </span>
+                  </div>
+
+                  <h3
+                    id="live-preview-title"
+                    class="mt-3.5 text-xl font-bold tracking-tight text-white"
+                  >
+                    Judul Proyek
+                  </h3>
+
+                  <p
+                    id="live-preview-description"
+                    class="mt-2.5 line-clamp-2 text-sm leading-6 text-slate-400"
+                  >
+                    Deskripsi singkat proyek akan tampil di sini dalam dua baris yang ringkas.
+                  </p>
+
+                  <ul
+                    id="live-preview-tech-list"
+                    class="mt-5 flex flex-wrap items-center gap-1.5"
+                    aria-label="Preview teknologi"
+                  ></ul>
+
+                  <div class="mt-auto pt-5">
+                    <div class="flex items-center justify-between gap-4 border-t border-white/8 pt-4">
+                      <span class="inline-flex items-center gap-1.5 text-sm font-semibold text-white whitespace-nowrap">
+                        <span>Detail Proyek</span>
+                        <span aria-hidden="true">↗</span>
+                      </span>
+
+                      <div class="flex items-center gap-3">
+                        <span
+                          id="live-preview-demo-link"
+                          class="hidden text-xs font-medium text-slate-300 whitespace-nowrap"
+                        >
+                          Live Demo
+                        </span>
+                        <span
+                          id="live-preview-github-link"
+                          class="hidden text-xs font-medium text-slate-300 whitespace-nowrap"
+                        >
+                          Source
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            </div>
+
+            <!-- Placement summary -->
+            <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/8 bg-[#0D131F] px-4 py-3 text-xs text-slate-400">
+              <span id="live-preview-placement">Akan tampil di /projects</span>
+              <span id="live-preview-featured-badge" class="hidden font-mono text-cyan-300">
+                ★ Featured di Beranda
+              </span>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <!-- Standalone Card Simulation Modal (from table "Preview" button) -->
+  <div
+    id="preview-only-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="preview-only-title"
+  >
+    <div class="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-white/12 bg-[#121926] shadow-2xl">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/8 bg-[#0D131F] px-6 py-4">
+        <div>
+          <h2 id="preview-only-title" class="text-base font-bold text-white">
+            Simulasi Tampilan Kartu
+          </h2>
+          <p id="preview-only-subtitle" class="mt-0.5 text-xs text-slate-400">
+            Pratinjau kartu sebelum atau sesudah publikasi
+          </p>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <div class="flex items-center gap-1 rounded-lg border border-white/10 bg-[#121926] p-1">
+            <button
+              type="button"
+              data-sim-width="desktop"
+              class="rounded-md bg-cyan-400 px-2.5 py-1 text-[11px] font-semibold text-slate-950 transition"
+            >
+              Desktop
+            </button>
+            <button
+              type="button"
+              data-sim-width="mobile"
+              class="rounded-md px-2.5 py-1 text-[11px] font-medium text-slate-400 transition hover:text-white"
+            >
+              Mobile
+            </button>
+          </div>
+          <button
+            id="close-preview-only-btn"
+            type="button"
+            aria-label="Tutup pratinjau"
+            class="rounded-lg px-2.5 py-1 text-sm text-slate-400 transition hover:bg-white/10 hover:text-white"
+          >
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <div class="flex justify-center bg-[#0B0F19] p-6 sm:p-8">
+        <div id="preview-only-stage" class="w-full max-w-[420px] transition-all duration-200"></div>
+      </div>
+
+      <div class="flex items-center justify-between gap-3 border-t border-white/8 bg-[#0D131F] px-6 py-4">
+        <a
+          id="preview-only-visit-link"
+          href="/projects"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="text-xs font-medium text-cyan-400 transition hover:text-cyan-300"
+        >
+          Buka Halaman Detail ↗
+        </a>
+        <button
+          id="preview-only-edit-btn"
+          type="button"
+          class="inline-flex min-h-9 items-center rounded-xl border border-white/15 px-4 py-1.5 text-xs font-semibold text-white transition hover:border-cyan-400/50 hover:text-cyan-300"
+        >
+          Edit Proyek Ini
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div
+    id="delete-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="delete-modal-title"
+  >
+    <div class="w-full max-w-md rounded-2xl border border-white/12 bg-[#121926] p-6 shadow-2xl">
+      <h2 id="delete-modal-title" class="text-lg font-bold text-white">
+        Hapus proyek ini?
+      </h2>
+      <p class="mt-2 text-sm leading-6 text-slate-400">
+        Proyek <span id="delete-project-name" class="font-semibold text-white"></span> akan dihapus permanen dari Firestore.
+      </p>
+      <div class="mt-6 flex justify-end gap-3">
+        <button
+          id="cancel-delete-btn"
+          type="button"
+          class="inline-flex min-h-10 items-center rounded-xl border border-white/15 px-4 py-2 text-xs font-semibold text-slate-300 transition hover:text-white"
+        >
+          Batal
+        </button>
+        <button
+          id="confirm-delete-btn"
+          type="button"
+          class="inline-flex min-h-10 items-center rounded-xl bg-rose-500 px-4 py-2 text-xs font-bold text-white transition hover:bg-rose-400 disabled:opacity-60"
+        >
+          Ya, Hapus
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Purge All Database Data Confirmation Modal -->
+  <div
+    id="purge-db-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="purge-modal-title"
+  >
+    <div class="w-full max-w-md rounded-2xl border border-rose-500/30 bg-[#121926] p-6 shadow-2xl">
+      <p class="font-mono text-[11px] uppercase tracking-widest text-rose-400">
+        Danger Zone
+      </p>
+      <h2 id="purge-modal-title" class="mt-2 text-lg font-bold text-white">
+        Hapus semua data di database?
+      </h2>
+      <p class="mt-2 text-sm leading-6 text-slate-400">
+        Tindakan ini akan menghapus permanen seluruh dokumen <span class="text-white">Projects</span>, <span class="text-white">Journal</span>, <span class="text-white">GameVault</span>, <span class="text-white">Creator Profile</span> dari Firestore serta file cover terunggah di server.
+      </p>
+      <div class="mt-6 flex justify-end gap-3">
+        <button
+          id="cancel-purge-btn"
+          type="button"
+          class="inline-flex min-h-10 items-center rounded-xl border border-white/15 px-4 py-2 text-xs font-semibold text-slate-300 transition hover:text-white"
+        >
+          Batal
+        </button>
+        <button
+          id="confirm-purge-btn"
+          type="button"
+          class="inline-flex min-h-10 items-center rounded-xl bg-rose-500 px-4 py-2 text-xs font-bold text-white transition hover:bg-rose-400 disabled:opacity-60"
+        >
+          Ya, Hapus Semua Data
+        </button>
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  import {
+    onAuthStateChanged,
+    sendEmailVerification,
+    signInWithEmailAndPassword,
+    signOut,
+    type User,
+  } from 'firebase/auth';
+  import { auth } from '../lib/firebase';
+  import {
+    createProjectInFirestore,
+    deleteProjectInFirestore,
+    getAllProjectsForAdmin,
+    updateProjectInFirestore,
+  } from '../lib/projects';
+  import {
+    deleteArticleInFirestore,
+    getAllArticlesForAdmin,
+  } from '../lib/articles';
+  import {
+    deleteGameInFirestore,
+    getAllGamesForAdmin,
+  } from '../lib/games';
+  import { deleteCreatorProfileInFirestore } from '../lib/creator';
+  import {
+    isProjectLiveLinkAllowed,
+    PROJECT_CONSTRAINTS,
+    PROJECT_STATUS_META,
+    type Project,
+    type ProjectStatus,
+  } from '../data/projects';
+
+  // View containers
+  const loadingView = document.getElementById('admin-loading')!;
+  const loginView = document.getElementById('admin-login-view')!;
+  const verifyView = document.getElementById('admin-verify-view')!;
+  const dashboardView = document.getElementById('admin-dashboard-view')!;
+
+  // Login elements
+  const loginForm = document.getElementById('admin-login-form') as HTMLFormElement;
+  const loginEmailInput = document.getElementById('login-email') as HTMLInputElement;
+  const loginPasswordInput = document.getElementById('login-password') as HTMLInputElement;
+  const togglePasswordBtn = document.getElementById('toggle-password') as HTMLButtonElement;
+  const loginError = document.getElementById('login-error')!;
+  const loginSubmitBtn = document.getElementById('login-submit-btn') as HTMLButtonElement;
+
+  // Verify elements
+  const verifyEmailLabel = document.getElementById('verify-email-label')!;
+  const verifyFeedback = document.getElementById('verify-feedback')!;
+  const sendVerifyBtn = document.getElementById('send-verify-btn') as HTMLButtonElement;
+  const recheckVerifyBtn = document.getElementById('recheck-verify-btn') as HTMLButtonElement;
+  const verifyLogoutBtn = document.getElementById('verify-logout-btn') as HTMLButtonElement;
+
+  // Dashboard elements
+  const adminUserEmail = document.getElementById('admin-user-email')!;
+  const dashboardBanner = document.getElementById('dashboard-banner')!;
+  const logoutBtn = document.getElementById('logout-btn') as HTMLButtonElement;
+  const newProjectBtn = document.getElementById('new-project-btn') as HTMLButtonElement;
+  const emptyAddBtn = document.getElementById('empty-add-btn') as HTMLButtonElement;
+  const searchInput = document.getElementById('admin-search') as HTMLInputElement;
+  const filterButtons = document.querySelectorAll<HTMLButtonElement>('[data-admin-filter]');
+
+  const kpiTotal = document.getElementById('kpi-total')!;
+  const kpiPublished = document.getElementById('kpi-published')!;
+  const kpiDraft = document.getElementById('kpi-draft')!;
+  const kpiFeatured = document.getElementById('kpi-featured')!;
+
+  const tableLoading = document.getElementById('admin-table-loading')!;
+  const emptyState = document.getElementById('admin-empty-state')!;
+  const tableWrapper = document.getElementById('admin-table-wrapper')!;
+  const tableBody = document.getElementById('admin-projects-tbody')!;
+
+  // Modal elements
+  const projectModal = document.getElementById('project-modal')!;
+  const modalTitle = document.getElementById('modal-title')!;
+  const modalError = document.getElementById('modal-error')!;
+  const projectForm = document.getElementById('project-form') as HTMLFormElement;
+  const closeModalBtn = document.getElementById('close-modal-btn') as HTMLButtonElement;
+  const cancelModalBtn = document.getElementById('cancel-modal-btn') as HTMLButtonElement;
+  const saveProjectBtn = document.getElementById('save-project-btn') as HTMLButtonElement;
+
+  const fieldCoverUrl = document.getElementById('field-coverUrl') as HTMLInputElement;
+  const fieldCoverFile = document.getElementById('field-cover-file') as HTMLInputElement;
+  const coverDropzone = document.getElementById('cover-dropzone')!;
+  const coverUploadBtn = document.getElementById('cover-upload-btn') as HTMLButtonElement;
+  const coverUploadStatus = document.getElementById('cover-upload-status')!;
+  const coverPreviewImg = document.getElementById('cover-preview-img') as HTMLImageElement;
+  const fieldTitle = document.getElementById('field-title') as HTMLInputElement;
+  const fieldSlug = document.getElementById('field-slug') as HTMLInputElement;
+  const fieldCategory = document.getElementById('field-category') as HTMLInputElement;
+  const fieldCmsStatus = document.getElementById('field-cmsStatus') as HTMLSelectElement;
+  const fieldStatus = document.getElementById('field-status') as HTMLSelectElement;
+  const fieldDescription = document.getElementById('field-description') as HTMLTextAreaElement;
+  const descCharCount = document.getElementById('desc-char-count')!;
+  const fieldTechnologies = document.getElementById('field-technologies') as HTMLInputElement;
+  const fieldHighlights = document.getElementById('field-highlights') as HTMLTextAreaElement;
+  const fieldScreenshots = document.getElementById('field-screenshots') as HTMLTextAreaElement;
+  const fieldScreenshotFile = document.getElementById('field-screenshot-file') as HTMLInputElement;
+  const screenshotUploadBtn = document.getElementById('screenshot-upload-btn') as HTMLButtonElement;
+  const fieldDemoUrl = document.getElementById('field-demoUrl') as HTMLInputElement;
+  const fieldGithubUrl = document.getElementById('field-githubUrl') as HTMLInputElement;
+  const fieldFeatured = document.getElementById('field-featured') as HTMLInputElement;
+
+  // Live preview elements inside modal
+  const livePreviewVisibility = document.getElementById('live-preview-visibility')!;
+  const livePreviewFallbackTitle = document.getElementById('live-preview-fallback-title')!;
+  const livePreviewNumberBadge = document.getElementById('live-preview-number-badge')!;
+  const livePreviewHost = document.getElementById('live-preview-host')!;
+  const livePreviewNumber = document.getElementById('live-preview-number')!;
+  const livePreviewCategory = document.getElementById('live-preview-category')!;
+  const livePreviewStatus = document.getElementById('live-preview-status')!;
+  const livePreviewStatusIconCompleted = document.getElementById('live-preview-status-icon-completed')!;
+  const livePreviewStatusIconDev = document.getElementById('live-preview-status-icon-dev')!;
+  const livePreviewStatusText = document.getElementById('live-preview-status-text')!;
+  const livePreviewTitle = document.getElementById('live-preview-title')!;
+  const livePreviewDescription = document.getElementById('live-preview-description')!;
+  const livePreviewTechList = document.getElementById('live-preview-tech-list')!;
+  const livePreviewDemoLink = document.getElementById('live-preview-demo-link')!;
+  const livePreviewGithubLink = document.getElementById('live-preview-github-link')!;
+  const livePreviewPlacement = document.getElementById('live-preview-placement')!;
+  const livePreviewFeaturedBadge = document.getElementById('live-preview-featured-badge')!;
+
+  // Standalone preview modal elements
+  const previewOnlyModal = document.getElementById('preview-only-modal')!;
+  const previewOnlySubtitle = document.getElementById('preview-only-subtitle')!;
+  const previewOnlyStage = document.getElementById('preview-only-stage')!;
+  const previewOnlyVisitLink = document.getElementById('preview-only-visit-link') as HTMLAnchorElement;
+  const previewOnlyEditBtn = document.getElementById('preview-only-edit-btn') as HTMLButtonElement;
+  const closePreviewOnlyBtn = document.getElementById('close-preview-only-btn') as HTMLButtonElement;
+  const simWidthButtons = document.querySelectorAll<HTMLButtonElement>('[data-sim-width]');
+
+  // Delete modal elements
+  const deleteModal = document.getElementById('delete-modal')!;
+  const deleteProjectName = document.getElementById('delete-project-name')!;
+  const cancelDeleteBtn = document.getElementById('cancel-delete-btn') as HTMLButtonElement;
+  const confirmDeleteBtn = document.getElementById('confirm-delete-btn') as HTMLButtonElement;
+
+  // Purge all database modal elements
+  const purgeDbBtn = document.getElementById('purge-db-btn') as HTMLButtonElement;
+  const purgeDbModal = document.getElementById('purge-db-modal')!;
+  const cancelPurgeBtn = document.getElementById('cancel-purge-btn') as HTMLButtonElement;
+  const confirmPurgeBtn = document.getElementById('confirm-purge-btn') as HTMLButtonElement;
+
+  let allProjects: Project[] = [];
+  let activeFilter: 'all' | 'published' | 'draft' = 'all';
+  let searchTerm = '';
+  let editingSlug: string | null = null;
+  let deletingSlug: string | null = null;
+  let previewingProject: Project | null = null;
+  let isUploadingCover = false;
+  let activeBlobPreviewUrl: string | null = null;
+
+  function showView(view: 'loading' | 'login' | 'verify' | 'dashboard') {
+    loadingView.classList.toggle('hidden', view !== 'loading');
+    loginView.classList.toggle('hidden', view !== 'login');
+    verifyView.classList.toggle('hidden', view !== 'verify');
+    dashboardView.classList.toggle('hidden', view !== 'dashboard');
+  }
+
+  function showBanner(message: string, tone: 'success' | 'error') {
+    dashboardBanner.textContent = message;
+    dashboardBanner.className =
+      tone === 'success'
+        ? 'rounded-xl border border-emerald-400/30 bg-emerald-400/10 px-4 py-3 text-xs font-medium text-emerald-200'
+        : 'rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-xs font-medium text-rose-200';
+  }
+
+  function formatAuthError(error: unknown): string {
+    const msg = error instanceof Error ? error.message : String(error);
+    if (msg.includes('auth/operation-not-allowed')) {
+      return 'Provider Email/Password belum diaktifkan di Firebase Console. Aktifkan di Authentication → Sign-in method → Email/Password.';
+    }
+    if (
+      msg.includes('auth/invalid-credential') ||
+      msg.includes('auth/wrong-password') ||
+      msg.includes('auth/user-not-found')
+    ) {
+      return 'Email atau password tidak sesuai.';
+    }
+    if (msg.includes('auth/too-many-requests')) {
+      return 'Terlalu banyak percobaan login. Silakan tunggu beberapa saat.';
+    }
+    if (msg.includes('Missing or insufficient permissions')) {
+      try {
+        const parsed = JSON.parse(msg) as {
+          operationType?: string;
+          path?: string | null;
+          authInfo?: {
+            userId?: string | null;
+            email?: string | null;
+            emailVerified?: boolean | null;
+          };
+        };
+        const signedEmail = parsed.authInfo?.email ?? '-';
+        const uid = parsed.authInfo?.userId ?? '-';
+        const op = parsed.operationType ?? 'read/write';
+        const targetPath = parsed.path ?? 'projects';
+
+        if (parsed.authInfo?.emailVerified === false) {
+          return `Token verifikasi email belum aktif untuk "${signedEmail}". Klik Keluar lalu login kembali.`;
+        }
+        const bootstrapAdmins = ['mainkode4@gmail.com', 'codeversetechno@gmail.com'];
+        if (!bootstrapAdmins.includes(signedEmail.toLowerCase())) {
+          return `Akses ditolak Firestore Rules (${op} ${targetPath}). Anda login sebagai "${signedEmail}" (UID: ${uid}), bukan admin terdaftar dan belum terdaftar di /admins.`;
+        }
+        return `Akses ditolak Firestore Rules saat ${op} (${targetPath}) untuk "${signedEmail}". Pastikan email terverifikasi dan muat ulang halaman.`;
+      } catch {
+        return 'Akses ditolak oleh Firestore Rules. Pastikan akun Anda terdaftar sebagai admin terverifikasi.';
+      }
+    }
+    return msg;
+  }
+
+  function slugify(value: string): string {
+    return value
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9\s-]/g, '')
+      .replace(/\s+/g, '-')
+      .replace(/-+/g, '-')
+      .replace(/^-|-$/g, '')
+      .slice(0, PROJECT_CONSTRAINTS.MAX_SLUG_LENGTH);
+  }
+
+  function updateKpis() {
+    const total = allProjects.length;
+    const published = allProjects.filter((p) => p.cmsStatus !== 'draft').length;
+    const draft = total - published;
+    const featured = allProjects.filter((p) => p.featured).length;
+
+    kpiTotal.textContent = String(total).padStart(2, '0');
+    kpiPublished.textContent = String(published).padStart(2, '0');
+    kpiDraft.textContent = String(draft).padStart(2, '0');
+    kpiFeatured.textContent = String(featured).padStart(2, '0');
+  }
+
+  function renderTable() {
+    const filtered = allProjects.filter((project) => {
+      const cms = project.cmsStatus ?? 'published';
+      const matchesStatus = activeFilter === 'all' || cms === activeFilter;
+      const q = searchTerm.trim().toLowerCase();
+      const matchesSearch =
+        !q ||
+        project.title.toLowerCase().includes(q) ||
+        project.slug.toLowerCase().includes(q) ||
+        project.category.toLowerCase().includes(q) ||
+        project.technologies.some((t) => t.toLowerCase().includes(q));
+      return matchesStatus && matchesSearch;
+    });
+
+    tableLoading.classList.add('hidden');
+
+    if (allProjects.length === 0) {
+      emptyState.classList.remove('hidden');
+      tableWrapper.classList.add('hidden');
+      return;
+    }
+
+    emptyState.classList.add('hidden');
+    tableWrapper.classList.remove('hidden');
+
+    tableBody.replaceChildren();
+
+    if (filtered.length === 0) {
+      const row = document.createElement('tr');
+      const cell = document.createElement('td');
+      cell.colSpan = 6;
+      cell.className = 'px-5 py-10 text-center text-sm text-slate-400';
+      cell.textContent = 'Tidak ada proyek yang cocok dengan filter atau pencarian.';
+      row.appendChild(cell);
+      tableBody.appendChild(row);
+      return;
+    }
+
+    for (const project of filtered) {
+      const tr = document.createElement('tr');
+      tr.className = 'transition-colors hover:bg-white/[0.025]';
+
+      // Column 1: Cover + Title + Slug
+      const tdProject = document.createElement('td');
+      tdProject.className = 'px-5 py-4';
+      const wrap = document.createElement('div');
+      wrap.className = 'flex items-center gap-3.5';
+
+      const thumbBox = document.createElement('div');
+      thumbBox.className =
+        'h-12 w-20 shrink-0 overflow-hidden rounded-lg border border-white/10 bg-[#0D131F]';
+      if (project.coverUrl) {
+        const img = document.createElement('img');
+        img.src = project.coverUrl;
+        img.alt = project.title;
+        img.referrerPolicy = 'no-referrer';
+        img.className = 'h-full w-full object-cover';
+        img.onerror = () => {
+          img.style.display = 'none';
+        };
+        thumbBox.appendChild(img);
+      }
+
+      const titleCol = document.createElement('div');
+      titleCol.className = 'min-w-0';
+      const titleLink = document.createElement('a');
+      titleLink.href = `/project/${project.slug}`;
+      titleLink.className =
+        'block truncate font-semibold text-white transition hover:text-cyan-300';
+      titleLink.textContent = project.title;
+
+      const slugSub = document.createElement('div');
+      slugSub.className = 'mt-0.5 flex items-center gap-2 font-mono text-[11px] text-slate-500';
+      slugSub.textContent = `/${project.slug}`;
+      if (project.featured) {
+        const featTag = document.createElement('span');
+        featTag.className = 'text-cyan-400';
+        featTag.textContent = '· Featured';
+        slugSub.appendChild(featTag);
+      }
+
+      titleCol.append(titleLink, slugSub);
+      wrap.append(thumbBox, titleCol);
+      tdProject.appendChild(wrap);
+
+      // Column 2: Category
+      const tdCategory = document.createElement('td');
+      tdCategory.className = 'px-4 py-4 text-xs text-slate-300';
+      tdCategory.textContent = project.category;
+
+      // Column 3: CMS Visibility
+      const tdCms = document.createElement('td');
+      tdCms.className = 'px-4 py-4 text-xs font-medium';
+      const isPub = project.cmsStatus !== 'draft';
+      const cmsSpan = document.createElement('span');
+      cmsSpan.className = isPub ? 'text-emerald-400' : 'text-amber-300';
+      cmsSpan.textContent = isPub ? 'Published' : 'Draft';
+      tdCms.appendChild(cmsSpan);
+
+      // Column 4: Dev Status
+      const tdDev = document.createElement('td');
+      tdDev.className = 'px-4 py-4 text-xs text-slate-300';
+      tdDev.textContent = PROJECT_STATUS_META[project.status]?.label ?? 'In Development';
+
+      // Column 5: Tech Stack
+      const tdTech = document.createElement('td');
+      tdTech.className = 'px-4 py-4 font-mono text-[11px] text-slate-400';
+      tdTech.textContent = project.technologies.slice(0, 3).join(' · ');
+
+      // Column 6: Actions
+      const tdActions = document.createElement('td');
+      tdActions.className = 'px-5 py-4 text-right whitespace-nowrap';
+
+      const previewBtn = document.createElement('button');
+      previewBtn.type = 'button';
+      previewBtn.className =
+        'mr-2 rounded-lg border border-white/10 px-3 py-1.5 text-xs font-medium text-cyan-300 transition hover:border-cyan-400/50 hover:bg-cyan-400/10';
+      previewBtn.textContent = 'Preview';
+      previewBtn.addEventListener('click', () => openPreviewOnlyModal(project));
+
+      const editBtn = document.createElement('button');
+      editBtn.type = 'button';
+      editBtn.className =
+        'mr-2 rounded-lg border border-white/10 px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:border-cyan-400/40 hover:text-cyan-300';
+      editBtn.textContent = 'Edit';
+      editBtn.addEventListener('click', () => openModal(project));
+
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className =
+        'rounded-lg border border-white/10 px-3 py-1.5 text-xs font-medium text-slate-400 transition hover:border-rose-400/40 hover:text-rose-300';
+      delBtn.textContent = 'Hapus';
+      delBtn.addEventListener('click', () => openDeleteModal(project));
+
+      tdActions.append(previewBtn, editBtn, delBtn);
+
+      tr.append(tdProject, tdCategory, tdCms, tdDev, tdTech, tdActions);
+      tableBody.appendChild(tr);
+    }
+  }
+
+  async function loadProjects() {
+    tableLoading.classList.remove('hidden');
+    emptyState.classList.add('hidden');
+    tableWrapper.classList.add('hidden');
+
+    try {
+      allProjects = await getAllProjectsForAdmin();
+      updateKpis();
+      renderTable();
+    } catch (error) {
+      tableLoading.classList.add('hidden');
+      showBanner(formatAuthError(error), 'error');
+    }
+  }
+
+  function resolvePreviewHost(slugValue: string, demoUrlValue: string): string {
+    if (demoUrlValue) {
+      try {
+        return new URL(demoUrlValue).hostname.replace(/^www\./, '');
+      } catch {
+        return slugValue || 'nknverse.id';
+      }
+    }
+    return `nknverse.id/${slugValue || 'proyek-baru'}`;
+  }
+
+  function updateLivePreview() {
+    const title = fieldTitle.value.trim() || 'Judul Proyek';
+    const slug = fieldSlug.value.trim() || 'proyek-baru';
+    const category = fieldCategory.value.trim() || 'Web Development';
+    const description =
+      fieldDescription.value.trim() ||
+      'Deskripsi singkat proyek akan tampil di sini dalam dua baris yang ringkas.';
+    const coverUrl = activeBlobPreviewUrl || fieldCoverUrl.value.trim();
+    const demoUrl = fieldDemoUrl.value.trim();
+    const githubUrl = fieldGithubUrl.value.trim();
+    const statusVal = (fieldStatus.value as ProjectStatus) || 'development';
+    const statusMeta = PROJECT_STATUS_META[statusVal] ?? PROJECT_STATUS_META.development;
+    const allowLiveLink = isProjectLiveLinkAllowed({ status: statusVal, demoUrl });
+    const isCompleted = statusVal === 'completed';
+    const isPublished = fieldCmsStatus.value === 'published';
+    const isFeatured = fieldFeatured.checked;
+
+    const existingIdx = editingSlug
+      ? allProjects.findIndex((item) => item.slug === editingSlug)
+      : allProjects.length;
+    const cardNumber = String((existingIdx >= 0 ? existingIdx : allProjects.length) + 1).padStart(2, '0');
+
+    livePreviewNumberBadge.textContent = cardNumber;
+    livePreviewNumber.textContent = cardNumber;
+    livePreviewHost.textContent = allowLiveLink
+      ? resolvePreviewHost(slug, demoUrl)
+      : statusVal === 'archived'
+        ? `archive/${slug}`
+        : `nknverse.id/${slug}`;
+    livePreviewFallbackTitle.textContent = coverUrl ? title : `${title} · Upload cover`;
+    livePreviewTitle.textContent = title;
+    livePreviewCategory.textContent = category;
+    livePreviewDescription.textContent = description;
+
+    if (coverUrl) {
+      coverPreviewImg.classList.remove('hidden');
+      coverPreviewImg.style.display = '';
+      coverPreviewImg.src = coverUrl;
+      coverPreviewImg.onerror = () => {
+        coverPreviewImg.style.display = 'none';
+      };
+    } else {
+      coverPreviewImg.classList.add('hidden');
+      coverPreviewImg.removeAttribute('src');
+    }
+
+    const previewColor =
+      statusVal === 'completed'
+        ? 'text-emerald-400'
+        : statusVal === 'archived'
+          ? 'text-slate-300'
+          : statusVal === 'concept'
+            ? 'text-[#B4AEFF]'
+            : 'text-amber-300';
+
+    livePreviewStatus.className = `inline-flex shrink-0 items-center gap-1.5 font-medium whitespace-nowrap ${previewColor}`;
+    livePreviewStatusIconCompleted.classList.toggle('hidden', !isCompleted);
+    livePreviewStatusIconDev.classList.toggle('hidden', isCompleted);
+    livePreviewStatusText.textContent = statusMeta.label;
+
+    livePreviewVisibility.textContent = isPublished ? 'Published' : 'Draft';
+    livePreviewVisibility.className = isPublished
+      ? 'font-mono text-[11px] text-emerald-400'
+      : 'font-mono text-[11px] text-amber-300';
+
+    livePreviewPlacement.textContent = isPublished
+      ? 'Akan tampil publik di /projects'
+      : 'Disimpan sebagai Draft (tidak tampil ke publik)';
+    livePreviewFeaturedBadge.classList.toggle('hidden', !isFeatured);
+
+    livePreviewDemoLink.classList.toggle('hidden', !allowLiveLink);
+    livePreviewGithubLink.classList.toggle('hidden', !githubUrl);
+
+    const technologies = fieldTechnologies.value
+      .split(',')
+      .map((item) => item.trim())
+      .filter(Boolean)
+      .slice(0, PROJECT_CONSTRAINTS.MAX_TECHNOLOGIES);
+
+    livePreviewTechList.replaceChildren();
+    for (const tech of technologies) {
+      const li = document.createElement('li');
+      li.className =
+        'inline-flex items-center rounded-md border border-white/10 bg-white/[0.04] px-2.5 py-1 font-mono text-[11px] leading-none tracking-tight text-slate-300 whitespace-nowrap';
+      li.textContent = tech;
+      livePreviewTechList.appendChild(li);
+    }
+  }
+
+  function buildSimulatedCardElement(project: Project, idx: number): HTMLElement {
+    const number = String(idx + 1).padStart(2, '0');
+    const statusMeta = PROJECT_STATUS_META[project.status] ?? PROJECT_STATUS_META.development;
+    const allowLiveLink = isProjectLiveLinkAllowed(project);
+
+    const article = document.createElement('article');
+    article.className =
+      'group relative flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#121926] shadow-2xl shadow-black/40';
+
+    const media = document.createElement('div');
+    media.className =
+      'relative block aspect-[16/10] w-full overflow-hidden border-b border-white/8 bg-[#0D131F]';
+
+    const fallback = document.createElement('div');
+    fallback.className = 'absolute inset-0 flex items-center justify-center bg-[#0D131F]';
+    fallback.style.backgroundImage =
+      'linear-gradient(to right, rgba(255,255,255,0.035) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.035) 1px, transparent 1px)';
+    fallback.style.backgroundSize = '28px 28px';
+    const fallbackLabel = document.createElement('span');
+    fallbackLabel.className = 'px-4 text-center font-mono text-xs tracking-widest text-slate-500';
+    fallbackLabel.textContent = project.title;
+    fallback.appendChild(fallbackLabel);
+
+    const scrim = document.createElement('div');
+    scrim.className =
+      'pointer-events-none absolute inset-0 z-20 bg-gradient-to-t from-[#121926] via-[#121926]/20 to-black/25';
+
+    const overlayBar = document.createElement('div');
+    overlayBar.className =
+      'pointer-events-none absolute inset-x-4 top-3.5 z-30 flex items-center justify-between gap-2';
+    const numBadge = document.createElement('span');
+    numBadge.className =
+      'rounded-md border border-white/15 bg-[#0B0F19]/80 px-2 py-1 font-mono text-[11px] tabular-nums text-cyan-300 backdrop-blur-md';
+    numBadge.textContent = number;
+    const hostBadge = document.createElement('span');
+    hostBadge.className =
+      'max-w-[190px] truncate rounded-md border border-white/15 bg-[#0B0F19]/80 px-2.5 py-1 font-mono text-[10px] tracking-tight text-slate-200 backdrop-blur-md';
+    hostBadge.textContent = allowLiveLink
+      ? resolvePreviewHost(project.slug, project.demoUrl ?? '')
+      : project.status === 'archived'
+        ? `archive/${project.slug}`
+        : `nknverse.id/${project.slug}`;
+    overlayBar.append(numBadge, hostBadge);
+
+    if (project.coverUrl) {
+      const img = document.createElement('img');
+      img.src = project.coverUrl;
+      img.alt = `Cover proyek ${project.title}`;
+      img.referrerPolicy = 'no-referrer';
+      img.className = 'relative z-10 h-full w-full object-cover';
+      img.onerror = () => {
+        img.style.display = 'none';
+      };
+      media.append(fallback, img, scrim, overlayBar);
+    } else {
+      media.append(fallback, scrim, overlayBar);
+    }
+
+    const body = document.createElement('div');
+    body.className = 'flex flex-1 flex-col p-6';
+
+    const metaRow = document.createElement('div');
+    metaRow.className = 'flex items-center justify-between gap-4 text-xs';
+    const catWrap = document.createElement('div');
+    catWrap.className = 'flex min-w-0 items-center gap-2 font-mono text-slate-400';
+    const numSpan = document.createElement('span');
+    numSpan.className = 'tabular-nums text-cyan-400';
+    numSpan.textContent = number;
+    const slash = document.createElement('span');
+    slash.className = 'text-slate-600';
+    slash.textContent = '/';
+    const catSpan = document.createElement('span');
+    catSpan.className = 'truncate uppercase tracking-wider';
+    catSpan.textContent = project.category;
+    catWrap.append(numSpan, slash, catSpan);
+
+    const statusSpan = document.createElement('span');
+    const simStatusColor =
+      project.status === 'completed'
+        ? 'text-emerald-400'
+        : project.status === 'archived'
+          ? 'text-slate-300'
+          : project.status === 'concept'
+            ? 'text-[#B4AEFF]'
+            : 'text-amber-300';
+    statusSpan.className = `inline-flex shrink-0 items-center gap-1.5 font-medium whitespace-nowrap ${simStatusColor}`;
+    statusSpan.textContent = statusMeta.label;
+    metaRow.append(catWrap, statusSpan);
+
+    const h3 = document.createElement('h3');
+    h3.className = 'mt-3.5 text-xl font-bold tracking-tight text-white';
+    h3.textContent = project.title;
+
+    const desc = document.createElement('p');
+    desc.className = 'mt-2.5 line-clamp-2 text-sm leading-6 text-slate-400';
+    desc.textContent = project.description;
+
+    body.append(metaRow, h3, desc);
+
+    if (project.technologies.length > 0) {
+      const ul = document.createElement('ul');
+      ul.className = 'mt-5 flex flex-wrap items-center gap-1.5';
+      for (const tech of project.technologies) {
+        const li = document.createElement('li');
+        li.className =
+          'inline-flex items-center rounded-md border border-white/10 bg-white/[0.04] px-2.5 py-1 font-mono text-[11px] leading-none tracking-tight text-slate-300 whitespace-nowrap';
+        li.textContent = tech;
+        ul.appendChild(li);
+      }
+      body.appendChild(ul);
+    }
+
+    const footerWrap = document.createElement('div');
+    footerWrap.className = 'mt-auto pt-5';
+    const footerRow = document.createElement('div');
+    footerRow.className = 'flex items-center justify-between gap-4 border-t border-white/8 pt-4';
+    const detailText = document.createElement('span');
+    detailText.className = 'text-sm font-semibold text-white whitespace-nowrap';
+    detailText.textContent = 'Detail Proyek ↗';
+
+    const linksWrap = document.createElement('div');
+    linksWrap.className = 'flex items-center gap-3 text-xs font-medium text-slate-300';
+    if (allowLiveLink && project.demoUrl) {
+      const demo = document.createElement('span');
+      demo.textContent = 'Website';
+      linksWrap.appendChild(demo);
+    }
+    if (project.githubUrl) {
+      const gh = document.createElement('span');
+      gh.textContent = 'GitHub';
+      linksWrap.appendChild(gh);
+    }
+
+    footerRow.append(detailText, linksWrap);
+    footerWrap.appendChild(footerRow);
+    body.appendChild(footerWrap);
+
+    article.append(media, body);
+    return article;
+  }
+
+  function openPreviewOnlyModal(project: Project) {
+    previewingProject = project;
+    const idx = allProjects.findIndex((item) => item.slug === project.slug);
+    const cmsLabel = project.cmsStatus === 'draft' ? 'Draft (belum dipublikasikan)' : 'Published';
+    previewOnlySubtitle.textContent = `${project.title} · ${cmsLabel}`;
+    previewOnlyVisitLink.href = `/project/${project.slug}`;
+    previewOnlyVisitLink.classList.toggle('hidden', project.cmsStatus === 'draft');
+
+    previewOnlyStage.replaceChildren(buildSimulatedCardElement(project, idx >= 0 ? idx : 0));
+    previewOnlyStage.className = 'w-full max-w-[420px] transition-all duration-200';
+    simWidthButtons.forEach((btn) => {
+      const isDesktop = btn.dataset.simWidth === 'desktop';
+      btn.className = isDesktop
+        ? 'rounded-md bg-cyan-400 px-2.5 py-1 text-[11px] font-semibold text-slate-950 transition'
+        : 'rounded-md px-2.5 py-1 text-[11px] font-medium text-slate-400 transition hover:text-white';
+    });
+
+    previewOnlyModal.classList.remove('hidden');
+    previewOnlyModal.classList.add('flex');
+  }
+
+  function closePreviewOnlyModal() {
+    previewingProject = null;
+    previewOnlyModal.classList.add('hidden');
+    previewOnlyModal.classList.remove('flex');
+  }
+
+  function clearBlobPreview() {
+    if (activeBlobPreviewUrl) {
+      URL.revokeObjectURL(activeBlobPreviewUrl);
+      activeBlobPreviewUrl = null;
+    }
+  }
+
+  function setCoverStatus(text: string, tone: 'neutral' | 'uploading' | 'success' | 'error' = 'neutral') {
+    coverUploadStatus.textContent = text;
+    coverUploadStatus.className =
+      tone === 'error'
+        ? 'font-mono text-[11px] text-rose-400'
+        : tone === 'success'
+          ? 'font-mono text-[11px] text-emerald-400'
+          : tone === 'uploading'
+            ? 'font-mono text-[11px] text-cyan-300'
+            : 'font-mono text-[11px] text-slate-400';
+  }
+
+  function openModal(project?: Project) {
+    modalError.classList.add('hidden');
+    clearBlobPreview();
+    fieldCoverFile.value = '';
+    setCoverStatus('PNG, JPG, WebP · Maks 5 MB', 'neutral');
+    if (project) {
+      editingSlug = project.slug;
+      modalTitle.textContent = `Edit Proyek — ${project.title}`;
+      fieldTitle.value = project.title;
+      fieldSlug.value = project.slug;
+      fieldSlug.readOnly = true;
+      fieldCategory.value = project.category;
+      fieldDescription.value = project.description;
+      fieldCoverUrl.value = project.coverUrl;
+      fieldTechnologies.value = project.technologies.join(', ');
+      fieldHighlights.value = (project.highlights ?? []).join('\n');
+      fieldScreenshots.value = (project.screenshots ?? []).join('\n');
+      fieldCmsStatus.value = project.cmsStatus ?? 'published';
+      fieldStatus.value = project.status;
+      fieldDemoUrl.value = project.demoUrl ?? '';
+      fieldGithubUrl.value = project.githubUrl ?? '';
+      fieldFeatured.checked = project.featured;
+    } else {
+      editingSlug = null;
+      modalTitle.textContent = 'Tambah Proyek Baru';
+      projectForm.reset();
+      fieldSlug.readOnly = false;
+      fieldCoverUrl.value = '';
+      fieldHighlights.value = '';
+      fieldScreenshots.value = '';
+      fieldCmsStatus.value = 'published';
+      fieldStatus.value = 'completed';
+    }
+
+    descCharCount.textContent = `${fieldDescription.value.length} / ${PROJECT_CONSTRAINTS.MAX_DESCRIPTION_LENGTH}`;
+    updateLivePreview();
+    projectModal.classList.remove('hidden');
+    projectModal.classList.add('flex');
+  }
+
+  function closeModal() {
+    clearBlobPreview();
+    projectModal.classList.add('hidden');
+    projectModal.classList.remove('flex');
+  }
+
+  function openDeleteModal(project: Project) {
+    deletingSlug = project.slug;
+    deleteProjectName.textContent = project.title;
+    deleteModal.classList.remove('hidden');
+    deleteModal.classList.add('flex');
+  }
+
+  function closeDeleteModal() {
+    deletingSlug = null;
+    deleteModal.classList.add('hidden');
+    deleteModal.classList.remove('flex');
+  }
+
+  // Event listeners
+  togglePasswordBtn.addEventListener('click', () => {
+    const isPassword = loginPasswordInput.type === 'password';
+    loginPasswordInput.type = isPassword ? 'text' : 'password';
+    togglePasswordBtn.textContent = isPassword ? 'Tutup' : 'Lihat';
+  });
+
+  loginForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    loginError.classList.add('hidden');
+    loginSubmitBtn.disabled = true;
+    loginSubmitBtn.textContent = 'Memproses...';
+
+    try {
+      await signInWithEmailAndPassword(
+        auth,
+        loginEmailInput.value.trim(),
+        loginPasswordInput.value,
+      );
+    } catch (error) {
+      loginError.textContent = formatAuthError(error);
+      loginError.classList.remove('hidden');
+    } finally {
+      loginSubmitBtn.disabled = false;
+      loginSubmitBtn.textContent = 'Masuk ke Admin';
+    }
+  });
+
+  sendVerifyBtn.addEventListener('click', async () => {
+    const user = auth.currentUser;
+    if (!user) return;
+    sendVerifyBtn.disabled = true;
+    try {
+      await sendEmailVerification(user);
+      verifyFeedback.textContent =
+        'Email verifikasi telah dikirim. Silakan cek inbox/spam Anda lalu klik tombol "Sudah Verifikasi, Cek Ulang".';
+      verifyFeedback.classList.remove('hidden');
+    } catch (error) {
+      verifyFeedback.textContent = formatAuthError(error);
+      verifyFeedback.classList.remove('hidden');
+    } finally {
+      sendVerifyBtn.disabled = false;
+    }
+  });
+
+  recheckVerifyBtn.addEventListener('click', async () => {
+    const user = auth.currentUser;
+    if (!user) return;
+    recheckVerifyBtn.disabled = true;
+    try {
+      await user.reload();
+      if (auth.currentUser?.emailVerified) {
+        await auth.currentUser.getIdToken(true);
+        await handleAuthenticatedUser(auth.currentUser);
+      } else {
+        verifyFeedback.textContent =
+          'Email masih terbaca belum terverifikasi. Pastikan Anda sudah mengeklik tautan verifikasi di email.';
+        verifyFeedback.classList.remove('hidden');
+      }
+    } finally {
+      recheckVerifyBtn.disabled = false;
+    }
+  });
+
+  verifyLogoutBtn.addEventListener('click', () => void signOut(auth));
+  logoutBtn.addEventListener('click', () => void signOut(auth));
+
+  searchInput.addEventListener('input', () => {
+    searchTerm = searchInput.value;
+    renderTable();
+  });
+
+  filterButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      activeFilter = (btn.dataset.adminFilter as 'all' | 'published' | 'draft') ?? 'all';
+      filterButtons.forEach((item) => {
+        const active = item === btn;
+        item.className = active
+          ? 'rounded-lg bg-cyan-400 px-3 py-1.5 text-xs font-semibold text-slate-950 transition'
+          : 'rounded-lg px-3 py-1.5 text-xs font-medium text-slate-400 transition hover:text-white';
+      });
+      renderTable();
+    });
+  });
+
+  newProjectBtn.addEventListener('click', () => openModal());
+  emptyAddBtn.addEventListener('click', () => openModal());
+  closeModalBtn.addEventListener('click', closeModal);
+  cancelModalBtn.addEventListener('click', closeModal);
+
+  fieldTitle.addEventListener('input', () => {
+    if (!editingSlug) {
+      fieldSlug.value = slugify(fieldTitle.value);
+    }
+    updateLivePreview();
+  });
+
+  fieldSlug.addEventListener('input', updateLivePreview);
+  fieldCategory.addEventListener('input', updateLivePreview);
+  fieldTechnologies.addEventListener('input', updateLivePreview);
+  fieldDemoUrl.addEventListener('input', updateLivePreview);
+  fieldGithubUrl.addEventListener('input', updateLivePreview);
+  fieldCmsStatus.addEventListener('change', updateLivePreview);
+  fieldStatus.addEventListener('change', updateLivePreview);
+  fieldFeatured.addEventListener('change', updateLivePreview);
+
+  fieldDescription.addEventListener('input', () => {
+    descCharCount.textContent = `${fieldDescription.value.length} / ${PROJECT_CONSTRAINTS.MAX_DESCRIPTION_LENGTH}`;
+    updateLivePreview();
+  });
+
+  async function optimizeImageIfNeeded(file: File): Promise<File> {
+    if (file.size <= 500 * 1024) {
+      return file;
+    }
+    try {
+      const bitmap = await createImageBitmap(file);
+      const maxWidth = 1600;
+      const scale = bitmap.width > maxWidth ? maxWidth / bitmap.width : 1;
+      const targetW = Math.max(1, Math.round(bitmap.width * scale));
+      const targetH = Math.max(1, Math.round(bitmap.height * scale));
+      const canvas = document.createElement('canvas');
+      canvas.width = targetW;
+      canvas.height = targetH;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) {
+        bitmap.close();
+        return file;
+      }
+      ctx.drawImage(bitmap, 0, 0, targetW, targetH);
+      bitmap.close();
+
+      const outType = file.type === 'image/png' ? 'image/webp' : 'image/jpeg';
+      const ext = outType === 'image/webp' ? 'webp' : 'jpg';
+      const blob = await new Promise<Blob | null>((resolve) =>
+        canvas.toBlob(resolve, outType, 0.85),
+      );
+      if (blob && blob.size > 0 && blob.size < file.size) {
+        return new File([blob], `cover.${ext}`, { type: outType });
+      }
+    } catch {
+      // Fall back to original file
+    }
+    return file;
+  }
+
+  async function handleCoverFileUpload(rawFile: File) {
+    modalError.classList.add('hidden');
+    const allowedTypes = ['image/png', 'image/jpeg', 'image/webp'];
+    if (!allowedTypes.includes(rawFile.type)) {
+      setCoverStatus('Format harus PNG, JPG, atau WebP', 'error');
+      return;
+    }
+    if (rawFile.size > 15 * 1024 * 1024) {
+      setCoverStatus('Ukuran file terlalu besar (maks 15 MB)', 'error');
+      return;
+    }
+
+    const user = auth.currentUser;
+    if (!user) {
+      setCoverStatus('Silakan login ulang', 'error');
+      return;
+    }
+
+    isUploadingCover = true;
+    saveProjectBtn.disabled = true;
+    clearBlobPreview();
+    activeBlobPreviewUrl = URL.createObjectURL(rawFile);
+    updateLivePreview();
+    setCoverStatus('Mengunggah gambar...', 'uploading');
+
+    try {
+      const preparedFile = await optimizeImageIfNeeded(rawFile);
+      if (preparedFile.size > 5 * 1024 * 1024) {
+        throw new Error('Ukuran gambar melebihi batas maksimal 5 MB setelah kompresi.');
+      }
+
+      const token = await user.getIdToken();
+      const formData = new FormData();
+      formData.append('file', preparedFile);
+      formData.append('slug', fieldSlug.value.trim() || 'cover');
+
+      const res = await fetch('/api/upload-cover', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+        body: formData,
+      });
+
+      const rawText = await res.text();
+      let body: { url?: string; size?: number; error?: string } = {};
+      try {
+        body = JSON.parse(rawText) as { url?: string; size?: number; error?: string };
+      } catch {
+        throw new Error(
+          res.status === 413
+            ? 'Ukuran gambar terlalu besar untuk server. Coba pilih gambar yang lebih kecil.'
+            : `Server mengembalikan respons non-JSON (HTTP ${res.status}).`,
+        );
+      }
+
+      if (!res.ok || !body.url) {
+        throw new Error(body.error || `Gagal mengunggah gambar cover (HTTP ${res.status}).`);
+      }
+
+      clearBlobPreview();
+      fieldCoverUrl.value = body.url;
+      const kb = Math.max(1, Math.round((body.size ?? preparedFile.size) / 1024));
+      setCoverStatus(`Terunggah (${kb} KB)`, 'success');
+      updateLivePreview();
+    } catch (error) {
+      clearBlobPreview();
+      updateLivePreview();
+      const msg = error instanceof Error ? error.message : 'Gagal mengunggah cover.';
+      setCoverStatus(msg, 'error');
+      modalError.textContent = msg;
+      modalError.classList.remove('hidden');
+    } finally {
+      isUploadingCover = false;
+      saveProjectBtn.disabled = false;
+    }
+  }
+
+  fieldCoverUrl.addEventListener('input', () => {
+    clearBlobPreview();
+    setCoverStatus('PNG, JPG, WebP · Maks 5 MB', 'neutral');
+    updateLivePreview();
+  });
+
+  coverUploadBtn.addEventListener('click', (event) => {
+    event.stopPropagation();
+    fieldCoverFile.click();
+  });
+
+  coverDropzone.addEventListener('click', () => {
+    fieldCoverFile.click();
+  });
+
+  coverDropzone.addEventListener('dragover', (event) => {
+    event.preventDefault();
+    coverDropzone.classList.add('border-cyan-400', 'bg-cyan-400/[0.06]');
+  });
+
+  coverDropzone.addEventListener('dragleave', () => {
+    coverDropzone.classList.remove('border-cyan-400', 'bg-cyan-400/[0.06]');
+  });
+
+  coverDropzone.addEventListener('drop', (event) => {
+    event.preventDefault();
+    coverDropzone.classList.remove('border-cyan-400', 'bg-cyan-400/[0.06]');
+    const droppedFile = event.dataTransfer?.files?.[0];
+    if (droppedFile) {
+      void handleCoverFileUpload(droppedFile);
+    }
+  });
+
+  fieldCoverFile.addEventListener('change', () => {
+    const selectedFile = fieldCoverFile.files?.[0];
+    if (selectedFile) {
+      void handleCoverFileUpload(selectedFile);
+    }
+  });
+
+  screenshotUploadBtn.addEventListener('click', () => {
+    fieldScreenshotFile.click();
+  });
+
+  fieldScreenshotFile.addEventListener('change', async () => {
+    const rawFile = fieldScreenshotFile.files?.[0];
+    fieldScreenshotFile.value = '';
+    if (!rawFile) return;
+
+    const user = auth.currentUser;
+    if (!user) return;
+    modalError.classList.add('hidden');
+    screenshotUploadBtn.disabled = true;
+    screenshotUploadBtn.textContent = 'Mengunggah...';
+    try {
+      const preparedFile = await optimizeImageIfNeeded(rawFile);
+      const token = await user.getIdToken();
+      const formData = new FormData();
+      formData.append('file', preparedFile);
+      formData.append('slug', `${fieldSlug.value.trim() || 'project'}-shot`);
+
+      const res = await fetch('/api/upload-cover', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+        body: formData,
+      });
+      const body = (await res.json()) as { url?: string; error?: string };
+      if (!res.ok || !body.url) {
+        throw new Error(body.error || 'Gagal mengunggah screenshot.');
+      }
+      const existing = fieldScreenshots.value
+        .split('\n')
+        .map((line) => line.trim())
+        .filter(Boolean);
+      existing.push(body.url);
+      fieldScreenshots.value = existing
+        .slice(0, PROJECT_CONSTRAINTS.MAX_SCREENSHOTS)
+        .join('\n');
+    } catch (error) {
+      modalError.textContent =
+        error instanceof Error ? error.message : 'Gagal mengunggah screenshot.';
+      modalError.classList.remove('hidden');
+    } finally {
+      screenshotUploadBtn.disabled = false;
+      screenshotUploadBtn.textContent = '+ Upload Screenshot';
+    }
+  });
+
+  closePreviewOnlyBtn.addEventListener('click', closePreviewOnlyModal);
+  previewOnlyEditBtn.addEventListener('click', () => {
+    const target = previewingProject;
+    closePreviewOnlyModal();
+    if (target) {
+      openModal(target);
+    }
+  });
+
+  simWidthButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const mode = btn.dataset.simWidth;
+      previewOnlyStage.className =
+        mode === 'mobile'
+          ? 'w-full max-w-[330px] transition-all duration-200'
+          : 'w-full max-w-[420px] transition-all duration-200';
+      simWidthButtons.forEach((item) => {
+        const active = item === btn;
+        item.className = active
+          ? 'rounded-md bg-cyan-400 px-2.5 py-1 text-[11px] font-semibold text-slate-950 transition'
+          : 'rounded-md px-2.5 py-1 text-[11px] font-medium text-slate-400 transition hover:text-white';
+      });
+    });
+  });
+
+  projectForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (isUploadingCover) {
+      modalError.textContent = 'Tunggu hingga proses unggah gambar cover selesai.';
+      modalError.classList.remove('hidden');
+      return;
+    }
+    modalError.classList.add('hidden');
+    saveProjectBtn.disabled = true;
+    saveProjectBtn.textContent = 'Menyimpan...';
+
+    const technologies = fieldTechnologies.value
+      .split(',')
+      .map((item) => item.trim())
+      .filter(Boolean);
+
+    const highlights = fieldHighlights.value
+      .split('\n')
+      .map((item) => item.trim())
+      .filter(Boolean);
+
+    const screenshots = fieldScreenshots.value
+      .split('\n')
+      .map((item) => item.trim())
+      .filter(Boolean);
+
+    const payload = {
+      slug: fieldSlug.value.trim(),
+      title: fieldTitle.value.trim(),
+      category: fieldCategory.value.trim(),
+      description: fieldDescription.value.trim(),
+      coverUrl: fieldCoverUrl.value.trim(),
+      screenshots,
+      highlights,
+      technologies,
+      featured: fieldFeatured.checked,
+      cmsStatus: fieldCmsStatus.value as 'draft' | 'published',
+      status: fieldStatus.value as ProjectStatus,
+      demoUrl: fieldDemoUrl.value.trim() || undefined,
+      githubUrl: fieldGithubUrl.value.trim() || undefined,
+    };
+
+    try {
+      if (editingSlug) {
+        await updateProjectInFirestore(editingSlug, payload);
+        showBanner(`Proyek "${payload.title}" berhasil diperbarui.`, 'success');
+      } else {
+        await createProjectInFirestore(payload);
+        showBanner(`Proyek "${payload.title}" berhasil ditambahkan ke Firestore.`, 'success');
+      }
+      closeModal();
+      await loadProjects();
+    } catch (error) {
+      modalError.textContent = formatAuthError(error);
+      modalError.classList.remove('hidden');
+    } finally {
+      saveProjectBtn.disabled = false;
+      saveProjectBtn.textContent = 'Simpan Proyek';
+    }
+  });
+
+  cancelDeleteBtn.addEventListener('click', closeDeleteModal);
+  confirmDeleteBtn.addEventListener('click', async () => {
+    if (!deletingSlug) return;
+    confirmDeleteBtn.disabled = true;
+    confirmDeleteBtn.textContent = 'Menghapus...';
+    try {
+      await deleteProjectInFirestore(deletingSlug);
+      showBanner(`Proyek "${deletingSlug}" berhasil dihapus.`, 'success');
+      closeDeleteModal();
+      await loadProjects();
+    } catch (error) {
+      closeDeleteModal();
+      showBanner(formatAuthError(error), 'error');
+    } finally {
+      confirmDeleteBtn.disabled = false;
+      confirmDeleteBtn.textContent = 'Ya, Hapus';
+    }
+  });
+
+  purgeDbBtn.addEventListener('click', () => {
+    purgeDbModal.classList.remove('hidden');
+    purgeDbModal.classList.add('flex');
+  });
+
+  cancelPurgeBtn.addEventListener('click', () => {
+    purgeDbModal.classList.add('hidden');
+    purgeDbModal.classList.remove('flex');
+  });
+
+  confirmPurgeBtn.addEventListener('click', async () => {
+    const user = auth.currentUser;
+    if (!user) return;
+
+    confirmPurgeBtn.disabled = true;
+    cancelPurgeBtn.disabled = true;
+    confirmPurgeBtn.textContent = 'Menghapus semua data...';
+
+    try {
+      const [projectsList, articlesList, gamesList] = await Promise.all([
+        getAllProjectsForAdmin(),
+        getAllArticlesForAdmin(),
+        getAllGamesForAdmin(),
+      ]);
+
+      await Promise.all([
+        ...projectsList.map((item) => deleteProjectInFirestore(item.slug)),
+        ...articlesList.map((item) => deleteArticleInFirestore(item.slug)),
+        ...gamesList.map((item) => deleteGameInFirestore(item.slug)),
+      ]);
+
+      const creatorDeleted = await deleteCreatorProfileInFirestore();
+
+      let deletedFiles = 0;
+      try {
+        const token = await user.getIdToken();
+        const res = await fetch('/api/purge-covers', {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (res.ok) {
+          const data = (await res.json()) as { deletedCount?: number };
+          deletedFiles = data.deletedCount ?? 0;
+        }
+      } catch {
+        // Ignore cover cleanup error if storage is empty
+      }
+
+      purgeDbModal.classList.add('hidden');
+      purgeDbModal.classList.remove('flex');
+
+      await loadProjects();
+      window.dispatchEvent(new CustomEvent('nkn:database-purged'));
+
+      const totalRemoved =
+        projectsList.length +
+        articlesList.length +
+        gamesList.length +
+        (creatorDeleted ? 1 : 0);
+
+      showBanner(
+        `Database berhasil dibersihkan: ${totalRemoved} dokumen (${projectsList.length} proyek, ${articlesList.length} artikel, ${gamesList.length} game${creatorDeleted ? ', 1 profil creator' : ''}) dan ${deletedFiles} berkas cover dihapus.`,
+        'success',
+      );
+    } catch (error) {
+      purgeDbModal.classList.add('hidden');
+      purgeDbModal.classList.remove('flex');
+      showBanner(formatAuthError(error), 'error');
+    } finally {
+      confirmPurgeBtn.disabled = false;
+      cancelPurgeBtn.disabled = false;
+      confirmPurgeBtn.textContent = 'Ya, Hapus Semua Data';
+    }
+  });
+
+  async function handleAuthenticatedUser(user: User) {
+    if (!user.emailVerified) {
+      await user.reload();
+    }
+    if (!user.emailVerified) {
+      verifyEmailLabel.textContent = user.email ?? '-';
+      showView('verify');
+      return;
+    }
+    // Force-refresh ID token if the cached JWT still has email_verified=false
+    const tokenResult = await user.getIdTokenResult();
+    if (tokenResult.claims.email_verified !== true) {
+      await user.getIdToken(true);
+    }
+    adminUserEmail.textContent = user.email ?? user.uid;
+    showView('dashboard');
+    await loadProjects();
+  }
+
+  const tabButtons = document.querySelectorAll<HTMLButtonElement>('[data-admin-tab]');
+  const projectsWorkspace = document.getElementById('admin-projects-workspace')!;
+  const articlesWorkspace = document.getElementById('admin-articles-workspace')!;
+  const gamesWorkspace = document.getElementById('admin-games-workspace')!;
+  const creatorWorkspace = document.getElementById('admin-creator-workspace')!;
+  const breadcrumbSection = document.getElementById('admin-breadcrumb-section')!;
+
+  function setAdminTab(tab: 'projects' | 'articles' | 'games' | 'creator') {
+    projectsWorkspace.classList.toggle('hidden', tab !== 'projects');
+    articlesWorkspace.classList.toggle('hidden', tab !== 'articles');
+    gamesWorkspace.classList.toggle('hidden', tab !== 'games');
+    creatorWorkspace.classList.toggle('hidden', tab !== 'creator');
+    breadcrumbSection.textContent =
+      tab === 'articles'
+        ? 'Journal'
+        : tab === 'games'
+          ? 'GameVault'
+          : tab === 'creator'
+            ? 'Creator'
+            : 'Projects';
+    tabButtons.forEach((btn) => {
+      const isSelected = btn.dataset.adminTab === tab;
+      btn.setAttribute('aria-selected', String(isSelected));
+      btn.className = isSelected
+        ? 'rounded-lg bg-[#635BFF] px-4 py-2 text-xs font-bold text-[#E9F1FF] transition whitespace-nowrap'
+        : 'rounded-lg px-4 py-2 text-xs font-medium text-[#9CA9BD] transition hover:text-[#E9F1FF] whitespace-nowrap';
+    });
+  }
+
+  tabButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const raw = btn.dataset.adminTab;
+      const target =
+        raw === 'articles'
+          ? 'articles'
+          : raw === 'games'
+            ? 'games'
+            : raw === 'creator'
+              ? 'creator'
+              : 'projects';
+      setAdminTab(target);
+    });
+  });
+
+  const initialTab = new URLSearchParams(window.location.search).get('tab');
+  if (initialTab === 'articles') {
+    setAdminTab('articles');
+  } else if (initialTab === 'games') {
+    setAdminTab('games');
+  } else if (initialTab === 'creator') {
+    setAdminTab('creator');
+  }
+
+  onAuthStateChanged(auth, (user) => {
+    if (!user) {
+      showView('login');
+      return;
+    }
+    void handleAuthenticatedUser(user);
+  });
+</script>

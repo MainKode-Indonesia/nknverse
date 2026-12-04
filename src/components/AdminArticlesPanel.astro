@@ -1,0 +1,1081 @@
+---
+import { ARTICLE_CONSTRAINTS } from '../data/articles';
+---
+
+<div id="admin-articles-workspace" class="hidden space-y-8">
+  <!-- Toolbar Header -->
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <h2 class="font-display text-xl font-bold tracking-tight text-[#E9F1FF]">
+        Kelola Journal &amp; Artikel
+      </h2>
+      <p class="mt-1 text-xs text-[#9CA9BD]">
+        Tulis, sunting, dan publikasikan artikel teknologi kreatif, wawasan, atau cerita ke <a href="/journal" class="text-[#35C8FF] hover:underline">/journal</a>.
+      </p>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-3">
+      <a
+        href="/journal"
+        class="inline-flex min-h-10 items-center rounded-xl border border-white/15 bg-[#121A2B] px-4 py-2 text-xs font-medium text-[#E9F1FF] transition hover:border-[#35C8FF]/60 hover:text-[#35C8FF] whitespace-nowrap shrink-0"
+      >
+        Lihat Journal ↗
+      </a>
+
+      <button
+        id="new-article-btn"
+        type="button"
+        class="inline-flex min-h-10 items-center gap-2 rounded-xl bg-[#635BFF] px-5 py-2 text-xs font-bold text-[#E9F1FF] transition hover:bg-[#756EFF] whitespace-nowrap shrink-0"
+      >
+        <span>+ Tulis Artikel</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Feedback Banner -->
+  <div
+    id="articles-banner"
+    role="status"
+    class="hidden rounded-xl border px-4 py-3 text-xs font-medium"
+  ></div>
+
+  <!-- Summary KPI Strip -->
+  <div class="grid grid-cols-2 gap-4 lg:grid-cols-4">
+    <div class="rounded-2xl border border-white/10 bg-[#121926] p-5">
+      <p class="font-mono text-[11px] uppercase tracking-wider text-slate-400">
+        Total Artikel
+      </p>
+      <p id="articles-kpi-total" class="mt-2 font-mono text-3xl font-bold tabular-nums text-white">
+        00
+      </p>
+    </div>
+
+    <div class="rounded-2xl border border-white/10 bg-[#121926] p-5">
+      <p class="font-mono text-[11px] uppercase tracking-wider text-slate-400">
+        Published
+      </p>
+      <p id="articles-kpi-published" class="mt-2 font-mono text-3xl font-bold tabular-nums text-emerald-400">
+        00
+      </p>
+    </div>
+
+    <div class="rounded-2xl border border-white/10 bg-[#121926] p-5">
+      <p class="font-mono text-[11px] uppercase tracking-wider text-slate-400">
+        Draft
+      </p>
+      <p id="articles-kpi-draft" class="mt-2 font-mono text-3xl font-bold tabular-nums text-amber-300">
+        00
+      </p>
+    </div>
+
+    <div class="rounded-2xl border border-white/10 bg-[#121926] p-5">
+      <p class="font-mono text-[11px] uppercase tracking-wider text-slate-400">
+        Featured
+      </p>
+      <p id="articles-kpi-featured" class="mt-2 font-mono text-3xl font-bold tabular-nums text-cyan-400">
+        00
+      </p>
+    </div>
+  </div>
+
+  <!-- Search & Filter Toolbar -->
+  <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+    <div class="relative w-full sm:max-w-sm">
+      <input
+        id="articles-search"
+        type="search"
+        placeholder="Cari judul, slug, kategori, atau tag..."
+        class="w-full rounded-xl border border-white/10 bg-[#121926] px-4 py-2.5 text-sm text-white outline-none transition placeholder:text-slate-500 focus:border-cyan-400"
+      />
+    </div>
+
+    <div
+      class="flex items-center gap-1 self-start rounded-xl border border-white/10 bg-[#121926] p-1"
+      role="group"
+      aria-label="Filter status artikel"
+    >
+      <button
+        type="button"
+        data-article-filter="all"
+        class="rounded-lg bg-cyan-400 px-3 py-1.5 text-xs font-semibold text-slate-950 transition"
+      >
+        Semua
+      </button>
+      <button
+        type="button"
+        data-article-filter="published"
+        class="rounded-lg px-3 py-1.5 text-xs font-medium text-slate-400 transition hover:text-white"
+      >
+        Published
+      </button>
+      <button
+        type="button"
+        data-article-filter="draft"
+        class="rounded-lg px-3 py-1.5 text-xs font-medium text-slate-400 transition hover:text-white"
+      >
+        Draft
+      </button>
+    </div>
+  </div>
+
+  <!-- Articles Table Container -->
+  <div class="overflow-hidden rounded-2xl border border-white/10 bg-[#121926]">
+    <div id="articles-table-loading" class="p-8 text-center text-sm text-slate-400">
+      Memuat daftar artikel dari Firestore...
+    </div>
+
+    <div id="articles-empty-state" class="hidden p-12 text-center">
+      <h3 class="text-lg font-semibold text-white">
+        Belum ada artikel di Firestore
+      </h3>
+      <p class="mt-2 text-sm text-slate-400">
+        Mulai tulis artikel pertama Anda untuk dibagikan di halaman NKNVERSE Journal.
+      </p>
+      <div class="mt-6 flex flex-wrap justify-center gap-3">
+        <button
+          id="articles-empty-add-btn"
+          type="button"
+          class="inline-flex min-h-10 items-center rounded-xl bg-cyan-400 px-4 py-2 text-xs font-bold text-slate-950 transition hover:bg-cyan-300"
+        >
+          + Tulis Artikel Pertama
+        </button>
+      </div>
+    </div>
+
+    <div id="articles-table-wrapper" class="hidden overflow-x-auto">
+      <table class="w-full min-w-[780px] border-collapse text-left text-sm">
+        <thead>
+          <tr class="border-b border-white/8 bg-[#0D131F] font-mono text-[11px] uppercase tracking-wider text-slate-400">
+            <th class="px-5 py-3.5">Artikel</th>
+            <th class="px-4 py-3.5">Kategori</th>
+            <th class="px-4 py-3.5">Visibilitas</th>
+            <th class="px-4 py-3.5">Durasi Baca</th>
+            <th class="px-4 py-3.5">Tag</th>
+            <th class="px-5 py-3.5 text-right">Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="articles-tbody" class="divide-y divide-white/8"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Create / Edit Article Modal -->
+<div
+  id="article-modal"
+  class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="article-modal-title"
+>
+  <div class="max-h-[92vh] w-full max-w-5xl overflow-y-auto rounded-2xl border border-white/12 bg-[#121926] shadow-2xl">
+    <div class="sticky top-0 z-20 flex items-center justify-between border-b border-white/8 bg-[#0D131F] px-6 py-4">
+      <div>
+        <h2 id="article-modal-title" class="text-base font-bold text-white">
+          Tulis Artikel Baru
+        </h2>
+        <p class="mt-0.5 text-xs text-slate-400">
+          Gunakan format paragraf, ## Subjudul, - Daftar, &gt; Kutipan, atau ```blok kode```.
+        </p>
+      </div>
+      <button
+        id="close-article-modal-btn"
+        type="button"
+        aria-label="Tutup modal artikel"
+        class="rounded-lg px-2.5 py-1 text-sm text-slate-400 transition hover:bg-white/10 hover:text-white"
+      >
+        ✕
+      </button>
+    </div>
+
+    <div class="grid gap-8 p-6 lg:grid-cols-12">
+      <form id="article-form" class="space-y-5 lg:col-span-7">
+        <div
+          id="article-modal-error"
+          role="alert"
+          class="hidden rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-xs text-rose-200"
+        ></div>
+
+        <!-- Optional Cover Upload -->
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <label for="article-cover-file" class="block text-xs font-medium uppercase tracking-wider text-slate-300">
+              Cover Artikel (Opsional)
+            </label>
+            <span id="article-cover-status" class="font-mono text-[11px] text-slate-400">
+              PNG, JPG, WebP · Maks 5 MB
+            </span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3">
+            <input
+              id="article-cover-file"
+              type="file"
+              accept="image/png,image/jpeg,image/webp"
+              class="sr-only"
+            />
+            <button
+              id="article-cover-upload-btn"
+              type="button"
+              class="inline-flex min-h-10 items-center rounded-xl border border-white/15 bg-[#0B0F19] px-4 py-2 text-xs font-medium text-cyan-300 transition hover:border-cyan-400/50 whitespace-nowrap"
+            >
+              Unggah Gambar Cover
+            </button>
+            <input
+              id="article-field-coverUrl"
+              name="coverUrl"
+              type="text"
+              maxlength={ARTICLE_CONSTRAINTS.MAX_COVER_URL_LENGTH}
+              placeholder="Atau tempel URL gambar (kosongkan jika tanpa cover)"
+              class="min-w-[220px] flex-1 rounded-xl border border-white/10 bg-[#0B0F19] px-4 py-2.5 font-mono text-xs text-slate-200 outline-none transition placeholder:text-slate-600 focus:border-cyan-400"
+            />
+          </div>
+        </div>
+
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label for="article-field-title" class="mb-2 block text-xs font-medium uppercase tracking-wider text-slate-300">
+              Judul Artikel *
+            </label>
+            <input
+              id="article-field-title"
+              name="title"
+              type="text"
+              required
+              maxlength={ARTICLE_CONSTRAINTS.MAX_TITLE_LENGTH}
+              placeholder="Contoh: Membangun SSR Cepat dengan Astro"
+              class="w-full rounded-xl border border-white/10 bg-[#0B0F19] px-4 py-2.5 text-sm text-white outline-none transition placeholder:text-slate-600 focus:border-cyan-400"
+            />
+          </div>
+
+          <div>
+            <label for="article-field-slug" class="mb-2 block text-xs font-medium uppercase tracking-wider text-slate-300">
+              Slug URL *
+            </label>
+            <input
+              id="article-field-slug"
+              name="slug"
+              type="text"
+              required
+              maxlength={ARTICLE_CONSTRAINTS.MAX_SLUG_LENGTH}
+              pattern="^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              placeholder="contoh: membangun-ssr-astro"
+              class="w-full rounded-xl border border-white/10 bg-[#0B0F19] px-4 py-2.5 font-mono text-sm text-white outline-none transition placeholder:text-slate-600 focus:border-cyan-400 read-only:opacity-60"
+            />
+          </div>
+        </div>
+
+        <div class="grid gap-4 sm:grid-cols-3">
+          <div>
+            <label for="article-field-category" class="mb-2 block text-xs font-medium uppercase tracking-wider text-slate-300">
+              Kategori *
+            </label>
+            <input
+              id="article-field-category"
+              name="category"
+              type="text"
+              list="article-category-suggestions"
+              required
+              maxlength={ARTICLE_CONSTRAINTS.MAX_CATEGORY_LENGTH}
+              placeholder="Creative Tech"
+              class="w-full rounded-xl border border-white/10 bg-[#0B0F19] px-4 py-2.5 text-sm text-white outline-none transition placeholder:text-slate-600 focus:border-cyan-400"
+            />
+            <datalist id="article-category-suggestions">
+              <option value="Creative Tech" />
+              <option value="Digital Creativity" />
+              <option value="Tutorials" />
+              <option value="Insights" />
+              <option value="Experiences" />
+              <option value="Opinions" />
+            </datalist>
+          </div>
+
+          <div>
+            <label for="article-field-status" class="mb-2 block text-xs font-medium uppercase tracking-wider text-slate-300">
+              Visibilitas
+            </label>
+            <select
+              id="article-field-status"
+              name="status"
+              class="w-full rounded-xl border border-white/10 bg-[#0B0F19] px-4 py-2.5 text-sm text-white outline-none transition focus:border-cyan-400"
+            >
+              <option value="published">Published</option>
+              <option value="draft">Draft</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="article-field-authorName" class="mb-2 block text-xs font-medium uppercase tracking-wider text-slate-300">
+              Penulis *
+            </label>
+            <input
+              id="article-field-authorName"
+              name="authorName"
+              type="text"
+              required
+              maxlength={ARTICLE_CONSTRAINTS.MAX_AUTHOR_NAME_LENGTH}
+              value="Creator NKNVERSE"
+              class="w-full rounded-xl border border-white/10 bg-[#0B0F19] px-4 py-2.5 text-sm text-white outline-none transition placeholder:text-slate-600 focus:border-cyan-400"
+            />
+          </div>
+        </div>
+
+        <div>
+          <div class="mb-2 flex items-center justify-between">
+            <label for="article-field-excerpt" class="block text-xs font-medium uppercase tracking-wider text-slate-300">
+              Ringkasan (Excerpt) *
+            </label>
+            <span id="article-excerpt-count" class="font-mono text-[11px] tabular-nums text-slate-500">
+              0 / {ARTICLE_CONSTRAINTS.MAX_EXCERPT_LENGTH}
+            </span>
+          </div>
+          <textarea
+            id="article-field-excerpt"
+            name="excerpt"
+            rows="2"
+            required
+            maxlength={ARTICLE_CONSTRAINTS.MAX_EXCERPT_LENGTH}
+            placeholder="Ringkasan singkat artikel untuk kartu blog dan pratinjau SEO..."
+            class="w-full rounded-xl border border-white/10 bg-[#0B0F19] px-4 py-2.5 text-sm text-white outline-none transition placeholder:text-slate-600 focus:border-cyan-400"
+          ></textarea>
+        </div>
+
+        <div>
+          <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+            <label for="article-field-content" class="block text-xs font-medium uppercase tracking-wider text-slate-300">
+              Isi Artikel *
+            </label>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" data-md-snippet="## Subjudul Bagian" class="rounded-md border border-white/10 bg-[#0B0F19] px-2 py-0.5 font-mono text-[11px] text-slate-300 hover:border-cyan-400/50 hover:text-cyan-300">
+                H2
+              </button>
+              <button type="button" data-md-snippet="### Poin Pembahasan" class="rounded-md border border-white/10 bg-[#0B0F19] px-2 py-0.5 font-mono text-[11px] text-slate-300 hover:border-cyan-400/50 hover:text-cyan-300">
+                H3
+              </button>
+              <button type="button" data-md-snippet="- Poin pertama&#10;- Poin kedua" class="rounded-md border border-white/10 bg-[#0B0F19] px-2 py-0.5 font-mono text-[11px] text-slate-300 hover:border-cyan-400/50 hover:text-cyan-300">
+                List
+              </button>
+              <button type="button" data-md-snippet="> Catatan penting atau kutipan." class="rounded-md border border-white/10 bg-[#0B0F19] px-2 py-0.5 font-mono text-[11px] text-slate-300 hover:border-cyan-400/50 hover:text-cyan-300">
+                Quote
+              </button>
+              <button type="button" data-md-snippet="```ts&#10;const universe = 'NKNVERSE';&#10;```" class="rounded-md border border-white/10 bg-[#0B0F19] px-2 py-0.5 font-mono text-[11px] text-slate-300 hover:border-cyan-400/50 hover:text-cyan-300">
+                Code
+              </button>
+              <span id="article-content-meta" class="ml-2 font-mono text-[11px] tabular-nums text-slate-500">
+                0 kata · 1 mnt baca
+              </span>
+            </div>
+          </div>
+          <textarea
+            id="article-field-content"
+            name="content"
+            rows="10"
+            required
+            maxlength={ARTICLE_CONSTRAINTS.MAX_CONTENT_LENGTH}
+            placeholder="Tulis isi artikel lengkap di sini..."
+            class="w-full rounded-xl border border-white/10 bg-[#0B0F19] px-4 py-3 font-mono text-xs leading-6 text-white outline-none transition placeholder:text-slate-600 focus:border-cyan-400 sm:text-sm"
+          ></textarea>
+        </div>
+
+        <div>
+          <label for="article-field-tags" class="mb-2 block text-xs font-medium uppercase tracking-wider text-slate-300">
+            Tag Topik (pisahkan dengan koma, maks {ARTICLE_CONSTRAINTS.MAX_TAGS})
+          </label>
+          <input
+            id="article-field-tags"
+            name="tags"
+            type="text"
+            placeholder="creativity, insights, design"
+            class="w-full rounded-xl border border-white/10 bg-[#0B0F19] px-4 py-2.5 text-sm text-white outline-none transition placeholder:text-slate-600 focus:border-cyan-400"
+          />
+        </div>
+
+        <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-white/10 bg-[#0B0F19] px-4 py-3 text-sm text-slate-200">
+          <input
+            id="article-field-featured"
+            name="featured"
+            type="checkbox"
+            class="h-4 w-4 rounded border-white/20 accent-cyan-400"
+          />
+          <span>Jadikan Artikel Pilihan (Spotlight) di halaman Journal</span>
+        </label>
+
+        <div class="flex items-center justify-end gap-3 border-t border-white/8 pt-4">
+          <button
+            id="cancel-article-modal-btn"
+            type="button"
+            class="inline-flex min-h-10 items-center rounded-xl border border-white/15 px-5 py-2 text-xs font-semibold text-slate-300 transition hover:text-white"
+          >
+            Batal
+          </button>
+          <button
+            id="save-article-btn"
+            type="submit"
+            class="inline-flex min-h-10 items-center rounded-xl bg-[#635BFF] px-6 py-2 text-xs font-bold text-[#E9F1FF] transition hover:bg-[#756EFF] disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            Simpan Artikel
+          </button>
+        </div>
+      </form>
+
+      <!-- Live Article Preview -->
+      <aside class="lg:col-span-5">
+        <div class="sticky top-20 space-y-4">
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-xs uppercase tracking-wider text-cyan-400">
+              Pratinjau Kartu Journal
+            </span>
+            <span id="article-preview-status" class="font-mono text-[11px] text-emerald-400">
+              Published
+            </span>
+          </div>
+
+          <div class="rounded-2xl border border-white/8 bg-[#0B0F19] p-4">
+            <article class="flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#121926]">
+              <div class="relative aspect-[16/10] w-full overflow-hidden border-b border-white/8 bg-[#0D131F]">
+                <div
+                  aria-hidden="true"
+                  class="absolute inset-0 flex flex-col items-center justify-center bg-[#0D131F] px-5 text-center"
+                  style="background-image: linear-gradient(to right, rgba(255,255,255,0.035) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.035) 1px, transparent 1px); background-size: 28px 28px;"
+                >
+                  <span id="article-preview-fallback-cat" class="font-mono text-[11px] uppercase tracking-[0.2em] text-cyan-400/80">
+                    Creative Tech
+                  </span>
+                  <span id="article-preview-fallback-title" class="mt-2 line-clamp-2 text-sm font-semibold text-slate-400">
+                    Judul Artikel
+                  </span>
+                </div>
+
+                <img
+                  id="article-preview-cover"
+                  src=""
+                  alt="Pratinjau cover artikel"
+                  referrerpolicy="no-referrer"
+                  class="relative z-10 hidden h-full w-full object-cover"
+                />
+              </div>
+
+              <div class="flex flex-col p-6">
+                <div class="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-xs text-slate-400">
+                  <span class="text-cyan-400">01</span>
+                  <span aria-hidden="true" class="text-slate-600">/</span>
+                  <span id="article-preview-category" class="text-slate-300">Creative Tech</span>
+                  <span aria-hidden="true" class="text-slate-600">·</span>
+                  <span id="article-preview-readtime" class="tabular-nums">1 mnt baca</span>
+                </div>
+
+                <h3 id="article-preview-title" class="mt-3 text-xl font-bold tracking-tight text-white">
+                  Judul Artikel
+                </h3>
+
+                <p id="article-preview-excerpt" class="mt-2.5 line-clamp-3 text-sm leading-6 text-slate-400">
+                  Ringkasan artikel akan tampil di sini.
+                </p>
+
+                <p id="article-preview-tags" class="mt-4 flex flex-wrap gap-x-2.5 gap-y-1 font-mono text-[11px] text-slate-400"></p>
+
+                <div class="mt-5 flex items-center justify-between border-t border-white/8 pt-4 text-xs">
+                  <span class="font-semibold text-white">Baca Cerita ↗</span>
+                  <span id="article-preview-author" class="text-slate-500">Creator NKNVERSE</span>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/8 bg-[#0D131F] px-4 py-3 text-xs text-slate-400">
+            <span id="article-preview-url">/journal/artikel-baru</span>
+            <span id="article-preview-featured" class="hidden font-mono text-cyan-300">
+              ★ Spotlight Journal
+            </span>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Article Confirmation Modal -->
+<div
+  id="article-delete-modal"
+  class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="article-delete-title"
+>
+  <div class="w-full max-w-md rounded-2xl border border-white/12 bg-[#121926] p-6 shadow-2xl">
+    <h2 id="article-delete-title" class="text-lg font-bold text-white">
+      Hapus artikel ini?
+    </h2>
+    <p class="mt-2 text-sm leading-6 text-slate-400">
+      Artikel <span id="article-delete-name" class="font-semibold text-white"></span> akan dihapus permanen dari Firestore.
+    </p>
+    <div class="mt-6 flex justify-end gap-3">
+      <button
+        id="cancel-article-delete-btn"
+        type="button"
+        class="inline-flex min-h-10 items-center rounded-xl border border-white/15 px-4 py-2 text-xs font-semibold text-slate-300 transition hover:text-white"
+      >
+        Batal
+      </button>
+      <button
+        id="confirm-article-delete-btn"
+        type="button"
+        class="inline-flex min-h-10 items-center rounded-xl bg-rose-500 px-4 py-2 text-xs font-bold text-white transition hover:bg-rose-400 disabled:opacity-60"
+      >
+        Ya, Hapus
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+  import { onAuthStateChanged, type User } from 'firebase/auth';
+  import { auth } from '../lib/firebase';
+  import {
+    ARTICLE_CONSTRAINTS,
+    estimateReadingTimeMinutes,
+    type Article,
+  } from '../data/articles';
+  import {
+    createArticleInFirestore,
+    deleteArticleInFirestore,
+    getAllArticlesForAdmin,
+    updateArticleInFirestore,
+  } from '../lib/articles';
+
+  const banner = document.getElementById('articles-banner')!;
+  const newArticleBtn = document.getElementById('new-article-btn') as HTMLButtonElement;
+  const emptyAddBtn = document.getElementById('articles-empty-add-btn') as HTMLButtonElement;
+  const searchInput = document.getElementById('articles-search') as HTMLInputElement;
+  const filterButtons = document.querySelectorAll<HTMLButtonElement>('[data-article-filter]');
+
+  const kpiTotal = document.getElementById('articles-kpi-total')!;
+  const kpiPublished = document.getElementById('articles-kpi-published')!;
+  const kpiDraft = document.getElementById('articles-kpi-draft')!;
+  const kpiFeatured = document.getElementById('articles-kpi-featured')!;
+
+  const tableLoading = document.getElementById('articles-table-loading')!;
+  const emptyState = document.getElementById('articles-empty-state')!;
+  const tableWrapper = document.getElementById('articles-table-wrapper')!;
+  const tbody = document.getElementById('articles-tbody')!;
+
+  const modal = document.getElementById('article-modal')!;
+  const modalTitle = document.getElementById('article-modal-title')!;
+  const modalError = document.getElementById('article-modal-error')!;
+  const form = document.getElementById('article-form') as HTMLFormElement;
+  const closeModalBtn = document.getElementById('close-article-modal-btn') as HTMLButtonElement;
+  const cancelModalBtn = document.getElementById('cancel-article-modal-btn') as HTMLButtonElement;
+  const saveBtn = document.getElementById('save-article-btn') as HTMLButtonElement;
+
+  const coverFileInput = document.getElementById('article-cover-file') as HTMLInputElement;
+  const coverUploadBtn = document.getElementById('article-cover-upload-btn') as HTMLButtonElement;
+  const coverStatus = document.getElementById('article-cover-status')!;
+  const fieldCoverUrl = document.getElementById('article-field-coverUrl') as HTMLInputElement;
+  const fieldTitle = document.getElementById('article-field-title') as HTMLInputElement;
+  const fieldSlug = document.getElementById('article-field-slug') as HTMLInputElement;
+  const fieldCategory = document.getElementById('article-field-category') as HTMLInputElement;
+  const fieldStatus = document.getElementById('article-field-status') as HTMLSelectElement;
+  const fieldAuthorName = document.getElementById('article-field-authorName') as HTMLInputElement;
+  const fieldExcerpt = document.getElementById('article-field-excerpt') as HTMLTextAreaElement;
+  const excerptCount = document.getElementById('article-excerpt-count')!;
+  const fieldContent = document.getElementById('article-field-content') as HTMLTextAreaElement;
+  const contentMeta = document.getElementById('article-content-meta')!;
+  const fieldTags = document.getElementById('article-field-tags') as HTMLInputElement;
+  const fieldFeatured = document.getElementById('article-field-featured') as HTMLInputElement;
+  const snippetButtons = document.querySelectorAll<HTMLButtonElement>('[data-md-snippet]');
+
+  const previewStatus = document.getElementById('article-preview-status')!;
+  const previewFallbackCat = document.getElementById('article-preview-fallback-cat')!;
+  const previewFallbackTitle = document.getElementById('article-preview-fallback-title')!;
+  const previewCover = document.getElementById('article-preview-cover') as HTMLImageElement;
+  const previewCategory = document.getElementById('article-preview-category')!;
+  const previewReadtime = document.getElementById('article-preview-readtime')!;
+  const previewTitle = document.getElementById('article-preview-title')!;
+  const previewExcerpt = document.getElementById('article-preview-excerpt')!;
+  const previewTags = document.getElementById('article-preview-tags')!;
+  const previewAuthor = document.getElementById('article-preview-author')!;
+  const previewUrl = document.getElementById('article-preview-url')!;
+  const previewFeatured = document.getElementById('article-preview-featured')!;
+
+  const deleteModal = document.getElementById('article-delete-modal')!;
+  const deleteName = document.getElementById('article-delete-name')!;
+  const cancelDeleteBtn = document.getElementById('cancel-article-delete-btn') as HTMLButtonElement;
+  const confirmDeleteBtn = document.getElementById('confirm-article-delete-btn') as HTMLButtonElement;
+
+  let allArticles: Article[] = [];
+  let activeFilter: 'all' | 'published' | 'draft' = 'all';
+  let searchTerm = '';
+  let editingSlug: string | null = null;
+  let deletingSlug: string | null = null;
+  let isUploadingCover = false;
+  let hasLoadedOnce = false;
+
+  function showArticleBanner(message: string, tone: 'success' | 'error') {
+    banner.textContent = message;
+    banner.className =
+      tone === 'success'
+        ? 'rounded-xl border border-emerald-400/30 bg-emerald-400/10 px-4 py-3 text-xs font-medium text-emerald-200'
+        : 'rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-xs font-medium text-rose-200';
+  }
+
+  function formatFirestoreError(error: unknown): string {
+    const msg = error instanceof Error ? error.message : String(error);
+    if (msg.includes('Missing or insufficient permissions')) {
+      return 'Akses ditolak Firestore Rules. Pastikan aturan Firestore terbaru sudah diterapkan dan email admin terverifikasi.';
+    }
+    return msg;
+  }
+
+  function slugify(value: string): string {
+    return value
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9\s-]/g, '')
+      .replace(/\s+/g, '-')
+      .replace(/-+/g, '-')
+      .replace(/^-|-$/g, '')
+      .slice(0, ARTICLE_CONSTRAINTS.MAX_SLUG_LENGTH);
+  }
+
+  function updateKpis() {
+    const total = allArticles.length;
+    const published = allArticles.filter((a) => a.status === 'published').length;
+    const draft = total - published;
+    const featured = allArticles.filter((a) => a.featured).length;
+
+    kpiTotal.textContent = String(total).padStart(2, '0');
+    kpiPublished.textContent = String(published).padStart(2, '0');
+    kpiDraft.textContent = String(draft).padStart(2, '0');
+    kpiFeatured.textContent = String(featured).padStart(2, '0');
+  }
+
+  function renderArticlesTable() {
+    const filtered = allArticles.filter((article) => {
+      const matchesStatus = activeFilter === 'all' || article.status === activeFilter;
+      const q = searchTerm.trim().toLowerCase();
+      const matchesSearch =
+        !q ||
+        article.title.toLowerCase().includes(q) ||
+        article.slug.toLowerCase().includes(q) ||
+        article.category.toLowerCase().includes(q) ||
+        article.tags.some((t) => t.toLowerCase().includes(q));
+      return matchesStatus && matchesSearch;
+    });
+
+    tableLoading.classList.add('hidden');
+
+    if (allArticles.length === 0) {
+      emptyState.classList.remove('hidden');
+      tableWrapper.classList.add('hidden');
+      return;
+    }
+
+    emptyState.classList.add('hidden');
+    tableWrapper.classList.remove('hidden');
+    tbody.replaceChildren();
+
+    if (filtered.length === 0) {
+      const row = document.createElement('tr');
+      const cell = document.createElement('td');
+      cell.colSpan = 6;
+      cell.className = 'px-5 py-10 text-center text-sm text-slate-400';
+      cell.textContent = 'Tidak ada artikel yang cocok dengan filter atau pencarian.';
+      row.appendChild(cell);
+      tbody.appendChild(row);
+      return;
+    }
+
+    for (const article of filtered) {
+      const tr = document.createElement('tr');
+      tr.className = 'transition-colors hover:bg-white/[0.025]';
+
+      const tdTitle = document.createElement('td');
+      tdTitle.className = 'px-5 py-4';
+      const titleLink = document.createElement('a');
+      titleLink.href = `/journal/${article.slug}`;
+      titleLink.className = 'block font-semibold text-white transition hover:text-cyan-300';
+      titleLink.textContent = article.title;
+
+      const sub = document.createElement('div');
+      sub.className = 'mt-0.5 flex items-center gap-2 font-mono text-[11px] text-slate-500';
+      sub.textContent = `/journal/${article.slug}`;
+      if (article.featured) {
+        const feat = document.createElement('span');
+        feat.className = 'text-cyan-400';
+        feat.textContent = '· Spotlight';
+        sub.appendChild(feat);
+      }
+      tdTitle.append(titleLink, sub);
+
+      const tdCat = document.createElement('td');
+      tdCat.className = 'px-4 py-4 text-xs text-slate-300';
+      tdCat.textContent = article.category;
+
+      const tdStatus = document.createElement('td');
+      tdStatus.className = 'px-4 py-4 text-xs font-medium';
+      const statusSpan = document.createElement('span');
+      statusSpan.className = article.status === 'published' ? 'text-emerald-400' : 'text-amber-300';
+      statusSpan.textContent = article.status === 'published' ? 'Published' : 'Draft';
+      tdStatus.appendChild(statusSpan);
+
+      const tdRead = document.createElement('td');
+      tdRead.className = 'px-4 py-4 font-mono text-xs tabular-nums text-slate-300';
+      tdRead.textContent = `${article.readingTimeMinutes} mnt`;
+
+      const tdTags = document.createElement('td');
+      tdTags.className = 'px-4 py-4 font-mono text-[11px] text-slate-400';
+      tdTags.textContent = article.tags.slice(0, 3).map((t) => `#${t}`).join(' ');
+
+      const tdActions = document.createElement('td');
+      tdActions.className = 'px-5 py-4 text-right whitespace-nowrap';
+
+      if (article.status === 'published') {
+        const viewLink = document.createElement('a');
+        viewLink.href = `/journal/${article.slug}`;
+        viewLink.target = '_blank';
+        viewLink.rel = 'noopener noreferrer';
+        viewLink.className =
+          'mr-2 inline-flex rounded-lg border border-white/10 px-3 py-1.5 text-xs font-medium text-cyan-300 transition hover:border-cyan-400/50 hover:bg-cyan-400/10';
+        viewLink.textContent = 'Baca ↗';
+        tdActions.appendChild(viewLink);
+      }
+
+      const editBtn = document.createElement('button');
+      editBtn.type = 'button';
+      editBtn.className =
+        'mr-2 rounded-lg border border-white/10 px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:border-cyan-400/40 hover:text-cyan-300';
+      editBtn.textContent = 'Edit';
+      editBtn.addEventListener('click', () => openArticleModal(article));
+
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className =
+        'rounded-lg border border-white/10 px-3 py-1.5 text-xs font-medium text-slate-400 transition hover:border-rose-400/40 hover:text-rose-300';
+      delBtn.textContent = 'Hapus';
+      delBtn.addEventListener('click', () => openArticleDeleteModal(article));
+
+      tdActions.append(editBtn, delBtn);
+      tr.append(tdTitle, tdCat, tdStatus, tdRead, tdTags, tdActions);
+      tbody.appendChild(tr);
+    }
+  }
+
+  async function loadArticles() {
+    tableLoading.classList.remove('hidden');
+    emptyState.classList.add('hidden');
+    tableWrapper.classList.add('hidden');
+    try {
+      allArticles = await getAllArticlesForAdmin();
+      hasLoadedOnce = true;
+      updateKpis();
+      renderArticlesTable();
+    } catch (error) {
+      tableLoading.classList.add('hidden');
+      showArticleBanner(formatFirestoreError(error), 'error');
+    }
+  }
+
+  function updateArticlePreview() {
+    const title = fieldTitle.value.trim() || 'Judul Artikel';
+    const slug = fieldSlug.value.trim() || 'artikel-baru';
+    const category = fieldCategory.value.trim() || 'Creative Tech';
+    const excerpt = fieldExcerpt.value.trim() || 'Ringkasan artikel akan tampil di sini.';
+    const content = fieldContent.value;
+    const coverUrl = fieldCoverUrl.value.trim();
+    const authorName = fieldAuthorName.value.trim() || 'Creator NKNVERSE';
+    const isPub = fieldStatus.value === 'published';
+    const minutes = estimateReadingTimeMinutes(content || 'artikel');
+    const words = content.trim().split(/\s+/).filter(Boolean).length;
+
+    excerptCount.textContent = `${fieldExcerpt.value.length} / ${ARTICLE_CONSTRAINTS.MAX_EXCERPT_LENGTH}`;
+    contentMeta.textContent = `${words} kata · ${minutes} mnt baca`;
+
+    previewFallbackCat.textContent = category;
+    previewFallbackTitle.textContent = title;
+    previewCategory.textContent = category;
+    previewReadtime.textContent = `${minutes} mnt baca`;
+    previewTitle.textContent = title;
+    previewExcerpt.textContent = excerpt;
+    previewAuthor.textContent = authorName;
+    previewUrl.textContent = `/journal/${slug}`;
+
+    previewStatus.textContent = isPub ? 'Published' : 'Draft';
+    previewStatus.className = isPub
+      ? 'font-mono text-[11px] text-emerald-400'
+      : 'font-mono text-[11px] text-amber-300';
+    previewFeatured.classList.toggle('hidden', !fieldFeatured.checked);
+
+    if (coverUrl) {
+      previewCover.classList.remove('hidden');
+      previewCover.style.display = '';
+      previewCover.src = coverUrl;
+      previewCover.onerror = () => {
+        previewCover.style.display = 'none';
+      };
+    } else {
+      previewCover.classList.add('hidden');
+      previewCover.removeAttribute('src');
+    }
+
+    const tags = fieldTags.value
+      .split(',')
+      .map((t) => t.trim())
+      .filter(Boolean)
+      .slice(0, ARTICLE_CONSTRAINTS.MAX_TAGS);
+
+    previewTags.replaceChildren();
+    for (const tag of tags.slice(0, 4)) {
+      const span = document.createElement('span');
+      span.textContent = `#${tag}`;
+      previewTags.appendChild(span);
+    }
+  }
+
+  function openArticleModal(article?: Article) {
+    modalError.classList.add('hidden');
+    coverFileInput.value = '';
+    coverStatus.textContent = 'PNG, JPG, WebP · Maks 5 MB';
+    coverStatus.className = 'font-mono text-[11px] text-slate-400';
+
+    if (article) {
+      editingSlug = article.slug;
+      modalTitle.textContent = `Edit Artikel — ${article.title}`;
+      fieldTitle.value = article.title;
+      fieldSlug.value = article.slug;
+      fieldSlug.readOnly = true;
+      fieldCategory.value = article.category;
+      fieldStatus.value = article.status;
+      fieldAuthorName.value = article.authorName;
+      fieldExcerpt.value = article.excerpt;
+      fieldContent.value = article.content;
+      fieldCoverUrl.value = article.coverUrl ?? '';
+      fieldTags.value = article.tags.join(', ');
+      fieldFeatured.checked = article.featured;
+    } else {
+      editingSlug = null;
+      modalTitle.textContent = 'Tulis Artikel Baru';
+      form.reset();
+      fieldSlug.readOnly = false;
+      fieldCategory.value = 'Creative Tech';
+      fieldStatus.value = 'published';
+      fieldAuthorName.value = 'Creator NKNVERSE';
+    }
+
+    updateArticlePreview();
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+  }
+
+  function closeArticleModal() {
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+  }
+
+  function openArticleDeleteModal(article: Article) {
+    deletingSlug = article.slug;
+    deleteName.textContent = article.title;
+    deleteModal.classList.remove('hidden');
+    deleteModal.classList.add('flex');
+  }
+
+  function closeArticleDeleteModal() {
+    deletingSlug = null;
+    deleteModal.classList.add('hidden');
+    deleteModal.classList.remove('flex');
+  }
+
+  async function handleArticleCoverUpload(rawFile: File) {
+    const allowed = ['image/png', 'image/jpeg', 'image/webp'];
+    if (!allowed.includes(rawFile.type)) {
+      coverStatus.textContent = 'Format harus PNG, JPG, atau WebP';
+      coverStatus.className = 'font-mono text-[11px] text-rose-400';
+      return;
+    }
+    if (rawFile.size > 5 * 1024 * 1024) {
+      coverStatus.textContent = 'Maksimal ukuran file 5 MB';
+      coverStatus.className = 'font-mono text-[11px] text-rose-400';
+      return;
+    }
+
+    const user = auth.currentUser;
+    if (!user) return;
+
+    isUploadingCover = true;
+    saveBtn.disabled = true;
+    coverStatus.textContent = 'Mengunggah...';
+    coverStatus.className = 'font-mono text-[11px] text-cyan-300';
+
+    try {
+      const token = await user.getIdToken();
+      const formData = new FormData();
+      formData.append('file', rawFile);
+      formData.append('slug', fieldSlug.value.trim() || 'blog-cover');
+
+      const res = await fetch('/api/upload-cover', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+        body: formData,
+      });
+
+      const body = (await res.json()) as { url?: string; error?: string };
+      if (!res.ok || !body.url) {
+        throw new Error(body.error || 'Gagal mengunggah gambar.');
+      }
+
+      fieldCoverUrl.value = body.url;
+      coverStatus.textContent = 'Terunggah ✓';
+      coverStatus.className = 'font-mono text-[11px] text-emerald-400';
+      updateArticlePreview();
+    } catch (error) {
+      coverStatus.textContent = error instanceof Error ? error.message : 'Gagal unggah';
+      coverStatus.className = 'font-mono text-[11px] text-rose-400';
+    } finally {
+      isUploadingCover = false;
+      saveBtn.disabled = false;
+    }
+  }
+
+  newArticleBtn.addEventListener('click', () => openArticleModal());
+  emptyAddBtn.addEventListener('click', () => openArticleModal());
+  closeModalBtn.addEventListener('click', closeArticleModal);
+  cancelModalBtn.addEventListener('click', closeArticleModal);
+
+  coverUploadBtn.addEventListener('click', () => coverFileInput.click());
+  coverFileInput.addEventListener('change', () => {
+    const file = coverFileInput.files?.[0];
+    if (file) void handleArticleCoverUpload(file);
+  });
+
+  fieldTitle.addEventListener('input', () => {
+    if (!editingSlug) {
+      fieldSlug.value = slugify(fieldTitle.value);
+    }
+    updateArticlePreview();
+  });
+  fieldSlug.addEventListener('input', updateArticlePreview);
+  fieldCategory.addEventListener('input', updateArticlePreview);
+  fieldStatus.addEventListener('change', updateArticlePreview);
+  fieldAuthorName.addEventListener('input', updateArticlePreview);
+  fieldExcerpt.addEventListener('input', updateArticlePreview);
+  fieldContent.addEventListener('input', updateArticlePreview);
+  fieldCoverUrl.addEventListener('input', updateArticlePreview);
+  fieldTags.addEventListener('input', updateArticlePreview);
+  fieldFeatured.addEventListener('change', updateArticlePreview);
+
+  snippetButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const snippet = btn.dataset.mdSnippet ?? '';
+      const start = fieldContent.selectionStart ?? fieldContent.value.length;
+      const end = fieldContent.selectionEnd ?? fieldContent.value.length;
+      const prefix = start > 0 && !fieldContent.value.slice(0, start).endsWith('\n\n') ? '\n\n' : '';
+      const nextValue =
+        fieldContent.value.slice(0, start) +
+        prefix +
+        snippet +
+        fieldContent.value.slice(end);
+      fieldContent.value = nextValue;
+      fieldContent.focus();
+      updateArticlePreview();
+    });
+  });
+
+  searchInput.addEventListener('input', () => {
+    searchTerm = searchInput.value;
+    renderArticlesTable();
+  });
+
+  filterButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      activeFilter = (btn.dataset.articleFilter as 'all' | 'published' | 'draft') ?? 'all';
+      filterButtons.forEach((item) => {
+        const active = item === btn;
+        item.className = active
+          ? 'rounded-lg bg-cyan-400 px-3 py-1.5 text-xs font-semibold text-slate-950 transition'
+          : 'rounded-lg px-3 py-1.5 text-xs font-medium text-slate-400 transition hover:text-white';
+      });
+      renderArticlesTable();
+    });
+  });
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (isUploadingCover) {
+      modalError.textContent = 'Tunggu proses unggah cover selesai.';
+      modalError.classList.remove('hidden');
+      return;
+    }
+
+    modalError.classList.add('hidden');
+    saveBtn.disabled = true;
+    saveBtn.textContent = 'Menyimpan...';
+
+    const tags = fieldTags.value
+      .split(',')
+      .map((t) => t.trim())
+      .filter(Boolean);
+
+    const payload = {
+      slug: fieldSlug.value.trim(),
+      title: fieldTitle.value.trim(),
+      category: fieldCategory.value.trim(),
+      excerpt: fieldExcerpt.value.trim(),
+      content: fieldContent.value.trim(),
+      coverUrl: fieldCoverUrl.value.trim() || undefined,
+      tags,
+      featured: fieldFeatured.checked,
+      status: fieldStatus.value as 'draft' | 'published',
+      authorName: fieldAuthorName.value.trim(),
+    };
+
+    try {
+      if (editingSlug) {
+        await updateArticleInFirestore(editingSlug, payload);
+        showArticleBanner(`Artikel "${payload.title}" berhasil diperbarui.`, 'success');
+      } else {
+        await createArticleInFirestore(payload);
+        showArticleBanner(`Artikel "${payload.title}" berhasil diterbitkan ke Firestore.`, 'success');
+      }
+      closeArticleModal();
+      await loadArticles();
+    } catch (error) {
+      modalError.textContent = formatFirestoreError(error);
+      modalError.classList.remove('hidden');
+    } finally {
+      saveBtn.disabled = false;
+      saveBtn.textContent = 'Simpan Artikel';
+    }
+  });
+
+  cancelDeleteBtn.addEventListener('click', closeArticleDeleteModal);
+  confirmDeleteBtn.addEventListener('click', async () => {
+    if (!deletingSlug) return;
+    confirmDeleteBtn.disabled = true;
+    confirmDeleteBtn.textContent = 'Menghapus...';
+    try {
+      await deleteArticleInFirestore(deletingSlug);
+      showArticleBanner(`Artikel "${deletingSlug}" berhasil dihapus.`, 'success');
+      closeArticleDeleteModal();
+      await loadArticles();
+    } catch (error) {
+      closeArticleDeleteModal();
+      showArticleBanner(formatFirestoreError(error), 'error');
+    } finally {
+      confirmDeleteBtn.disabled = false;
+      confirmDeleteBtn.textContent = 'Ya, Hapus';
+    }
+  });
+
+  window.addEventListener('nkn:database-purged', () => {
+    allArticles = [];
+    void loadArticles();
+  });
+
+  onAuthStateChanged(auth, (user: User | null) => {
+    if (user && user.emailVerified && !hasLoadedOnce) {
+      void loadArticles();
+    } else if (!user) {
+      hasLoadedOnce = false;
+      allArticles = [];
+    }
+  });
+</script>

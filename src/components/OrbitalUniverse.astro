@@ -1,0 +1,175 @@
+---
+import universePortalImg from '../assets/images/nknverse_universe_portal_1796385129909.jpg';
+---
+
+<div
+  id="orbital-stage"
+  class="relative mx-auto flex aspect-square w-full max-w-[490px] items-center justify-center select-none transition-transform duration-300 ease-out"
+  style="transform-style: preserve-3d;"
+>
+  <!-- Soft ambient cosmic glow -->
+  <div
+    aria-hidden="true"
+    class="nkn-aurora-breathe pointer-events-none absolute inset-10 rounded-full bg-gradient-to-tr from-[#635BFF]/28 via-[#35C8FF]/18 to-transparent blur-3xl"
+  ></div>
+
+  <!-- Interactive Subtle Particle Canvas -->
+  <canvas
+    id="orbital-particles-canvas"
+    aria-hidden="true"
+    class="pointer-events-none absolute inset-0 h-full w-full opacity-80"
+  ></canvas>
+
+  <!-- Outer Dashed Orbital Ring -->
+  <div
+    aria-hidden="true"
+    class="orbit-spin-slow pointer-events-none absolute inset-4 rounded-full border border-dashed border-[#35C8FF]/25"
+  >
+    <span class="absolute -top-1.5 left-1/2 h-3 w-3 -translate-x-1/2 rounded-full bg-[#35C8FF] shadow-[0_0_14px_rgba(53,200,255,0.85)]"></span>
+  </div>
+
+  <!-- Middle Tilted Violet Ring -->
+  <div
+    aria-hidden="true"
+    class="orbit-spin-reverse pointer-events-none absolute inset-11 rounded-full border border-[#635BFF]/40"
+  >
+    <span class="absolute bottom-3 right-6 h-2.5 w-2.5 rounded-full bg-[#635BFF] shadow-[0_0_14px_rgba(99,91,255,0.9)]"></span>
+  </div>
+
+  <!-- Central Dimensional Portal Sphere -->
+  <div class="orbit-float relative z-10 h-[62%] w-[62%] overflow-hidden rounded-full border border-white/20 bg-[#121A2B] p-1.5 shadow-2xl shadow-[#060913]/80">
+    <div class="relative h-full w-full overflow-hidden rounded-full bg-[#0B1020]">
+      <img
+        src={universePortalImg.src}
+        alt="Visual portal orbital NKNVERSE"
+        loading="eager"
+        decoding="async"
+        class="h-full w-full object-cover opacity-90"
+      />
+      <div
+        aria-hidden="true"
+        class="pointer-events-none absolute inset-0 bg-gradient-to-tr from-[#0B1020]/70 via-transparent to-[#635BFF]/20"
+      ></div>
+      <div
+        aria-hidden="true"
+        class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center"
+      >
+        <span class="font-mono text-[10px] tracking-[0.28em] text-[#35C8FF] uppercase">
+          NKN · VERSE
+        </span>
+        <span class="mt-1 font-display text-lg font-extrabold tracking-[0.14em] text-[#E9F1FF]">
+          CORE
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4 Floating Realm Nodes (each bobbing out of phase) -->
+  <a
+    href="/projects"
+    class="nkn-node-bob-1 absolute left-2 top-12 z-20 rounded-xl border border-white/15 bg-[#121A2B]/90 px-3.5 py-2 backdrop-blur-md transition duration-200 hover:scale-105 hover:border-[#35C8FF]/60"
+  >
+    <span class="block font-mono text-[10px] uppercase tracking-wider text-[#35C8FF]">
+      01 · Realm
+    </span>
+    <span class="mt-0.5 block font-display text-xs font-bold text-[#E9F1FF]">
+      Projects
+    </span>
+  </a>
+
+  <a
+    href="/journal"
+    class="nkn-node-bob-2 absolute right-1 top-20 z-20 rounded-xl border border-white/15 bg-[#121A2B]/90 px-3.5 py-2 backdrop-blur-md transition duration-200 hover:scale-105 hover:border-[#635BFF]/70"
+  >
+    <span class="block font-mono text-[10px] uppercase tracking-wider text-[#A59EFF]">
+      02 · Realm
+    </span>
+    <span class="mt-0.5 block font-display text-xs font-bold text-[#E9F1FF]">
+      Journal
+    </span>
+  </a>
+
+  <a
+    href="/gamevault"
+    class="nkn-node-bob-3 absolute bottom-14 left-0 z-20 rounded-xl border border-white/15 bg-[#121A2B]/90 px-3.5 py-2 backdrop-blur-md transition duration-200 hover:scale-105 hover:border-[#35C8FF]/60"
+  >
+    <span class="block font-mono text-[10px] uppercase tracking-wider text-[#35C8FF]">
+      03 · Realm
+    </span>
+    <span class="mt-0.5 block font-display text-xs font-bold text-[#E9F1FF]">
+      GameVault
+    </span>
+  </a>
+
+  <a
+    href="/creator"
+    class="nkn-node-bob-4 absolute bottom-10 right-3 z-20 rounded-xl border border-white/15 bg-[#121A2B]/90 px-3.5 py-2 backdrop-blur-md transition duration-200 hover:scale-105 hover:border-[#635BFF]/70"
+  >
+    <span class="block font-mono text-[10px] uppercase tracking-wider text-[#A59EFF]">
+      04 · Realm
+    </span>
+    <span class="mt-0.5 block font-display text-xs font-bold text-[#E9F1FF]">
+      Creator
+    </span>
+  </a>
+</div>
+
+<script>
+  const canvas = document.getElementById('orbital-particles-canvas') as HTMLCanvasElement | null;
+  const stage = document.getElementById('orbital-stage');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (stage && !reducedMotion) {
+    stage.addEventListener('pointermove', (e) => {
+      const rect = stage.getBoundingClientRect();
+      const nx = (e.clientX - rect.left) / rect.width - 0.5;
+      const ny = (e.clientY - rect.top) / rect.height - 0.5;
+      stage.style.transform = `perspective(900px) rotateX(${(-ny * 9).toFixed(2)}deg) rotateY(${(nx * 9).toFixed(2)}deg)`;
+    });
+
+    stage.addEventListener('pointerleave', () => {
+      stage.style.transform = 'perspective(900px) rotateX(0deg) rotateY(0deg)';
+    });
+  }
+
+  if (canvas) {
+    const ctx = canvas.getContext('2d');
+    if (ctx) {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const size = 490;
+      canvas.width = size * dpr;
+      canvas.height = size * dpr;
+      ctx.scale(dpr, dpr);
+
+      const particles = Array.from({ length: 28 }, (_, i) => ({
+        angle: (i / 28) * Math.PI * 2,
+        radius: 130 + (i % 5) * 24,
+        speed: (0.0012 + (i % 4) * 0.0005) * (i % 2 === 0 ? 1 : -1),
+        dotSize: i % 3 === 0 ? 2.1 : 1.3,
+        color: i % 2 === 0 ? 'rgba(53, 200, 255, 0.55)' : 'rgba(99, 91, 255, 0.55)',
+      }));
+
+      const drawFrame = () => {
+        ctx.clearRect(0, 0, size, size);
+        const cx = size / 2;
+        const cy = size / 2;
+
+        for (const p of particles) {
+          if (!reducedMotion) p.angle += p.speed;
+          const x = cx + Math.cos(p.angle) * p.radius;
+          const y = cy + Math.sin(p.angle) * (p.radius * 0.86);
+          ctx.beginPath();
+          ctx.arc(x, y, p.dotSize, 0, Math.PI * 2);
+          ctx.fillStyle = p.color;
+          ctx.fill();
+        }
+
+        if (!reducedMotion) {
+          requestAnimationFrame(drawFrame);
+        }
+      };
+
+      drawFrame();
+    }
+  }
+</script>

@@ -1,0 +1,358 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Sora", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+@layer base {
+  :root {
+    color-scheme: dark;
+    --nkn-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --nkn-ease-spring: cubic-bezier(0.22, 1.15, 0.36, 1);
+  }
+
+  html {
+    scroll-behavior: smooth;
+    background-color: #0B1020;
+    color: #E9F1FF;
+  }
+
+  body {
+    overflow-x: hidden;
+    background-color: #0B1020;
+    color: #E9F1FF;
+    font-family: var(--font-sans);
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-display);
+  }
+}
+
+.universe-grid {
+  background-image:
+    linear-gradient(rgba(233, 241, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(233, 241, 255, 0.035) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    black 18%,
+    black 78%,
+    transparent
+  );
+}
+
+/* ── Continuous Orbital & Ambient Motion ─────────────────────────────────── */
+
+.orbit-spin-slow {
+  animation: orbit-rotate 34s linear infinite;
+}
+
+.orbit-spin-reverse {
+  animation: orbit-rotate-reverse 26s linear infinite;
+}
+
+.orbit-float {
+  animation: orbit-bob 7s ease-in-out infinite;
+}
+
+.nkn-aurora-drift {
+  animation: nkn-aurora 16s ease-in-out infinite alternate;
+}
+
+.nkn-aurora-breathe {
+  animation: nkn-breathe 9s ease-in-out infinite;
+}
+
+.nkn-node-bob-1 {
+  animation: nkn-node-float 6.2s ease-in-out infinite;
+}
+
+.nkn-node-bob-2 {
+  animation: nkn-node-float 7.4s ease-in-out 0.9s infinite;
+}
+
+.nkn-node-bob-3 {
+  animation: nkn-node-float 6.8s ease-in-out 1.7s infinite;
+}
+
+.nkn-node-bob-4 {
+  animation: nkn-node-float 7.9s ease-in-out 2.3s infinite;
+}
+
+@keyframes orbit-rotate {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes orbit-rotate-reverse {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes orbit-bob {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes nkn-node-float {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -7px, 0);
+  }
+}
+
+@keyframes nkn-aurora {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.78;
+  }
+  100% {
+    transform: translate3d(26px, -18px, 0) scale(1.09);
+    opacity: 1;
+  }
+}
+
+@keyframes nkn-breathe {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.65;
+  }
+  50% {
+    transform: scale(1.12);
+    opacity: 1;
+  }
+}
+
+/* ── Immediate Hero Entrance Choreography ────────────────────────────────── */
+
+html.nkn-motion .nkn-hero-rise {
+  opacity: 0;
+  animation: nkn-hero-enter 0.78s var(--nkn-ease-out) forwards;
+  animation-delay: var(--nkn-delay, 0ms);
+}
+
+html.nkn-motion .nkn-portal-bloom {
+  opacity: 0;
+  animation: nkn-portal-in 0.95s var(--nkn-ease-out) 120ms forwards;
+}
+
+@keyframes nkn-hero-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 26px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes nkn-portal-in {
+  from {
+    opacity: 0;
+    transform: scale(0.9) rotate(-4deg);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+/* ── Distinct Per-Section Scroll Reveal Signatures ───────────────────────── */
+
+html.nkn-motion [data-anim] {
+  will-change: transform, opacity;
+  transition-property: transform, opacity, filter, clip-path;
+  transition-duration: 760ms;
+  transition-timing-function: var(--nkn-ease-out);
+  transition-delay: var(--anim-delay, 0ms);
+}
+
+/* 1. Split Horizontal Converge (Featured Discoveries) */
+html.nkn-motion [data-anim="slide-left"] {
+  opacity: 0;
+  transform: translate3d(-44px, 10px, 0);
+}
+
+html.nkn-motion [data-anim="slide-right"] {
+  opacity: 0;
+  transform: translate3d(44px, 10px, 0);
+}
+
+html.nkn-motion [data-anim="rise-scale"] {
+  opacity: 0;
+  transform: translate3d(0, 34px, 0) scale(0.93);
+}
+
+/* 2. 3D Perspective Orbital Unfold (Explore the Universe) */
+html.nkn-motion [data-anim="tilt-unfold"] {
+  opacity: 0;
+  transform: perspective(1000px) rotateX(15deg) translate3d(0, 40px, 0) scale(0.94);
+  transform-origin: center bottom;
+}
+
+/* 3. Architectural Skew Glide + Hairline Expand (Featured Projects) */
+html.nkn-motion [data-anim="skew-glide"] {
+  opacity: 0;
+  transform: translate3d(0, 38px, 0) skewY(1.8deg);
+}
+
+html.nkn-motion [data-anim="line-expand"] {
+  opacity: 0;
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+/* 4. Magazine Curtain Wipe (Latest Stories / Journal) */
+html.nkn-motion [data-anim="curtain-wipe"] {
+  opacity: 0;
+  clip-path: inset(0 0 100% 0);
+  transform: translate3d(0, 22px, 0);
+}
+
+/* 5. Arcade Collector Deck Pop (Featured Games / GameVault) */
+html.nkn-motion [data-anim="deck-left"] {
+  opacity: 0;
+  transform: translate3d(0, 42px, 0) rotate(-3.5deg) scale(0.9);
+  transition-timing-function: var(--nkn-ease-spring);
+}
+
+html.nkn-motion [data-anim="deck-right"] {
+  opacity: 0;
+  transform: translate3d(0, 28px, 0) rotate(3.5deg) scale(0.9);
+  transition-timing-function: var(--nkn-ease-spring);
+}
+
+/* 6. Kinetic Focus Blur Materialize (About NKNVERSE Pillars) */
+html.nkn-motion [data-anim="focus-blur"] {
+  opacity: 0;
+  filter: blur(8px);
+  transform: translate3d(0, 18px, 0) scale(0.93);
+}
+
+/* 7. Dimensional Portal Expansion (Nafeka Endorsement) */
+html.nkn-motion [data-anim="portal-expand"] {
+  opacity: 0;
+  transform: translate3d(0, 28px, 0) scale(0.92);
+  transition-duration: 860ms;
+}
+
+/* 8. Grounded Wave Rise (Footer & Clean Editorial Headings) */
+html.nkn-motion [data-anim="rise-subtle"] {
+  opacity: 0;
+  transform: translate3d(0, 22px, 0);
+}
+
+/* Revealed Final State */
+html.nkn-motion [data-anim][data-anim-state="in"] {
+  opacity: 1;
+  filter: blur(0px);
+  clip-path: inset(0 0 0% 0);
+  transform: perspective(1000px) rotateX(0deg) translate3d(0, 0, 0) skewY(0deg) rotate(0deg) scale(1);
+}
+
+/* ── Signature Hover Micro-Interactions ──────────────────────────────────── */
+
+.nkn-sheen {
+  position: relative;
+  overflow: hidden;
+}
+
+.nkn-sheen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(53, 200, 255, 0.08) 48%,
+    rgba(99, 91, 255, 0.09) 54%,
+    transparent 78%
+  );
+  transform: translateX(-120%);
+  transition: transform 650ms var(--nkn-ease-out);
+}
+
+.nkn-sheen:hover::after {
+  transform: translateX(120%);
+}
+
+.nkn-top-beam {
+  position: relative;
+}
+
+.nkn-top-beam::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 12%;
+  right: 12%;
+  height: 2px;
+  z-index: 30;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, #35C8FF, #635BFF, transparent);
+  transform: scaleX(0);
+  opacity: 0;
+  transition: transform 360ms var(--nkn-ease-out), opacity 260ms ease;
+}
+
+.nkn-top-beam:hover::before {
+  transform: scaleX(1);
+  opacity: 1;
+}
+
+/* ── Reduced Motion Compliance ───────────────────────────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .orbit-spin-slow,
+  .orbit-spin-reverse,
+  .orbit-float,
+  .nkn-aurora-drift,
+  .nkn-aurora-breathe,
+  .nkn-node-bob-1,
+  .nkn-node-bob-2,
+  .nkn-node-bob-3,
+  .nkn-node-bob-4,
+  .nkn-hero-rise,
+  .nkn-portal-bloom {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  html.nkn-motion [data-anim] {
+    opacity: 1 !important;
+    filter: none !important;
+    clip-path: none !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .nkn-sheen::after,
+  .nkn-top-beam::before {
+    display: none;
+  }
+}

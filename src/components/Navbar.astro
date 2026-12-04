@@ -1,0 +1,346 @@
+---
+import NknverseLogo from './NknverseLogo.astro';
+
+const links = [
+  { label: 'Home', href: '/', matchPrefix: '' },
+  { label: 'Journal', href: '/journal', matchPrefix: '/journal' },
+  { label: 'Creator', href: '/creator', matchPrefix: '/creator' },
+  { label: 'Projects', href: '/projects', matchPrefix: '/project' },
+  { label: 'GameVault', href: '/gamevault', matchPrefix: '/gamevault' },
+  { label: 'About', href: '/about', matchPrefix: '/about' },
+];
+
+const pathname = Astro.url.pathname;
+
+function isActive(href: string, matchPrefix: string): boolean {
+  if (href === '/') return pathname === '/';
+  if (pathname === href) return true;
+  if (matchPrefix && pathname.startsWith(matchPrefix)) return true;
+  return false;
+}
+---
+
+<header class="sticky top-0 z-50 border-b border-white/10 bg-[#0B1020]/88 backdrop-blur-xl">
+  <nav
+    class="mx-auto flex h-20 max-w-7xl items-center justify-between gap-6 px-6 lg:px-10"
+    aria-label="Navigasi utama"
+  >
+    <a
+      href="/"
+      aria-label="NKNVERSE Home"
+      class="shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#35C8FF]"
+    >
+      <NknverseLogo size="md" />
+    </a>
+
+    <div class="hidden items-center gap-7 lg:flex">
+      {links.map((link) => {
+        const active = isActive(link.href, link.matchPrefix);
+        return (
+          <a
+            href={link.href}
+            aria-current={active ? 'page' : undefined}
+            class:list={[
+              'text-sm font-medium transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#35C8FF]',
+              active
+                ? 'text-[#E9F1FF] underline decoration-[#35C8FF] decoration-2 underline-offset-8'
+                : 'text-[#9CA9BD] hover:text-[#E9F1FF]',
+            ]}
+          >
+            {link.label}
+          </a>
+        );
+      })}
+    </div>
+
+    <div class="flex items-center gap-3 shrink-0">
+      <button
+        id="global-search-trigger"
+        type="button"
+        aria-label="Cari di NKNVERSE"
+        class="inline-flex min-h-10 items-center gap-2.5 rounded-xl border border-white/12 bg-[#121A2B] px-3.5 py-2 text-xs font-medium text-[#9CA9BD] transition hover:border-[#35C8FF]/50 hover:text-[#E9F1FF] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#35C8FF]"
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="14"
+          height="14"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+          class="text-[#35C8FF]"
+        >
+          <circle cx="11" cy="11" r="8" />
+          <path d="m21 21-4.3-4.3" />
+        </svg>
+        <span class="hidden sm:inline">Search</span>
+        <kbd class="hidden rounded border border-white/15 bg-[#0B1020] px-1.5 py-0.5 font-mono text-[10px] text-[#9CA9BD] xl:inline">
+          ⌘K
+        </kbd>
+      </button>
+
+      <a
+        href="/contact"
+        class="hidden min-h-10 items-center rounded-xl border border-[#635BFF]/40 bg-[#635BFF]/12 px-4 py-2 text-xs font-semibold text-[#E9F1FF] transition hover:border-[#635BFF] hover:bg-[#635BFF]/25 whitespace-nowrap shrink-0 sm:inline-flex"
+      >
+        Contact
+      </a>
+
+      <details class="relative lg:hidden">
+        <summary
+          class="inline-flex min-h-10 cursor-pointer list-none items-center gap-2 rounded-xl border border-white/15 bg-[#121A2B] px-3.5 py-2 text-xs font-semibold text-[#E9F1FF] whitespace-nowrap"
+        >
+          <span>Menu</span>
+          <span aria-hidden="true" class="text-[#35C8FF]">☰</span>
+        </summary>
+
+        <div class="absolute right-0 top-12 flex w-60 flex-col gap-1 rounded-2xl border border-white/12 bg-[#121A2B] p-2.5 shadow-2xl shadow-black/60">
+          {links.map((link) => {
+            const active = isActive(link.href, link.matchPrefix);
+            return (
+              <a
+                href={link.href}
+                aria-current={active ? 'page' : undefined}
+                class:list={[
+                  'rounded-xl px-4 py-2.5 text-sm transition hover:bg-white/8',
+                  active ? 'bg-[#635BFF]/20 font-semibold text-[#E9F1FF]' : 'text-[#9CA9BD] hover:text-[#E9F1FF]',
+                ]}
+              >
+                {link.label}
+              </a>
+            );
+          })}
+          <a
+            href="/contact"
+            class="mt-1 border-t border-white/10 px-4 py-2.5 text-sm text-[#35C8FF] hover:bg-white/8"
+          >
+            Contact
+          </a>
+        </div>
+      </details>
+    </div>
+  </nav>
+</header>
+
+<!-- Global NKNVERSE Search Overlay -->
+<div
+  id="nknverse-search-modal"
+  role="dialog"
+  aria-modal="true"
+  aria-label="Pencarian NKNVERSE"
+  class="fixed inset-0 z-[70] hidden items-start justify-center bg-[#060913]/80 px-4 pt-20 backdrop-blur-md sm:pt-28"
+>
+  <div class="w-full max-w-2xl overflow-hidden rounded-2xl border border-white/15 bg-[#121A2B] shadow-2xl shadow-black/70">
+    <div class="flex items-center gap-3 border-b border-white/10 bg-[#0B1020]/70 px-5 py-4">
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="18"
+        height="18"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+        class="shrink-0 text-[#35C8FF]"
+      >
+        <circle cx="11" cy="11" r="8" />
+        <path d="m21 21-4.3-4.3" />
+      </svg>
+      <input
+        id="global-search-input"
+        type="search"
+        autocomplete="off"
+        placeholder="Cari cerita Journal, Projects, atau koleksi GameVault..."
+        class="w-full bg-transparent text-sm text-[#E9F1FF] outline-none placeholder:text-[#9CA9BD]/70"
+      />
+      <button
+        id="global-search-close"
+        type="button"
+        aria-label="Tutup pencarian"
+        class="rounded-lg border border-white/10 px-2.5 py-1 font-mono text-[11px] text-[#9CA9BD] transition hover:border-white/25 hover:text-[#E9F1FF]"
+      >
+        ESC
+      </button>
+    </div>
+
+    <div id="global-search-results" class="max-h-[60vh] overflow-y-auto p-3">
+      <p class="px-3 py-6 text-center text-xs text-[#9CA9BD]">
+        Ketik kata kunci untuk menjelajahi semesta NKNVERSE.
+      </p>
+    </div>
+
+    <div class="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 bg-[#0B1020]/60 px-5 py-3 text-[11px] text-[#9CA9BD]">
+      <span>Jelajahi cepat: Projects · Journal · GameVault · Creator</span>
+      <span class="font-mono text-[#35C8FF]">NKNVERSE Index</span>
+    </div>
+  </div>
+</div>
+
+<script>
+  interface SearchEntry {
+    type: 'project' | 'journal' | 'game' | 'page';
+    title: string;
+    subtitle: string;
+    href: string;
+    badge: string;
+  }
+
+  const trigger = document.getElementById('global-search-trigger');
+  const modal = document.getElementById('nknverse-search-modal');
+  const input = document.getElementById('global-search-input') as HTMLInputElement | null;
+  const closeBtn = document.getElementById('global-search-close');
+  const resultsEl = document.getElementById('global-search-results');
+
+  let cachedEntries: SearchEntry[] | null = null;
+  let loadingPromise: Promise<SearchEntry[]> | null = null;
+
+  const staticShortcuts: SearchEntry[] = [
+    {
+      type: 'page',
+      title: 'Journal — Publikasi & Gagasan',
+      subtitle: 'Kumpulan artikel teknologi kreatif, wawasan, dan eksplorasi.',
+      href: '/journal',
+      badge: 'Journal',
+    },
+    {
+      type: 'page',
+      title: 'Projects — Showcase Ekosistem',
+      subtitle: 'Katalog produk, arsip karya, dan eksperimen digital NKNVERSE.',
+      href: '/projects',
+      badge: 'Projects',
+    },
+    {
+      type: 'page',
+      title: 'Creator — Profil & Karya Personal',
+      subtitle: 'Identitas kreatif di balik ekosistem NKNVERSE.',
+      href: '/creator',
+      badge: 'Creator',
+    },
+    {
+      type: 'page',
+      title: 'GameVault — Digital Playground',
+      subtitle: 'Eksplorasi koleksi game, detail Steam Spec, dan link unduhan.',
+      href: '/gamevault',
+      badge: 'GameVault',
+    },
+    {
+      type: 'page',
+      title: 'About NKNVERSE',
+      subtitle: 'Mengenal Nafeka Kreasi Nusantara Universe.',
+      href: '/about',
+      badge: 'About',
+    },
+  ];
+
+  async function ensureIndex(): Promise<SearchEntry[]> {
+    if (cachedEntries) return cachedEntries;
+    if (!loadingPromise) {
+      loadingPromise = fetch('/api/search.json')
+        .then((res) => (res.ok ? res.json() : { items: [] }))
+        .then((data: { items?: SearchEntry[] }) => {
+          cachedEntries = [...(data.items ?? []), ...staticShortcuts];
+          return cachedEntries;
+        })
+        .catch(() => staticShortcuts);
+    }
+    return loadingPromise;
+  }
+
+  function renderResults(entries: SearchEntry[], q: string) {
+    if (!resultsEl) return;
+    const queryText = q.trim().toLowerCase();
+    const list = queryText
+      ? entries.filter(
+          (item) =>
+            item.title.toLowerCase().includes(queryText) ||
+            item.subtitle.toLowerCase().includes(queryText) ||
+            item.badge.toLowerCase().includes(queryText),
+        )
+      : entries.slice(0, 7);
+
+    resultsEl.replaceChildren();
+    if (list.length === 0) {
+      const empty = document.createElement('p');
+      empty.className = 'px-4 py-8 text-center text-sm text-[#9CA9BD]';
+      empty.textContent = `Tidak ditemukan hasil untuk "${q}".`;
+      resultsEl.appendChild(empty);
+      return;
+    }
+
+    for (const item of list.slice(0, 10)) {
+      const a = document.createElement('a');
+      a.href = item.href;
+      a.className =
+        'flex items-center justify-between gap-4 rounded-xl px-4 py-3 transition hover:bg-white/[0.06]';
+
+      const left = document.createElement('div');
+      left.className = 'min-w-0';
+
+      const title = document.createElement('p');
+      title.className = 'truncate text-sm font-semibold text-[#E9F1FF]';
+      title.textContent = item.title;
+
+      const sub = document.createElement('p');
+      sub.className = 'mt-0.5 truncate text-xs text-[#9CA9BD]';
+      sub.textContent = item.subtitle;
+
+      left.append(title, sub);
+
+      const badge = document.createElement('span');
+      badge.className =
+        'shrink-0 font-mono text-[11px] uppercase tracking-wider text-[#35C8FF]';
+      badge.textContent = item.badge;
+
+      a.append(left, badge);
+      resultsEl.appendChild(a);
+    }
+  }
+
+  async function openSearch() {
+    if (!modal || !input) return;
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+    input.focus();
+    const entries = await ensureIndex();
+    renderResults(entries, input.value);
+  }
+
+  function closeSearch() {
+    if (!modal) return;
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+  }
+
+  trigger?.addEventListener('click', () => {
+    void openSearch();
+  });
+
+  closeBtn?.addEventListener('click', closeSearch);
+
+  modal?.addEventListener('click', (event) => {
+    if (event.target === modal) closeSearch();
+  });
+
+  input?.addEventListener('input', async () => {
+    const entries = await ensureIndex();
+    renderResults(entries, input.value);
+  });
+
+  window.addEventListener('keydown', (event) => {
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+      event.preventDefault();
+      if (modal?.classList.contains('hidden')) {
+        void openSearch();
+      } else {
+        closeSearch();
+      }
+    } else if (event.key === 'Escape' && modal && !modal.classList.contains('hidden')) {
+      closeSearch();
+    }
+  });
+</script>

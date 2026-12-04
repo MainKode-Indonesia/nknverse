@@ -1,0 +1,256 @@
+---
+import type { Article } from '../data/articles';
+import type { Game } from '../data/games';
+import { PROJECT_STATUS_META, type Project } from '../data/projects';
+
+interface Props {
+  featuredProjects: Project[];
+  latestArticle?: Article;
+  featuredGame?: Game;
+}
+
+const { featuredProjects, latestArticle, featuredGame } = Astro.props;
+const primaryProject = featuredProjects[0];
+const secondaryProject = featuredProjects[1];
+const primaryStatusLabel = primaryProject
+  ? PROJECT_STATUS_META[primaryProject.status].label
+  : 'Projects';
+const secondaryStatusLabel = secondaryProject
+  ? PROJECT_STATUS_META[secondaryProject.status].label
+  : 'Projects';
+---
+
+<section
+  id="featured-discoveries"
+  class="border-b border-white/10 bg-[#0E1526] py-20 sm:py-24"
+>
+  <div class="mx-auto max-w-7xl px-6 lg:px-10">
+    <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+      <div data-anim="slide-left">
+        <span class="font-mono text-xs tracking-[0.22em] text-[#35C8FF] uppercase">
+          01 · Featured Discoveries
+        </span>
+        <h2 class="mt-4 max-w-2xl text-balance font-display text-3xl font-bold tracking-tight text-[#E9F1FF] sm:text-4xl">
+          Highlights across the NKNVERSE.
+        </h2>
+      </div>
+      <p data-anim="slide-right" data-anim-delay="80" class="max-w-md text-sm leading-6 text-[#9CA9BD]">
+        Kurasi singkat dari karya pengembangan, cerita editorial, dan hiburan interaktif dalam ekosistem Nafeka Kreasi Nusantara.
+      </p>
+    </div>
+
+    <div class="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+      {
+        primaryProject ? (
+          <a
+            href={`/project/${primaryProject.slug}`}
+            data-anim="slide-left"
+            data-anim-delay="60"
+            class="nkn-sheen group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-white/10 bg-[#121A2B] p-7 transition duration-200 hover:-translate-y-1 hover:border-[#35C8FF]/45"
+          >
+            <div>
+              <div class="flex items-center justify-between font-mono text-xs">
+                <span class="text-[#35C8FF]">{primaryStatusLabel}</span>
+                <span class="text-[#9CA9BD]">{primaryProject.category}</span>
+              </div>
+              <h3 class="mt-4 font-display text-2xl font-bold text-[#E9F1FF] transition group-hover:text-[#35C8FF]">
+                {primaryProject.title}
+              </h3>
+              <p class="mt-3 line-clamp-3 text-sm leading-6 text-[#9CA9BD]">
+                {primaryProject.description}
+              </p>
+            </div>
+
+            <div class="mt-8 flex items-center justify-between border-t border-white/10 pt-4 text-xs font-semibold text-[#E9F1FF]">
+              <span>Lihat Detail Karya</span>
+              <span aria-hidden="true" class="text-[#35C8FF] transition-transform group-hover:translate-x-1">↗</span>
+            </div>
+          </a>
+        ) : (
+          <a
+            href="/projects"
+            data-anim="slide-left"
+            data-anim-delay="60"
+            class="nkn-sheen group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-white/10 bg-[#121A2B] p-7 transition duration-200 hover:-translate-y-1 hover:border-[#35C8FF]/45"
+          >
+            <div>
+              <div class="flex items-center justify-between font-mono text-xs">
+                <span class="text-[#35C8FF]">Showcase Hub</span>
+                <span class="text-[#9CA9BD]">Projects</span>
+              </div>
+              <h3 class="mt-4 font-display text-2xl font-bold text-[#E9F1FF] transition group-hover:text-[#35C8FF]">
+                Projects &amp; Works
+              </h3>
+              <p class="mt-3 text-sm leading-6 text-[#9CA9BD]">
+                Etalase portofolio dan arsip karya digital yang dikelola secara dinamis melalui NKNVERSE Studio Console.
+              </p>
+            </div>
+
+            <div class="mt-8 flex items-center justify-between border-t border-white/10 pt-4 text-xs font-semibold text-[#E9F1FF]">
+              <span>Jelajahi Projects</span>
+              <span aria-hidden="true" class="text-[#35C8FF] transition-transform group-hover:translate-x-1">↗</span>
+            </div>
+          </a>
+        )
+      }
+
+      {
+        secondaryProject ? (
+          <a
+            href={`/project/${secondaryProject.slug}`}
+            data-anim="rise-scale"
+            data-anim-delay="140"
+            class="nkn-sheen group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-white/10 bg-[#121A2B] p-7 transition duration-200 hover:-translate-y-1 hover:border-[#635BFF]/60"
+          >
+            <div>
+              <div class="flex items-center justify-between font-mono text-xs">
+                <span class="text-[#A59EFF]">{secondaryStatusLabel}</span>
+                <span class="text-[#9CA9BD]">{secondaryProject.category}</span>
+              </div>
+              <h3 class="mt-4 font-display text-2xl font-bold text-[#E9F1FF] transition group-hover:text-[#35C8FF]">
+                {secondaryProject.title}
+              </h3>
+              <p class="mt-3 line-clamp-3 text-sm leading-6 text-[#9CA9BD]">
+                {secondaryProject.description}
+              </p>
+            </div>
+
+            <div class="mt-8 flex items-center justify-between border-t border-white/10 pt-4 text-xs font-semibold text-[#E9F1FF]">
+              <span>Lihat Detail Karya</span>
+              <span aria-hidden="true" class="text-[#A59EFF] transition-transform group-hover:translate-x-1">↗</span>
+            </div>
+          </a>
+        ) : latestArticle ? (
+          <a
+            href={`/journal/${latestArticle.slug}`}
+            data-anim="rise-scale"
+            data-anim-delay="140"
+            class="nkn-sheen group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-white/10 bg-[#121A2B] p-7 transition duration-200 hover:-translate-y-1 hover:border-[#635BFF]/60"
+          >
+            <div>
+              <div class="flex items-center justify-between font-mono text-xs">
+                <span class="text-[#A59EFF]">Journal Pick</span>
+                <span class="text-[#9CA9BD]">{latestArticle.readingTimeMinutes} mnt</span>
+              </div>
+              <h3 class="mt-4 line-clamp-2 font-display text-2xl font-bold text-[#E9F1FF] transition group-hover:text-[#35C8FF]">
+                {latestArticle.title}
+              </h3>
+              <p class="mt-3 line-clamp-3 text-sm leading-6 text-[#9CA9BD]">
+                {latestArticle.excerpt}
+              </p>
+            </div>
+
+            <div class="mt-8 flex items-center justify-between border-t border-white/10 pt-4 text-xs font-semibold text-[#E9F1FF]">
+              <span>Baca Cerita</span>
+              <span aria-hidden="true" class="text-[#A59EFF] transition-transform group-hover:translate-x-1">↗</span>
+            </div>
+          </a>
+        ) : (
+          <a
+            href="/journal"
+            data-anim="rise-scale"
+            data-anim-delay="140"
+            class="nkn-sheen group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-white/10 bg-[#121A2B] p-7 transition duration-200 hover:-translate-y-1 hover:border-[#635BFF]/60"
+          >
+            <div>
+              <div class="flex items-center justify-between font-mono text-xs">
+                <span class="text-[#A59EFF]">Editorial Hub</span>
+                <span class="text-[#9CA9BD]">Journal</span>
+              </div>
+              <h3 class="mt-4 font-display text-2xl font-bold text-[#E9F1FF] transition group-hover:text-[#35C8FF]">
+                NKNVERSE Journal
+              </h3>
+              <p class="mt-3 text-sm leading-6 text-[#9CA9BD]">
+                Publikasi ide, pengalaman kreatif, perspektif teknologi, dan panduan lintas topik dari ekosistem Nafeka.
+              </p>
+            </div>
+
+            <div class="mt-8 flex items-center justify-between border-t border-white/10 pt-4 text-xs font-semibold text-[#E9F1FF]">
+              <span>Kunjungi Journal</span>
+              <span aria-hidden="true" class="text-[#A59EFF] transition-transform group-hover:translate-x-1">↗</span>
+            </div>
+          </a>
+        )
+      }
+
+      {
+        featuredGame ? (
+          <a
+            href={`/gamevault#${featuredGame.slug}`}
+            data-anim="slide-right"
+            data-anim-delay="220"
+            class="nkn-sheen group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-white/10 bg-[#121A2B] p-7 transition duration-200 hover:-translate-y-1 hover:border-[#35C8FF]/45 md:col-span-2 lg:col-span-1"
+          >
+            <div>
+              <div class="flex items-center justify-between font-mono text-xs">
+                <span class="text-[#35C8FF]">GameVault Pick</span>
+                <span class="text-[#9CA9BD]">{featuredGame.category || 'Game'}</span>
+              </div>
+              <h3 class="mt-4 font-display text-2xl font-bold text-[#E9F1FF] transition group-hover:text-[#35C8FF]">
+                {featuredGame.title}
+              </h3>
+              <p class="mt-3 line-clamp-3 text-sm leading-6 text-[#9CA9BD]">
+                {featuredGame.description || 'Jelajahi poster, banner, spesifikasi Steam, dan tautan unduhan di GameVault.'}
+              </p>
+            </div>
+
+            <div class="mt-8 flex items-center justify-between border-t border-white/10 pt-4 text-xs font-semibold text-[#E9F1FF]">
+              <span>Buka GameVault</span>
+              <span aria-hidden="true" class="text-[#35C8FF] transition-transform group-hover:translate-x-1">↗</span>
+            </div>
+          </a>
+        ) : latestArticle && secondaryProject ? (
+          <a
+            href={`/journal/${latestArticle.slug}`}
+            data-anim="slide-right"
+            data-anim-delay="220"
+            class="nkn-sheen group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-white/10 bg-[#121A2B] p-7 transition duration-200 hover:-translate-y-1 hover:border-[#35C8FF]/45 md:col-span-2 lg:col-span-1"
+          >
+            <div>
+              <div class="flex items-center justify-between font-mono text-xs">
+                <span class="text-[#35C8FF]">Journal Highlight</span>
+                <span class="text-[#9CA9BD]">{latestArticle.readingTimeMinutes} mnt</span>
+              </div>
+              <h3 class="mt-4 line-clamp-2 font-display text-2xl font-bold text-[#E9F1FF] transition group-hover:text-[#35C8FF]">
+                {latestArticle.title}
+              </h3>
+              <p class="mt-3 line-clamp-3 text-sm leading-6 text-[#9CA9BD]">
+                {latestArticle.excerpt}
+              </p>
+            </div>
+
+            <div class="mt-8 flex items-center justify-between border-t border-white/10 pt-4 text-xs font-semibold text-[#E9F1FF]">
+              <span>Baca Cerita</span>
+              <span aria-hidden="true" class="text-[#35C8FF] transition-transform group-hover:translate-x-1">↗</span>
+            </div>
+          </a>
+        ) : (
+          <a
+            href="/gamevault"
+            data-anim="slide-right"
+            data-anim-delay="220"
+            class="nkn-sheen group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-white/10 bg-[#121A2B] p-7 transition duration-200 hover:-translate-y-1 hover:border-[#35C8FF]/45 md:col-span-2 lg:col-span-1"
+          >
+            <div>
+              <div class="flex items-center justify-between font-mono text-xs">
+                <span class="text-[#35C8FF]">Interactive</span>
+                <span class="text-[#9CA9BD]">GameVault</span>
+              </div>
+              <h3 class="mt-4 font-display text-2xl font-bold text-[#E9F1FF] transition group-hover:text-[#35C8FF]">
+                GameVault Playground
+              </h3>
+              <p class="mt-3 text-sm leading-6 text-[#9CA9BD]">
+                Kurasi koleksi permainan dan media interaktif lengkap dengan poster vertical, banner, Steam Spec, dan tautan akses.
+              </p>
+            </div>
+
+            <div class="mt-8 flex items-center justify-between border-t border-white/10 pt-4 text-xs font-semibold text-[#E9F1FF]">
+              <span>Masuk GameVault</span>
+              <span aria-hidden="true" class="text-[#35C8FF] transition-transform group-hover:translate-x-1">↗</span>
+            </div>
+          </a>
+        )
+      }
+    </div>
+  </div>
+</section>

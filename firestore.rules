@@ -1,0 +1,503 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Shared Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrapAdmin() {
+      return isVerifiedUser()
+        && request.auth.token.email is string
+        && request.auth.token.email.lower() in [
+          'mainkode4@gmail.com',
+          'codeversetechno@gmail.com'
+        ];
+    }
+
+    function isAdmin() {
+      return isBootstrapAdmin() || (
+        isVerifiedUser()
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidProject(data) {
+      return data.keys().hasAll([
+        'slug',
+        'title',
+        'category',
+        'description',
+        'coverUrl',
+        'technologies',
+        'featured',
+        'status',
+        'developmentStatus',
+        'authorId',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'slug',
+        'title',
+        'category',
+        'description',
+        'coverUrl',
+        'screenshots',
+        'highlights',
+        'technologies',
+        'featured',
+        'status',
+        'developmentStatus',
+        'demoUrl',
+        'githubUrl',
+        'authorId',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.slug is string
+      && data.slug.size() >= 1
+      && data.slug.size() <= 100
+      && data.slug.matches('^[a-z0-9]+(?:-[a-z0-9]+)*$')
+      && data.title is string
+      && data.title.size() >= 1
+      && data.title.size() <= 120
+      && data.category is string
+      && data.category.size() >= 1
+      && data.category.size() <= 80
+      && data.description is string
+      && data.description.size() >= 1
+      && data.description.size() <= 2000
+      && data.coverUrl is string
+      && data.coverUrl.size() >= 1
+      && data.coverUrl.size() <= 1000
+      && (!('screenshots' in data) || (
+        data.screenshots is list
+        && data.screenshots.size() <= 8
+        && (data.screenshots.size() == 0 || data.screenshots[0] is string)
+      ))
+      && (!('highlights' in data) || (
+        data.highlights is list
+        && data.highlights.size() <= 10
+        && (data.highlights.size() == 0 || data.highlights[0] is string)
+      ))
+      && data.technologies is list
+      && data.technologies.size() <= 15
+      && (data.technologies.size() == 0 || data.technologies[0] is string)
+      && data.featured is bool
+      && data.status in ['draft', 'published']
+      && data.developmentStatus in ['archived', 'completed', 'concept', 'development']
+      && (!('demoUrl' in data) || (data.demoUrl is string && data.demoUrl.size() <= 500))
+      && (!('githubUrl' in data) || (data.githubUrl is string && data.githubUrl.size() <= 500))
+      && data.authorId is string
+      && data.authorId.size() >= 1
+      && data.authorId.size() <= 128
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidArticle(data) {
+      return data.keys().hasAll([
+        'slug',
+        'title',
+        'category',
+        'excerpt',
+        'content',
+        'tags',
+        'readingTimeMinutes',
+        'featured',
+        'status',
+        'authorName',
+        'authorId',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'slug',
+        'title',
+        'category',
+        'excerpt',
+        'content',
+        'coverUrl',
+        'tags',
+        'readingTimeMinutes',
+        'featured',
+        'status',
+        'authorName',
+        'authorId',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.slug is string
+      && data.slug.size() >= 1
+      && data.slug.size() <= 100
+      && data.slug.matches('^[a-z0-9]+(?:-[a-z0-9]+)*$')
+      && data.title is string
+      && data.title.size() >= 1
+      && data.title.size() <= 140
+      && data.category is string
+      && data.category.size() >= 1
+      && data.category.size() <= 60
+      && data.excerpt is string
+      && data.excerpt.size() >= 1
+      && data.excerpt.size() <= 320
+      && data.content is string
+      && data.content.size() >= 1
+      && data.content.size() <= 25000
+      && (!('coverUrl' in data) || (data.coverUrl is string && data.coverUrl.size() <= 1000))
+      && data.tags is list
+      && data.tags.size() <= 10
+      && (data.tags.size() == 0 || data.tags[0] is string)
+      && data.readingTimeMinutes is int
+      && data.readingTimeMinutes >= 1
+      && data.readingTimeMinutes <= 120
+      && data.featured is bool
+      && data.status in ['draft', 'published']
+      && data.authorName is string
+      && data.authorName.size() >= 1
+      && data.authorName.size() <= 80
+      && data.authorId is string
+      && data.authorId.size() >= 1
+      && data.authorId.size() <= 128
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidGame(data) {
+      return data.keys().hasAll([
+        'slug',
+        'title',
+        'posterUrl',
+        'bannerUrl',
+        'steamUrl',
+        'downloadUrl',
+        'status',
+        'authorId',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'slug',
+        'title',
+        'category',
+        'description',
+        'featured',
+        'posterUrl',
+        'bannerUrl',
+        'steamUrl',
+        'downloadUrl',
+        'playUrl',
+        'status',
+        'authorId',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.slug is string
+      && data.slug.size() >= 1
+      && data.slug.size() <= 100
+      && data.slug.matches('^[a-z0-9]+(?:-[a-z0-9]+)*$')
+      && data.title is string
+      && data.title.size() >= 1
+      && data.title.size() <= 120
+      && (!('category' in data) || (data.category is string && data.category.size() <= 60))
+      && (!('description' in data) || (data.description is string && data.description.size() <= 1000))
+      && (!('featured' in data) || data.featured is bool)
+      && data.posterUrl is string
+      && data.posterUrl.size() >= 1
+      && data.posterUrl.size() <= 1000
+      && data.bannerUrl is string
+      && data.bannerUrl.size() >= 1
+      && data.bannerUrl.size() <= 1000
+      && data.steamUrl is string
+      && data.steamUrl.size() >= 1
+      && data.steamUrl.size() <= 500
+      && data.downloadUrl is string
+      && data.downloadUrl.size() >= 1
+      && data.downloadUrl.size() <= 500
+      && (!('playUrl' in data) || (data.playUrl is string && data.playUrl.size() <= 500))
+      && data.status in ['draft', 'published']
+      && data.authorId is string
+      && data.authorId.size() >= 1
+      && data.authorId.size() <= 128
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidCreatorProfile(data) {
+      return data.keys().hasAll([
+        'displayName',
+        'role',
+        'headline',
+        'bio',
+        'journeySummary',
+        'skills',
+        'interests',
+        'authorId',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'displayName',
+        'role',
+        'headline',
+        'bio',
+        'journeySummary',
+        'avatarUrl',
+        'location',
+        'skills',
+        'interests',
+        'authorId',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.displayName is string
+      && data.displayName.size() >= 1
+      && data.displayName.size() <= 80
+      && data.role is string
+      && data.role.size() >= 1
+      && data.role.size() <= 100
+      && data.headline is string
+      && data.headline.size() >= 1
+      && data.headline.size() <= 160
+      && data.bio is string
+      && data.bio.size() >= 1
+      && data.bio.size() <= 3000
+      && data.journeySummary is string
+      && data.journeySummary.size() >= 1
+      && data.journeySummary.size() <= 2000
+      && (!('avatarUrl' in data) || (data.avatarUrl is string && data.avatarUrl.size() <= 1000))
+      && (!('location' in data) || (data.location is string && data.location.size() <= 80))
+      && data.skills is list
+      && data.skills.size() <= 20
+      && (data.skills.size() == 0 || data.skills[0] is string)
+      && data.interests is list
+      && data.interests.size() <= 12
+      && (data.interests.size() == 0 || data.interests[0] is string)
+      && data.authorId is string
+      && data.authorId.size() >= 1
+      && data.authorId.size() <= 128
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['email', 'role', 'createdAt'])
+        && data.keys().hasOnly(['email', 'role', 'createdAt'])
+        && data.email is string
+        && data.email.size() >= 3
+        && data.email.size() <= 254
+        && data.role == 'admin'
+        && data.createdAt is timestamp;
+    }
+
+    // Projects Collection
+    match /projects/{projectId} {
+      allow get: if isValidId(projectId) && (
+        resource == null || existing().status == 'published' || isAdmin()
+      );
+
+      // Avoid get()/exists() inside allow list (Cost-Optimization Clause)
+      allow list: if isBootstrapAdmin()
+        || existing().status == 'published'
+        || (isVerifiedUser() && existing().authorId == request.auth.uid);
+
+      allow create: if isValidId(projectId)
+        && isAdmin()
+        && isValidProject(incoming())
+        && incoming().slug == projectId
+        && incoming().authorId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(projectId)
+        && isAdmin()
+        && isValidProject(incoming())
+        && incoming().slug == existing().slug
+        && incoming().authorId == existing().authorId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title',
+          'category',
+          'description',
+          'coverUrl',
+          'screenshots',
+          'highlights',
+          'technologies',
+          'featured',
+          'status',
+          'developmentStatus',
+          'demoUrl',
+          'githubUrl',
+          'updatedAt'
+        ]);
+
+      allow delete: if isValidId(projectId) && isAdmin();
+    }
+
+    // Journal (Articles) Collection
+    match /articles/{articleId} {
+      allow get: if isValidId(articleId) && (
+        resource == null || existing().status == 'published' || isAdmin()
+      );
+
+      // Avoid get()/exists() inside allow list (Cost-Optimization Clause)
+      allow list: if isBootstrapAdmin()
+        || existing().status == 'published'
+        || (isVerifiedUser() && existing().authorId == request.auth.uid);
+
+      allow create: if isValidId(articleId)
+        && isAdmin()
+        && isValidArticle(incoming())
+        && incoming().slug == articleId
+        && incoming().authorId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(articleId)
+        && isAdmin()
+        && isValidArticle(incoming())
+        && incoming().slug == existing().slug
+        && incoming().authorId == existing().authorId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title',
+          'category',
+          'excerpt',
+          'content',
+          'coverUrl',
+          'tags',
+          'readingTimeMinutes',
+          'featured',
+          'status',
+          'authorName',
+          'updatedAt'
+        ]);
+
+      allow delete: if isValidId(articleId) && isAdmin();
+    }
+
+    // GameVault Collection
+    match /games/{gameId} {
+      allow get: if isValidId(gameId) && (
+        resource == null || existing().status == 'published' || isAdmin()
+      );
+
+      // Avoid get()/exists() inside allow list (Cost-Optimization Clause)
+      allow list: if isBootstrapAdmin()
+        || existing().status == 'published'
+        || (isVerifiedUser() && existing().authorId == request.auth.uid);
+
+      allow create: if isValidId(gameId)
+        && isAdmin()
+        && isValidGame(incoming())
+        && incoming().slug == gameId
+        && incoming().authorId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(gameId)
+        && isAdmin()
+        && isValidGame(incoming())
+        && incoming().slug == existing().slug
+        && incoming().authorId == existing().authorId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title',
+          'category',
+          'description',
+          'featured',
+          'posterUrl',
+          'bannerUrl',
+          'steamUrl',
+          'downloadUrl',
+          'playUrl',
+          'status',
+          'updatedAt'
+        ]);
+
+      allow delete: if isValidId(gameId) && isAdmin();
+    }
+
+    // Creator Profile (Singleton 'main' doc readable publicly, writable by verified admin)
+    match /creatorProfile/{profileId} {
+      allow get: if isValidId(profileId) && (
+        profileId == 'main' || isAdmin()
+      );
+      allow list: if false;
+
+      allow create: if isValidId(profileId)
+        && profileId == 'main'
+        && isAdmin()
+        && isValidCreatorProfile(incoming())
+        && incoming().authorId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(profileId)
+        && profileId == 'main'
+        && isAdmin()
+        && isValidCreatorProfile(incoming())
+        && incoming().authorId == existing().authorId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName',
+          'role',
+          'headline',
+          'bio',
+          'journeySummary',
+          'avatarUrl',
+          'location',
+          'skills',
+          'interests',
+          'updatedAt'
+        ]);
+
+      allow delete: if isValidId(profileId) && profileId == 'main' && isAdmin();
+    }
+
+    // Admins Registry
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && isVerifiedUser() && (
+        request.auth.uid == adminId || isBootstrapAdmin()
+      );
+      allow list: if false;
+      allow create: if isValidId(adminId)
+        && isBootstrapAdmin()
+        && isValidAdminUser(incoming())
+        && incoming().createdAt == request.time;
+      allow update, delete: if false;
+    }
+
+    // Startup Connectivity Check
+    match /test/{docId} {
+      allow get: if docId == 'connection';
+      allow list, write: if false;
+    }
+  }
+}

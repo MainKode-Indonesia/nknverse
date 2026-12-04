@@ -1,0 +1,430 @@
+{
+  "entities": {
+    "Project": {
+      "title": "Project",
+      "description": "A digital creation or product showcased on NKNVERSE and managed via /admin.",
+      "type": "object",
+      "properties": {
+        "slug": {
+          "type": "string",
+          "description": "URL-safe unique identifier used as the document ID and route slug.",
+          "minLength": 1,
+          "maxLength": 100,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+        },
+        "title": {
+          "type": "string",
+          "description": "Display title of the project.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "category": {
+          "type": "string",
+          "description": "Project category (e.g., Travel Discovery, Interactive Learning, Digital Platform).",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "description": {
+          "type": "string",
+          "description": "Detailed description of the project.",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "coverUrl": {
+          "type": "string",
+          "description": "URL or public path to the project cover image.",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "screenshots": {
+          "type": "array",
+          "description": "Optional list of project screenshot image URLs or paths (max 8 items)."
+        },
+        "highlights": {
+          "type": "array",
+          "description": "Optional list of key development highlights and features built (max 10 items)."
+        },
+        "technologies": {
+          "type": "array",
+          "description": "List of technologies or capabilities used (max 15 items)."
+        },
+        "featured": {
+          "type": "boolean",
+          "description": "Whether the project is featured on the homepage."
+        },
+        "status": {
+          "type": "string",
+          "description": "CMS publication visibility status.",
+          "enum": ["draft", "published"]
+        },
+        "developmentStatus": {
+          "type": "string",
+          "description": "Lifecycle status of project creation.",
+          "enum": ["archived", "completed", "concept", "development"]
+        },
+        "demoUrl": {
+          "type": "string",
+          "description": "Optional live website URL (omitted/hidden for archived or concept projects).",
+          "maxLength": 500
+        },
+        "githubUrl": {
+          "type": "string",
+          "description": "Optional GitHub repository URL.",
+          "maxLength": 500
+        },
+        "authorId": {
+          "type": "string",
+          "description": "UID of the admin user who created the project.",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the project was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the project was last updated."
+        }
+      },
+      "required": [
+        "slug",
+        "title",
+        "category",
+        "description",
+        "coverUrl",
+        "technologies",
+        "featured",
+        "status",
+        "developmentStatus",
+        "authorId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Article": {
+      "title": "Article",
+      "description": "A Journal story or publication on NKNVERSE (/journal) and managed via /admin.",
+      "type": "object",
+      "properties": {
+        "slug": {
+          "type": "string",
+          "description": "URL-safe unique identifier used as the document ID and route slug.",
+          "minLength": 1,
+          "maxLength": 100,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+        },
+        "title": {
+          "type": "string",
+          "description": "Display headline of the article.",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "category": {
+          "type": "string",
+          "description": "Editorial category (e.g., Creative Tech, Design, Tutorial, Insight, Experience).",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "excerpt": {
+          "type": "string",
+          "description": "Short summary displayed on Journal cards and SEO meta descriptions.",
+          "minLength": 1,
+          "maxLength": 320
+        },
+        "content": {
+          "type": "string",
+          "description": "Full structured Markdown-lite body of the article.",
+          "minLength": 1,
+          "maxLength": 25000
+        },
+        "coverUrl": {
+          "type": "string",
+          "description": "Optional URL or uploaded cover image path for the article.",
+          "maxLength": 1000
+        },
+        "tags": {
+          "type": "array",
+          "description": "List of topic tags (max 10 items)."
+        },
+        "readingTimeMinutes": {
+          "type": "integer",
+          "description": "Estimated reading time in minutes (1 to 120)."
+        },
+        "featured": {
+          "type": "boolean",
+          "description": "Whether the article is highlighted on the Journal index and homepage."
+        },
+        "status": {
+          "type": "string",
+          "description": "CMS publication visibility status.",
+          "enum": ["draft", "published"]
+        },
+        "authorName": {
+          "type": "string",
+          "description": "Display name of the article author.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "authorId": {
+          "type": "string",
+          "description": "UID of the admin user who created the article.",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the article was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the article was last updated."
+        }
+      },
+      "required": [
+        "slug",
+        "title",
+        "category",
+        "excerpt",
+        "content",
+        "tags",
+        "readingTimeMinutes",
+        "featured",
+        "status",
+        "authorName",
+        "authorId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Game": {
+      "title": "Game",
+      "description": "A game or interactive experience showcased in NKNVERSE GameVault (/gamevault) and managed via /admin.",
+      "type": "object",
+      "properties": {
+        "slug": {
+          "type": "string",
+          "description": "URL-safe unique identifier used as the document ID.",
+          "minLength": 1,
+          "maxLength": 100,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+        },
+        "title": {
+          "type": "string",
+          "description": "Game display title.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "category": {
+          "type": "string",
+          "description": "Optional game genre/category (e.g., RPG, Indie, Action, Interactive).",
+          "maxLength": 60
+        },
+        "description": {
+          "type": "string",
+          "description": "Optional concise description of the game or interactive experience.",
+          "maxLength": 1000
+        },
+        "featured": {
+          "type": "boolean",
+          "description": "Optional flag highlighting the game on the homepage Featured Games section."
+        },
+        "posterUrl": {
+          "type": "string",
+          "description": "Vertical game poster image URL or uploaded path.",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "bannerUrl": {
+          "type": "string",
+          "description": "Landscape game banner image URL or uploaded path displayed at the top of the modal.",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "steamUrl": {
+          "type": "string",
+          "description": "External Steam link for checking game specifications (Spec button).",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "downloadUrl": {
+          "type": "string",
+          "description": "External download or play link (Download / Play button).",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "playUrl": {
+          "type": "string",
+          "description": "Optional browser play URL if distinct from downloadUrl.",
+          "maxLength": 500
+        },
+        "status": {
+          "type": "string",
+          "description": "CMS publication visibility status.",
+          "enum": ["draft", "published"]
+        },
+        "authorId": {
+          "type": "string",
+          "description": "UID of the admin user who created the game entry.",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the game was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the game was last updated."
+        }
+      },
+      "required": [
+        "slug",
+        "title",
+        "posterUrl",
+        "bannerUrl",
+        "steamUrl",
+        "downloadUrl",
+        "status",
+        "authorId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CreatorProfile": {
+      "title": "CreatorProfile",
+      "description": "Editable creator profile rendered at /creator and managed via /admin.",
+      "type": "object",
+      "properties": {
+        "displayName": {
+          "type": "string",
+          "description": "Public creator name or pseudonym.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "role": {
+          "type": "string",
+          "description": "Creator role title within NKNVERSE & Nafeka.",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "headline": {
+          "type": "string",
+          "description": "Editorial intro headline on the Creator page.",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "bio": {
+          "type": "string",
+          "description": "Personal biography and creative philosophy.",
+          "minLength": 1,
+          "maxLength": 3000
+        },
+        "journeySummary": {
+          "type": "string",
+          "description": "Summary of the creator's creative journey.",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "avatarUrl": {
+          "type": "string",
+          "description": "Optional custom portrait image URL or uploaded path.",
+          "maxLength": 1000
+        },
+        "location": {
+          "type": "string",
+          "description": "Optional public location label (e.g., Indonesia).",
+          "maxLength": 80
+        },
+        "skills": {
+          "type": "array",
+          "description": "List of skills and areas of expertise (max 20 items)."
+        },
+        "interests": {
+          "type": "array",
+          "description": "Personal creative interests (max 12 items)."
+        },
+        "authorId": {
+          "type": "string",
+          "description": "UID of the verified admin who manages the creator profile.",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when last updated."
+        }
+      },
+      "required": [
+        "displayName",
+        "role",
+        "headline",
+        "bio",
+        "journeySummary",
+        "skills",
+        "interests",
+        "authorId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized administrator metadata record.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "description": "Verified administrator email address.",
+          "minLength": 3,
+          "maxLength": 254
+        },
+        "role": {
+          "type": "string",
+          "description": "Administrator role identifier.",
+          "enum": ["admin"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when admin access was recorded."
+        }
+      },
+      "required": ["email", "role", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/Project" },
+      "description": "Digital projects displayed publicly when published and managed by verified admins."
+    },
+    "/articles/{articleId}": {
+      "schema": { "$ref": "#/entities/Article" },
+      "description": "Journal articles displayed publicly at /journal when published and managed by verified admins in /admin."
+    },
+    "/games/{gameId}": {
+      "schema": { "$ref": "#/entities/Game" },
+      "description": "GameVault catalog items displayed publicly at /gamevault when published and managed by verified admins in /admin."
+    },
+    "/creatorProfile/{profileId}": {
+      "schema": { "$ref": "#/entities/CreatorProfile" },
+      "description": "Creator public profile document (/creatorProfile/main) editable by verified admins in /admin."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Admin role registry keyed by Firebase Auth UID."
+    }
+  }
+}

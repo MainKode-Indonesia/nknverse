@@ -1,0 +1,126 @@
+---
+import journalHubImg from '../assets/images/journal_editorial_hub_1796385131418.jpg';
+import gamevaultArtImg from '../assets/images/gamevault_showcase_art_1796385132286.jpg';
+import lokarayaImg from '../assets/images/project_lokaraya_cover_1796385129537.jpg';
+import creatorImg from '../assets/images/owner_studio_portrait_1796381732591.jpg';
+
+const realms = [
+  {
+    code: '01',
+    name: 'Journal',
+    tagline: 'Stories, Creativity & Insights',
+    description:
+      'Pusat publikasi dan pemikiran NKNVERSE — merangkum artikel teknologi kreatif, pengalaman, opini, dan catatan perjalanan ide.',
+    href: '/journal',
+    cta: 'Baca Journal',
+    image: journalHubImg.src,
+    accent: 'text-[#35C8FF]',
+  },
+  {
+    code: '02',
+    name: 'Projects',
+    tagline: 'Digital Works & Portfolio Archive',
+    description:
+      'Arsip dan etalase karya pengembangan digital dalam ekosistem Nafeka Kreasi Nusantara & NKNVERSE.',
+    href: '/projects',
+    cta: 'Lihat Projects',
+    image: lokarayaImg.src,
+    accent: 'text-[#A59EFF]',
+  },
+  {
+    code: '03',
+    name: 'GameVault',
+    tagline: 'A Digital Playground',
+    description:
+      'Ruang eksplorasi dunia permainan dan hiburan interaktif lengkap dengan poster, detail spesifikasi Steam, dan akses cepat.',
+    href: '/gamevault',
+    cta: 'Masuk GameVault',
+    image: gamevaultArtImg.src,
+    accent: 'text-[#35C8FF]',
+  },
+  {
+    code: '04',
+    name: 'Creator',
+    tagline: 'Identity & Creative Journey',
+    description:
+      'Mengenal sosok di balik NKNVERSE, rekam jejak karya, keahlian lintas disiplin, serta arah eksplorasi ke depan.',
+    href: '/creator',
+    cta: 'Kenali Creator',
+    image: creatorImg.src,
+    accent: 'text-[#A59EFF]',
+  },
+];
+---
+
+<section
+  id="explore-universe"
+  class="border-b border-white/10 py-24 sm:py-32"
+>
+  <div class="mx-auto max-w-7xl px-6 lg:px-10">
+    <div data-anim="rise-subtle" class="max-w-3xl">
+      <span class="font-mono text-xs tracking-[0.22em] text-[#35C8FF] uppercase">
+        02 · Explore the Universe
+      </span>
+
+      <h2 class="mt-5 text-balance font-display text-4xl font-bold tracking-tight text-[#E9F1FF] sm:text-5xl">
+        Four dimensions. One cohesive digital ecosystem.
+      </h2>
+
+      <p class="mt-5 text-lg leading-8 text-[#9CA9BD]">
+        Jelajahi setiap dimensi di dalam NKNVERSE—dari gagasan yang ditulis,
+        produk yang dibangun, hingga pengalaman interaktif yang dapat dinikmati.
+      </p>
+    </div>
+
+    <div class="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+      {realms.map((realm, idx) => (
+        <a
+          href={realm.href}
+          data-anim="tilt-unfold"
+          data-anim-delay={String(idx * 95)}
+          class="nkn-top-beam group flex h-full flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#121A2B] transition duration-200 hover:-translate-y-1 hover:border-[#635BFF]/60 hover:shadow-2xl hover:shadow-black/40"
+        >
+          <div class="relative aspect-[16/10] w-full overflow-hidden border-b border-white/10 bg-[#0B1020]">
+            <img
+              src={realm.image}
+              alt={`Ilustrasi dimensi ${realm.name}`}
+              loading="lazy"
+              decoding="async"
+              class="h-full w-full object-cover opacity-85 transition duration-300 group-hover:scale-105 group-hover:opacity-100"
+            />
+            <div
+              aria-hidden="true"
+              class="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#121A2B] via-[#121A2B]/25 to-transparent"
+            ></div>
+            <span
+              class:list={[
+                'absolute left-4 top-3.5 rounded-md border border-white/15 bg-[#0B1020]/80 px-2.5 py-1 font-mono text-[11px] backdrop-blur-md',
+                realm.accent,
+              ]}
+            >
+              {realm.code}
+            </span>
+          </div>
+
+          <div class="flex flex-1 flex-col p-6">
+            <p class:list={['font-mono text-[11px] uppercase tracking-wider', realm.accent]}>
+              {realm.tagline}
+            </p>
+            <h3 class="mt-2 font-display text-2xl font-bold text-[#E9F1FF] transition group-hover:text-[#35C8FF]">
+              {realm.name}
+            </h3>
+            <p class="mt-3 text-sm leading-6 text-[#9CA9BD]">
+              {realm.description}
+            </p>
+            <div class="mt-auto pt-6">
+              <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#E9F1FF] transition group-hover:text-[#35C8FF]">
+                <span>{realm.cta}</span>
+                <span aria-hidden="true">↗</span>
+              </span>
+            </div>
+          </div>
+        </a>
+      ))}
+    </div>
+  </div>
+</section>

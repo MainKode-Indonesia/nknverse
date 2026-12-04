@@ -1,0 +1,71 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from '../components/Hero.astro';
+import FeaturedDiscoveries from '../components/FeaturedDiscoveries.astro';
+import ExploreUniverse from '../components/ExploreUniverse.astro';
+import FeaturedProjects from '../components/FeaturedProjects.astro';
+import LatestStories from '../components/LatestStories.astro';
+import FeaturedGames from '../components/FeaturedGames.astro';
+import AboutNknverseSection from '../components/AboutNknverseSection.astro';
+import NafekaEndorsement from '../components/NafekaEndorsement.astro';
+import { getPublishedArticles } from '../lib/articles';
+import { getPublishedGames } from '../lib/games';
+import { getPublishedProjects } from '../lib/projects';
+
+const [allProjects, allArticles, allGames] = await Promise.all([
+  getPublishedProjects(),
+  getPublishedArticles(),
+  getPublishedGames(),
+]);
+
+const featuredProjects = allProjects.filter((p) => p.featured).slice(0, 6);
+const displayedProjects =
+  featuredProjects.length > 0 ? featuredProjects : allProjects.slice(0, 6);
+
+const latestArticles = allArticles.slice(0, 3);
+const highlightedGames = [
+  ...allGames.filter((g) => g.featured),
+  ...allGames.filter((g) => !g.featured),
+].slice(0, 4);
+
+const siteOrigin = Astro.site?.origin ?? Astro.url.origin;
+const homeSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: 'NKNVERSE — One Universe. Endless Creations.',
+  description:
+    'A Digital Universe of Creativity, Ideas, and Experiences. An Ecosystem by Nafeka Kreasi Nusantara.',
+  url: siteOrigin,
+  mainEntity: {
+    '@type': 'ItemList',
+    numberOfItems: displayedProjects.length,
+    itemListElement: displayedProjects.map((project, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      url: new URL(`/project/${project.slug}`, siteOrigin).href,
+      name: project.title,
+    })),
+  },
+};
+---
+
+<BaseLayout
+  title="NKNVERSE | One Universe. Endless Creations."
+  description="Welcome to NKNVERSE, a digital universe by Nafeka Kreasi Nusantara where ideas, creativity, technology, and experiences come together."
+  image="/og-image.png"
+  imageAlt="NKNVERSE — One Universe. Endless Creations."
+  structuredData={homeSchema}
+>
+  <Hero />
+  <FeaturedDiscoveries
+    featuredProjects={displayedProjects}
+    latestArticle={latestArticles[0]}
+    featuredGame={highlightedGames[0]}
+  />
+  <ExploreUniverse />
+  <FeaturedProjects projects={displayedProjects} />
+  <LatestStories articles={latestArticles} />
+  <FeaturedGames games={highlightedGames} />
+  <AboutNknverseSection />
+  <NafekaEndorsement />
+</BaseLayout>
