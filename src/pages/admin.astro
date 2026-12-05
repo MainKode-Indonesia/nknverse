@@ -4,7 +4,7 @@ import NknverseLogo from "../components/NknverseLogo.astro";
 import AdminArticlesPanel from "../components/AdminArticlesPanel.astro";
 import AdminGamesPanel from "../components/AdminGamesPanel.astro";
 import AdminCreatorPanel from "../components/AdminCreatorPanel.astro";
-import { PROJECT_CONSTRAINTS } from "../data/projects";
+import { PROJECT_CONSTRAINTS } from "../lib/projects";
 ---
 
 <BaseLayout
@@ -1140,7 +1140,7 @@ import { PROJECT_CONSTRAINTS } from "../data/projects";
     PROJECT_STATUS_META,
     type Project,
     type ProjectStatus,
-  } from '../data/projects';
+  } from '../lib/projects';
 
   // View containers
   const loadingView = document.getElementById('admin-loading')!;
