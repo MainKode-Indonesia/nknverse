@@ -256,7 +256,7 @@ import { CREATOR_CONSTRAINTS } from '../data/creator';
 
 <script>
   import { onAuthStateChanged, type User } from 'firebase/auth';
-  import { auth } from '../lib/firebase';
+  import { auth, isFirebaseConfigured } from '../lib/firebase';
   import { CREATOR_CONSTRAINTS } from '../data/creator';
   import {
     deleteCreatorProfileInFirestore,
@@ -504,11 +504,13 @@ import { CREATOR_CONSTRAINTS } from '../data/creator';
     clearCreatorForm();
   });
 
-  onAuthStateChanged(auth, (user: User | null) => {
-    if (user && user.emailVerified && !loadedOnce) {
-      void loadCreatorProfile();
-    } else if (!user) {
-      loadedOnce = false;
-    }
-  });
+  if (isFirebaseConfigured) {
+    onAuthStateChanged(auth, (user: User | null) => {
+      if (user && user.emailVerified && !loadedOnce) {
+        void loadCreatorProfile();
+      } else if (!user) {
+        loadedOnce = false;
+      }
+    });
+  }
 </script>

@@ -1,5 +1,5 @@
 import path from 'node:path';
-import { firebaseConfig, isFirebaseConfigured } from './firebase-config';
+import { getServerFirebaseConfig } from './firebase-server-config';
 
 export const COVERS_UPLOAD_DIR = path.resolve(
   process.cwd(),
@@ -84,7 +84,8 @@ export function mimeForCoverFilename(filename: string): string {
 export async function verifyFirebaseAdminToken(
   idToken: string,
 ): Promise<VerifiedAdmin | null> {
-  if (!isFirebaseConfigured || !idToken || idToken.length > 8192) {
+  const firebaseConfig = getServerFirebaseConfig();
+  if (!firebaseConfig || !idToken || idToken.length > 8192) {
     return null;
   }
 

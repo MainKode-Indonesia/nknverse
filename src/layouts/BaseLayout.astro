@@ -2,6 +2,9 @@
 import '../styles/global.css';
 import Navbar from '../components/Navbar.astro';
 import Footer from '../components/Footer.astro';
+import { getServerFirebaseConfig } from '../lib/firebase-server-config';
+
+const runtimeFirebaseConfig = getServerFirebaseConfig();
 
 interface Props {
   title?: string;
@@ -107,6 +110,14 @@ const allSchemas = [...defaultGraph, ...extraSchemas];
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <meta name="theme-color" content="#0B1020" />
     <meta name="color-scheme" content="dark" />
+    {
+      runtimeFirebaseConfig && (
+        <meta
+          name="nkn-firebase-config"
+          content={JSON.stringify(runtimeFirebaseConfig)}
+        />
+      )
+    }
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

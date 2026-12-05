@@ -1118,7 +1118,7 @@ import { PROJECT_CONSTRAINTS } from "../lib/projects";
     signOut,
     type User,
   } from 'firebase/auth';
-  import { auth } from '../lib/firebase';
+  import { auth, isFirebaseConfigured } from '../lib/firebase';
   import {
     createProjectInFirestore,
     deleteProjectInFirestore,
@@ -1279,6 +1279,9 @@ import { PROJECT_CONSTRAINTS } from "../lib/projects";
 
   function formatAuthError(error: unknown): string {
     const msg = error instanceof Error ? error.message : String(error);
+    if (msg.includes('auth/api-key-not-valid')) {
+      return 'Konfigurasi Firebase belum terpasang atau API key tidak valid. Pastikan file firebase-applet-config.json atau variabel PUBLIC_FIREBASE_* di .env sudah diisi.';
+    }
     if (msg.includes('auth/operation-not-allowed')) {
       return 'Provider Email/Password belum diaktifkan di Firebase Console. Aktifkan di Authentication → Sign-in method → Email/Password.';
     }
@@ -1858,6 +1861,12 @@ import { PROJECT_CONSTRAINTS } from "../lib/projects";
   loginForm.addEventListener('submit', async (event) => {
     event.preventDefault();
     loginError.classList.add('hidden');
+    if (!isFirebaseConfigured) {
+      loginError.textContent =
+        'Konfigurasi Firebase belum aktif. Letakkan firebase-applet-config.json di root proyek atau isi variabel PUBLIC_FIREBASE_* pada file .env server lalu muat ulang.';
+      loginError.classList.remove('hidden');
+      return;
+    }
     loginSubmitBtn.disabled = true;
     loginSubmitBtn.textContent = 'Memproses...';
 
@@ -2412,11 +2421,18 @@ import { PROJECT_CONSTRAINTS } from "../lib/projects";
     setAdminTab('creator');
   }
 
-  onAuthStateChanged(auth, (user) => {
-    if (!user) {
-      showView('login');
-      return;
-    }
-    void handleAuthenticatedUser(user);
-  });
+  if (!isFirebaseConfigured) {
+    showView('login');
+    loginError.textContent =
+      'Konfigurasi Firebase belum aktif. Tambahkan firebase-applet-config.json di root proyek atau isi PUBLIC_FIREBASE_* pada .env sebelum login.';
+    loginError.classList.remove('hidden');
+  } else {
+    onAuthStateChanged(auth, (user) => {
+      if (!user) {
+        showView('login');
+        return;
+      }
+      void handleAuthenticatedUser(user);
+    });
+  }
 </script>

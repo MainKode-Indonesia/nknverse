@@ -519,7 +519,7 @@ import { GAME_CONSTRAINTS } from '../data/games';
 
 <script>
   import { onAuthStateChanged, type User } from 'firebase/auth';
-  import { auth } from '../lib/firebase';
+  import { auth, isFirebaseConfigured } from '../lib/firebase';
   import { GAME_CONSTRAINTS, type Game } from '../data/games';
   import {
     createGameInFirestore,
@@ -1024,12 +1024,14 @@ import { GAME_CONSTRAINTS } from '../data/games';
     void loadGames();
   });
 
-  onAuthStateChanged(auth, (user: User | null) => {
-    if (user && user.emailVerified && !hasLoadedOnce) {
-      void loadGames();
-    } else if (!user) {
-      hasLoadedOnce = false;
-      allGames = [];
-    }
-  });
+  if (isFirebaseConfigured) {
+    onAuthStateChanged(auth, (user: User | null) => {
+      if (user && user.emailVerified && !hasLoadedOnce) {
+        void loadGames();
+      } else if (!user) {
+        hasLoadedOnce = false;
+        allGames = [];
+      }
+    });
+  }
 </script>

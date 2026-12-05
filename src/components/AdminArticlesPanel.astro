@@ -530,7 +530,7 @@ import { ARTICLE_CONSTRAINTS } from '../data/articles';
 
 <script>
   import { onAuthStateChanged, type User } from 'firebase/auth';
-  import { auth } from '../lib/firebase';
+  import { auth, isFirebaseConfigured } from '../lib/firebase';
   import {
     ARTICLE_CONSTRAINTS,
     estimateReadingTimeMinutes,
@@ -1070,12 +1070,14 @@ import { ARTICLE_CONSTRAINTS } from '../data/articles';
     void loadArticles();
   });
 
-  onAuthStateChanged(auth, (user: User | null) => {
-    if (user && user.emailVerified && !hasLoadedOnce) {
-      void loadArticles();
-    } else if (!user) {
-      hasLoadedOnce = false;
-      allArticles = [];
-    }
-  });
+  if (isFirebaseConfigured) {
+    onAuthStateChanged(auth, (user: User | null) => {
+      if (user && user.emailVerified && !hasLoadedOnce) {
+        void loadArticles();
+      } else if (!user) {
+        hasLoadedOnce = false;
+        allArticles = [];
+      }
+    });
+  }
 </script>
