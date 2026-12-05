@@ -13,11 +13,21 @@ import {
   type DocumentData,
 } from 'firebase/firestore';
 import {
+  isProjectLiveLinkAllowed,
   PROJECT_CONSTRAINTS,
+  PROJECT_STATUS_META,
   type Project,
   type ProjectStatus,
 } from '../data/projects';
 import { auth, db, handleFirestoreError, isFirebaseConfigured, OperationType } from './firebase';
+
+export {
+  isProjectLiveLinkAllowed,
+  PROJECT_CONSTRAINTS,
+  PROJECT_STATUS_META,
+  type Project,
+  type ProjectStatus,
+};
 
 const PROJECTS_COLLECTION = 'projects';
 const DISCONTINUED_DEMO_HOSTS = ['lokaraya.nafeka.my.id', 'nexalearn.nafeka.my.id'];

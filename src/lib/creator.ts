@@ -14,6 +14,8 @@ import {
 import { auth, db, handleFirestoreError, isFirebaseConfigured, OperationType } from './firebase';
 import { ensureVerifiedAuthToken } from './projects';
 
+export { CREATOR_CONSTRAINTS, type CreatorProfile };
+
 const CREATOR_COLLECTION = 'creatorProfile';
 const CREATOR_DOC_ID = 'main';
 

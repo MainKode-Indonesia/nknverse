@@ -15,10 +15,20 @@ import {
 import {
   ARTICLE_CONSTRAINTS,
   estimateReadingTimeMinutes,
+  parseArticleContent,
   type Article,
+  type ArticleContentBlock,
 } from '../data/articles';
 import { auth, db, handleFirestoreError, isFirebaseConfigured, OperationType } from './firebase';
 import { ensureVerifiedAuthToken } from './projects';
+
+export {
+  ARTICLE_CONSTRAINTS,
+  estimateReadingTimeMinutes,
+  parseArticleContent,
+  type Article,
+  type ArticleContentBlock,
+};
 
 const ARTICLES_COLLECTION = 'articles';
 

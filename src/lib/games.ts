@@ -15,6 +15,8 @@ import { GAME_CONSTRAINTS, type Game } from '../data/games';
 import { auth, db, handleFirestoreError, isFirebaseConfigured, OperationType } from './firebase';
 import { ensureVerifiedAuthToken } from './projects';
 
+export { GAME_CONSTRAINTS, type Game };
+
 const GAMES_COLLECTION = 'games';
 
 interface FirestoreGameDoc {
