@@ -4,7 +4,7 @@ import node from '@astrojs/node';
 import sitemap from '@astrojs/sitemap';
 
 export default defineConfig({
-  site: 'https://mainkode.nafeka.my.id',
+  site: 'https://nknverse.nafeka.my.id',
   output: 'server',
   adapter: node({
     mode: 'standalone',
