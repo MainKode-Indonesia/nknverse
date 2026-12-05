@@ -23,6 +23,7 @@ interface FirestoreGameDoc {
   slug: string;
   title: string;
   category?: string;
+  genres?: string[];
   description?: string;
   featured?: boolean;
   posterUrl: string;
@@ -45,13 +46,17 @@ function toIsoDate(value: unknown): string | undefined {
 }
 
 function mapDocToGame(data: DocumentData): Game {
+  const genres = Array.isArray(data.genres)
+    ? data.genres.filter((g): g is string => typeof g === 'string' && Boolean(g.trim()))
+    : typeof data.category === 'string' && data.category.trim()
+      ? data.category.split(',').map((s) => s.trim()).filter(Boolean)
+      : ['Interactive'];
+
   return {
     slug: String(data.slug ?? ''),
     title: String(data.title ?? ''),
-    category:
-      typeof data.category === 'string' && data.category.trim()
-        ? data.category.trim()
-        : 'Interactive',
+    category: genres[0] || 'Interactive',
+    genres,
     description:
       typeof data.description === 'string' && data.description.trim()
         ? data.description.trim()
@@ -139,7 +144,7 @@ export async function getAllGamesForAdmin(): Promise<Game[]> {
           return sortGames(Array.from(bySlug.values()));
         }
       } catch {
-        // Fall through to structured Firestore error reporting
+        // Fall through
       }
     }
     handleFirestoreError(error, OperationType.LIST, GAMES_COLLECTION);
@@ -149,7 +154,7 @@ export async function getAllGamesForAdmin(): Promise<Game[]> {
 export interface GameInput {
   slug: string;
   title: string;
-  category?: string;
+  genres: string[];
   description?: string;
   featured?: boolean;
   posterUrl: string;
@@ -175,7 +180,7 @@ function isHttpUrl(url: string): boolean {
 export function validateGameInput(input: GameInput): string | null {
   const slug = input.slug.trim();
   const title = input.title.trim();
-  const category = input.category?.trim() ?? '';
+  const genres = (input.genres ?? []).map((g) => g.trim()).filter(Boolean);
   const description = input.description?.trim() ?? '';
   const posterUrl = input.posterUrl.trim();
   const bannerUrl = input.bannerUrl.trim();
@@ -192,8 +197,11 @@ export function validateGameInput(input: GameInput): string | null {
   if (!title || title.length > GAME_CONSTRAINTS.MAX_TITLE_LENGTH) {
     return `Judul game wajib diisi (maksimal ${GAME_CONSTRAINTS.MAX_TITLE_LENGTH} karakter).`;
   }
-  if (category.length > GAME_CONSTRAINTS.MAX_CATEGORY_LENGTH) {
-    return `Kategori maksimal ${GAME_CONSTRAINTS.MAX_CATEGORY_LENGTH} karakter.`;
+  if (genres.length === 0) {
+    return 'Pilih atau tambahkan minimal 1 genre untuk game.';
+  }
+  if (genres.length > GAME_CONSTRAINTS.MAX_GENRES) {
+    return `Maksimal ${GAME_CONSTRAINTS.MAX_GENRES} genre per game.`;
   }
   if (description.length > GAME_CONSTRAINTS.MAX_DESCRIPTION_LENGTH) {
     return `Deskripsi maksimal ${GAME_CONSTRAINTS.MAX_DESCRIPTION_LENGTH} karakter.`;
@@ -246,9 +254,9 @@ export async function createGameInFirestore(input: GameInput): Promise<void> {
 
   const slug = input.slug.trim();
   const path = `${GAMES_COLLECTION}/${slug}`;
+  const cleanGenres = input.genres.map((g) => g.trim()).filter(Boolean);
 
-  const payload: Omit<FirestoreGameDoc, 'category' | 'description' | 'playUrl'> & {
-    category?: string;
+  const payload: Omit<FirestoreGameDoc, 'description' | 'playUrl'> & {
     description?: string;
     playUrl?: string;
     createdAt: ReturnType<typeof serverTimestamp>;
@@ -256,6 +264,8 @@ export async function createGameInFirestore(input: GameInput): Promise<void> {
   } = {
     slug,
     title: input.title.trim(),
+    category: cleanGenres[0] || 'Interactive',
+    genres: cleanGenres,
     featured: Boolean(input.featured),
     posterUrl: input.posterUrl.trim(),
     bannerUrl: input.bannerUrl.trim(),
@@ -267,9 +277,6 @@ export async function createGameInFirestore(input: GameInput): Promise<void> {
     updatedAt: serverTimestamp(),
   };
 
-  if (input.category?.trim()) {
-    payload.category = input.category.trim();
-  }
   if (input.description?.trim()) {
     payload.description = input.description.trim();
   }
@@ -300,9 +307,12 @@ export async function updateGameInFirestore(
   }
 
   const path = `${GAMES_COLLECTION}/${slug}`;
+  const cleanGenres = input.genres.map((g) => g.trim()).filter(Boolean);
+
   const updatePayload: Record<string, unknown> = {
     title: input.title.trim(),
-    category: input.category?.trim() ?? '',
+    category: cleanGenres[0] || 'Interactive',
+    genres: cleanGenres,
     description: input.description?.trim() ?? '',
     featured: Boolean(input.featured),
     posterUrl: input.posterUrl.trim(),

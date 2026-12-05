@@ -4,10 +4,22 @@ import { getPublishedGames } from '../lib/games';
 import gamevaultArtImg from '../assets/images/gamevault_showcase_art_1796385132286.jpg';
 
 const games = await getPublishedGames();
-const categories = [
-  'Semua',
-  ...new Set(games.map((g) => g.category?.trim() || 'Collection')),
-];
+
+// Extract all unique genres across published games
+const allGenresSet = new Set<string>();
+for (const g of games) {
+  if (Array.isArray(g.genres) && g.genres.length > 0) {
+    for (const genre of g.genres) {
+      if (genre.trim()) allGenresSet.add(genre.trim());
+    }
+  } else if (g.category?.trim()) {
+    for (const part of g.category.split(',')) {
+      if (part.trim()) allGenresSet.add(part.trim());
+    }
+  }
+}
+
+const categories = ['Semua', ...Array.from(allGenresSet)];
 const featuredGame = games.find((g) => g.featured) ?? games[0];
 ---
 
@@ -55,7 +67,7 @@ const featuredGame = games.find((g) => g.featured) ?? games[0];
             Judul Tersimpan
           </span>
           <span aria-hidden="true" class="text-white/20">·</span>
-          <span class="text-[#35C8FF]">Poster + Steam Spec + Direct Access</span>
+          <span class="text-[#35C8FF]">Multi-Genre + Poster + Steam Spec + Direct Access</span>
         </div>
       </div>
 
@@ -91,9 +103,13 @@ const featuredGame = games.find((g) => g.featured) ?? games[0];
               />
             </div>
             <div class="lg:col-span-5">
-              <span class="font-mono text-xs uppercase tracking-wider text-[#A59EFF]">
-                {featuredGame.category || 'GameVault Featured'}
-              </span>
+              <div class="flex flex-wrap gap-1.5">
+                {(featuredGame.genres && featuredGame.genres.length > 0 ? featuredGame.genres : [featuredGame.category || 'Game']).map((genre) => (
+                  <span class="rounded-md border border-white/10 bg-white/[0.04] px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-[#35C8FF]">
+                    {genre}
+                  </span>
+                ))}
+              </div>
               <h2 class="mt-3 font-display text-3xl font-bold text-[#E9F1FF]">
                 {featuredGame.title}
               </h2>
@@ -137,7 +153,7 @@ const featuredGame = games.find((g) => g.featured) ?? games[0];
               <div
                 class="flex flex-wrap items-center gap-1.5 rounded-xl border border-white/10 bg-[#121A2B] p-1"
                 role="group"
-                aria-label="Filter kategori GameVault"
+                aria-label="Filter genre GameVault"
               >
                 {categories.map((cat, idx) => (
                   <button
@@ -160,72 +176,79 @@ const featuredGame = games.find((g) => g.featured) ?? games[0];
                 <input
                   id="gv-search-input"
                   type="search"
-                  placeholder="Cari judul atau kategori game..."
+                  placeholder="Cari judul atau genre game..."
                   class="w-full rounded-xl border border-white/12 bg-[#121A2B] px-4 py-2.5 text-sm text-[#E9F1FF] outline-none transition placeholder:text-[#9CA9BD]/60 focus:border-[#35C8FF]"
                 />
               </div>
             </div>
 
             <div class="grid grid-cols-2 gap-6 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-              {games.map((game, idx) => (
-                <button
-                  type="button"
-                  id={game.slug}
-                  data-game-card
-                  data-anim={idx % 2 === 0 ? 'deck-left' : 'deck-right'}
-                  data-anim-delay={String((idx % 5) * 75)}
-                  data-slug={game.slug}
-                  data-title={game.title}
-                  data-category={game.category?.trim() || 'Collection'}
-                  data-description={game.description || ''}
-                  data-poster={game.posterUrl}
-                  data-banner={game.bannerUrl}
-                  data-steam={game.steamUrl}
-                  data-download={game.downloadUrl}
-                  data-play={game.playUrl || ''}
-                  class="nkn-sheen group relative overflow-hidden rounded-2xl border border-white/10 bg-[#121A2B] text-left transition duration-200 hover:-translate-y-1.5 hover:border-[#35C8FF]/55 hover:shadow-2xl hover:shadow-black/55 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#35C8FF]"
-                >
-                  <div class="relative aspect-[2/3] w-full overflow-hidden bg-[#0B1020]">
-                    <div
-                      aria-hidden="true"
-                      class="absolute inset-0 flex items-center justify-center bg-[#0B1020] p-4 text-center"
-                      style="background-image: linear-gradient(to right, rgba(233,241,255,0.035) 1px, transparent 1px), linear-gradient(to bottom, rgba(233,241,255,0.035) 1px, transparent 1px); background-size: 24px 24px;"
-                    >
-                      <span class="font-mono text-xs tracking-wider text-[#9CA9BD]">
-                        {game.title}
-                      </span>
-                    </div>
+              {games.map((game, idx) => {
+                const gameGenres = game.genres && game.genres.length > 0 ? game.genres : [game.category || 'Collection'];
+                return (
+                  <button
+                    type="button"
+                    id={game.slug}
+                    data-game-card
+                    data-anim={idx % 2 === 0 ? 'deck-left' : 'deck-right'}
+                    data-anim-delay={String((idx % 5) * 75)}
+                    data-slug={game.slug}
+                    data-title={game.title}
+                    data-genres={JSON.stringify(gameGenres)}
+                    data-description={game.description || ''}
+                    data-poster={game.posterUrl}
+                    data-banner={game.bannerUrl}
+                    data-steam={game.steamUrl}
+                    data-download={game.downloadUrl}
+                    data-play={game.playUrl || ''}
+                    class="nkn-sheen group relative overflow-hidden rounded-2xl border border-white/10 bg-[#121A2B] text-left transition duration-200 hover:-translate-y-1.5 hover:border-[#35C8FF]/55 hover:shadow-2xl hover:shadow-black/55 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#35C8FF]"
+                  >
+                    <div class="relative aspect-[2/3] w-full overflow-hidden bg-[#0B1020]">
+                      <div
+                        aria-hidden="true"
+                        class="absolute inset-0 flex items-center justify-center bg-[#0B1020] p-4 text-center"
+                        style="background-image: linear-gradient(to right, rgba(233,241,255,0.035) 1px, transparent 1px), linear-gradient(to bottom, rgba(233,241,255,0.035) 1px, transparent 1px); background-size: 24px 24px;"
+                      >
+                        <span class="font-mono text-xs tracking-wider text-[#9CA9BD]">
+                          {game.title}
+                        </span>
+                      </div>
 
-                    {game.posterUrl && (
-                      <img
-                        src={game.posterUrl}
-                        alt={`Poster ${game.title}`}
-                        loading="lazy"
-                        decoding="async"
-                        referrerpolicy="no-referrer"
-                        onerror="this.style.display='none'"
-                        class="relative z-10 h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.04]"
-                      />
-                    )}
-
-                    <div
-                      aria-hidden="true"
-                      class="pointer-events-none absolute inset-0 z-20 bg-gradient-to-t from-[#0B1020]/90 via-transparent to-transparent"
-                    ></div>
-
-                    <div class="absolute inset-x-3 bottom-3 z-30">
-                      {game.category && (
-                        <p class="font-mono text-[10px] uppercase tracking-wider text-[#35C8FF]">
-                          {game.category}
-                        </p>
+                      {game.posterUrl && (
+                        <img
+                          src={game.posterUrl}
+                          alt={`Poster ${game.title}`}
+                          loading="lazy"
+                          decoding="async"
+                          referrerpolicy="no-referrer"
+                          onerror="this.style.display='none'"
+                          class="relative z-10 h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.04]"
+                        />
                       )}
-                      <p class="truncate text-sm font-bold text-[#E9F1FF]">
-                        {game.title}
-                      </p>
+
+                      <div
+                        aria-hidden="true"
+                        class="pointer-events-none absolute inset-0 z-20 bg-gradient-to-t from-[#0B1020]/95 via-[#0B1020]/40 to-transparent"
+                      ></div>
+
+                      <div class="absolute inset-x-3 bottom-3 z-30 space-y-1">
+                        {gameGenres.length > 0 && (
+                          <div class="flex flex-wrap gap-1">
+                            {gameGenres.slice(0, 2).map((g) => (
+                              <span class="rounded bg-[#35C8FF]/20 px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-wider text-[#35C8FF]">
+                                {g}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                        <p class="truncate text-sm font-bold text-[#E9F1FF]">
+                          {game.title}
+                        </p>
+                      </div>
                     </div>
-                  </div>
-                </button>
-              ))}
+                  </button>
+                );
+              })}
             </div>
           </>
         ) : (
@@ -237,7 +260,7 @@ const featuredGame = games.find((g) => g.featured) ?? games[0];
               Belum ada game yang ditambahkan
             </h2>
             <p class="mt-3 text-sm leading-6 text-[#9CA9BD]">
-              Tambahkan poster game vertical, banner, tautan Steam Spec, dan link Download melalui panel Admin NKNVERSE.
+              Tambahkan poster game vertical, banner, pilihan genre, tautan Steam Spec, dan link Download melalui panel Admin NKNVERSE.
             </p>
             <a
               href="/admin?tab=games"
@@ -302,10 +325,10 @@ const featuredGame = games.find((g) => g.featured) ?? games[0];
         </div>
       </div>
 
-      <!-- Title & optional info -->
+      <!-- Title & genres -->
       <div id="gv-modal-meta" class="px-6 pt-4 text-center">
-        <p id="gv-modal-cat" class="hidden font-mono text-[11px] uppercase tracking-wider text-[#35C8FF]"></p>
-        <h3 id="gv-modal-title" class="mt-1 font-display text-xl font-bold text-[#E9F1FF]"></h3>
+        <div id="gv-modal-genres" class="flex flex-wrap items-center justify-center gap-1.5"></div>
+        <h3 id="gv-modal-title" class="mt-2 font-display text-xl font-bold text-[#E9F1FF]"></h3>
         <p id="gv-modal-desc" class="mt-2 hidden text-xs leading-6 text-[#9CA9BD]"></p>
       </div>
 
@@ -348,7 +371,7 @@ const featuredGame = games.find((g) => g.featured) ?? games[0];
   const bannerImg = document.getElementById('gv-modal-banner') as HTMLImageElement | null;
   const posterImg = document.getElementById('gv-modal-poster') as HTMLImageElement | null;
   const modalTitle = document.getElementById('gv-modal-title');
-  const modalCat = document.getElementById('gv-modal-cat');
+  const modalGenres = document.getElementById('gv-modal-genres');
   const modalDesc = document.getElementById('gv-modal-desc');
   const specBtn = document.getElementById('gv-modal-spec-btn') as HTMLAnchorElement | null;
   const downloadBtn = document.getElementById('gv-modal-download-btn') as HTMLAnchorElement | null;
@@ -359,11 +382,16 @@ const featuredGame = games.find((g) => g.featured) ?? games[0];
   function filterGames() {
     const q = searchQ.trim().toLowerCase();
     cards.forEach((card) => {
-      const cat = card.dataset.category ?? 'Collection';
+      let genres: string[] = [];
+      try {
+        genres = JSON.parse(card.dataset.genres || '[]');
+      } catch {
+        genres = [card.dataset.category || 'Collection'];
+      }
       const title = (card.dataset.title ?? '').toLowerCase();
       const desc = (card.dataset.description ?? '').toLowerCase();
-      const matchesCat = activeCat === 'Semua' || cat === activeCat;
-      const matchesQ = !q || title.includes(q) || cat.toLowerCase().includes(q) || desc.includes(q);
+      const matchesCat = activeCat === 'Semua' || genres.some((g) => g.toLowerCase() === activeCat.toLowerCase());
+      const matchesQ = !q || title.includes(q) || genres.some((g) => g.toLowerCase().includes(q)) || desc.includes(q);
       card.classList.toggle('hidden', !(matchesCat && matchesQ));
     });
 
@@ -391,7 +419,12 @@ const featuredGame = games.find((g) => g.featured) ?? games[0];
   function openGameModalFromCard(card: HTMLButtonElement) {
     if (!modal || !bannerImg || !posterImg || !specBtn || !downloadBtn) return;
     const title = card.dataset.title || 'Game';
-    const cat = card.dataset.category || '';
+    let genres: string[] = [];
+    try {
+      genres = JSON.parse(card.dataset.genres || '[]');
+    } catch {
+      genres = [card.dataset.category || 'Collection'];
+    }
     const desc = card.dataset.description || '';
     const poster = card.dataset.poster || '';
     const banner = card.dataset.banner || poster;
@@ -413,9 +446,15 @@ const featuredGame = games.find((g) => g.featured) ?? games[0];
     };
 
     if (modalTitle) modalTitle.textContent = title;
-    if (modalCat) {
-      modalCat.textContent = cat;
-      modalCat.classList.toggle('hidden', !cat);
+    if (modalGenres) {
+      modalGenres.replaceChildren();
+      for (const g of genres) {
+        const badge = document.createElement('span');
+        badge.className =
+          'rounded-md border border-[#35C8FF]/30 bg-[#35C8FF]/10 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-[#35C8FF]';
+        badge.textContent = g;
+        modalGenres.appendChild(badge);
+      }
     }
     if (modalDesc) {
       modalDesc.textContent = desc;
@@ -461,7 +500,6 @@ const featuredGame = games.find((g) => g.featured) ?? games[0];
     }
   });
 
-  // Open game modal automatically if linked via /gamevault#<slug>
   if (window.location.hash.length > 1) {
     const targetSlug = window.location.hash.slice(1);
     const matchedCard = Array.from(cards).find((c) => c.dataset.slug === targetSlug);

@@ -2,6 +2,7 @@ export interface Game {
   slug: string;
   title: string;
   category?: string;
+  genres?: string[];
   description?: string;
   featured?: boolean;
   posterUrl: string;
@@ -20,6 +21,7 @@ export const GAME_CONSTRAINTS = {
   SLUG_PATTERN: /^[a-z0-9]+(?:-[a-z0-9]+)*$/,
   MAX_TITLE_LENGTH: 120,
   MAX_CATEGORY_LENGTH: 60,
+  MAX_GENRES: 8,
   MAX_DESCRIPTION_LENGTH: 1000,
   MAX_IMAGE_URL_LENGTH: 1000,
   MAX_URL_LENGTH: 500,
