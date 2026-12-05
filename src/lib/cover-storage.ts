@@ -1,5 +1,5 @@
 import path from 'node:path';
-import firebaseConfig from '../../firebase-applet-config.json';
+import { firebaseConfig, isFirebaseConfigured } from './firebase-config';
 
 export const COVERS_UPLOAD_DIR = path.resolve(
   process.cwd(),
@@ -84,7 +84,7 @@ export function mimeForCoverFilename(filename: string): string {
 export async function verifyFirebaseAdminToken(
   idToken: string,
 ): Promise<VerifiedAdmin | null> {
-  if (!idToken || idToken.length > 8192) {
+  if (!isFirebaseConfigured || !idToken || idToken.length > 8192) {
     return null;
   }
 

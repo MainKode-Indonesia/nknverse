@@ -17,7 +17,7 @@ import {
   type Project,
   type ProjectStatus,
 } from '../data/projects';
-import { auth, db, handleFirestoreError, OperationType } from './firebase';
+import { auth, db, handleFirestoreError, isFirebaseConfigured, OperationType } from './firebase';
 
 const PROJECTS_COLLECTION = 'projects';
 const DISCONTINUED_DEMO_HOSTS = ['lokaraya.nafeka.my.id', 'nexalearn.nafeka.my.id'];
@@ -114,6 +114,7 @@ function sortProjectsAlphabetically(list: Project[]): Project[] {
 }
 
 export async function getPublishedProjects(): Promise<Project[]> {
+  if (!isFirebaseConfigured) return [];
   try {
     const q = query(
       collection(db, PROJECTS_COLLECTION),
@@ -134,7 +135,7 @@ export async function getPublishedProjects(): Promise<Project[]> {
 export async function getPublishedProjectBySlug(
   slug: string,
 ): Promise<Project | null> {
-  if (!PROJECT_CONSTRAINTS.SLUG_PATTERN.test(slug)) {
+  if (!isFirebaseConfigured || !PROJECT_CONSTRAINTS.SLUG_PATTERN.test(slug)) {
     return null;
   }
 

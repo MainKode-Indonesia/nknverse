@@ -17,7 +17,7 @@ import {
   estimateReadingTimeMinutes,
   type Article,
 } from '../data/articles';
-import { auth, db, handleFirestoreError, OperationType } from './firebase';
+import { auth, db, handleFirestoreError, isFirebaseConfigured, OperationType } from './firebase';
 import { ensureVerifiedAuthToken } from './projects';
 
 const ARTICLES_COLLECTION = 'articles';
@@ -86,6 +86,7 @@ function sortArticlesDesc(articles: Article[]): Article[] {
 }
 
 export async function getPublishedArticles(): Promise<Article[]> {
+  if (!isFirebaseConfigured) return [];
   try {
     const q = query(
       collection(db, ARTICLES_COLLECTION),
@@ -104,7 +105,7 @@ export async function getPublishedArticles(): Promise<Article[]> {
 export async function getPublishedArticleBySlug(
   slug: string,
 ): Promise<Article | null> {
-  if (!ARTICLE_CONSTRAINTS.SLUG_PATTERN.test(slug)) {
+  if (!isFirebaseConfigured || !ARTICLE_CONSTRAINTS.SLUG_PATTERN.test(slug)) {
     return null;
   }
 

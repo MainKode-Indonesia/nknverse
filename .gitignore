@@ -49,8 +49,8 @@ GoogleService-Info.plist
 .firebase/
 
 # local uploaded media & internal workspace data
-data/
-.aistudio/
+/data/
+/.aistudio/
 
 # OS & editor files
 .DS_Store

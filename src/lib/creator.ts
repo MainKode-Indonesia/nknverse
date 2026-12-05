@@ -11,7 +11,7 @@ import {
   CREATOR_CONSTRAINTS,
   type CreatorProfile,
 } from '../data/creator';
-import { auth, db, handleFirestoreError, OperationType } from './firebase';
+import { auth, db, handleFirestoreError, isFirebaseConfigured, OperationType } from './firebase';
 import { ensureVerifiedAuthToken } from './projects';
 
 const CREATOR_COLLECTION = 'creatorProfile';
@@ -55,6 +55,7 @@ function mapDocToCreator(data: DocumentData): CreatorProfile {
 }
 
 export async function getCreatorProfile(): Promise<CreatorProfile | null> {
+  if (!isFirebaseConfigured) return null;
   try {
     const snap = await getDoc(doc(db, CREATOR_COLLECTION, CREATOR_DOC_ID));
     if (snap.exists()) {

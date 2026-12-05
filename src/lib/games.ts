@@ -12,7 +12,7 @@ import {
   type DocumentData,
 } from 'firebase/firestore';
 import { GAME_CONSTRAINTS, type Game } from '../data/games';
-import { auth, db, handleFirestoreError, OperationType } from './firebase';
+import { auth, db, handleFirestoreError, isFirebaseConfigured, OperationType } from './firebase';
 import { ensureVerifiedAuthToken } from './projects';
 
 const GAMES_COLLECTION = 'games';
@@ -83,6 +83,7 @@ function sortGames(games: Game[]): Game[] {
 }
 
 export async function getPublishedGames(): Promise<Game[]> {
+  if (!isFirebaseConfigured) return [];
   try {
     const q = query(
       collection(db, GAMES_COLLECTION),
