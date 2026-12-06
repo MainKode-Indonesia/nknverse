@@ -78,43 +78,39 @@ import { ARTICLE_CONSTRAINTS } from '../data/articles';
     </div>
   </div>
 
-  <!-- Search & Filter Toolbar -->
-  <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-    <div class="relative w-full sm:max-w-sm">
+  <!-- Minimalist Search & Filter Toolbar -->
+  <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div class="relative flex-1 sm:max-w-sm">
+      <svg class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <circle cx="11" cy="11" r="8" />
+        <path d="m21 21-4.3-4.3" />
+      </svg>
       <input
         id="articles-search"
         type="search"
         placeholder="Cari judul, slug, kategori, atau tag..."
-        class="w-full rounded-xl border border-white/10 bg-[#121926] px-4 py-2.5 text-sm text-white outline-none transition placeholder:text-slate-500 focus:border-cyan-400"
+        class="h-10 w-full rounded-xl border border-white/10 bg-[#121926] pl-10 pr-4 text-xs text-white outline-none transition placeholder:text-slate-500 focus:border-cyan-400"
       />
     </div>
 
-    <div
-      class="flex items-center gap-1 self-start rounded-xl border border-white/10 bg-[#121926] p-1"
-      role="group"
-      aria-label="Filter status artikel"
-    >
-      <button
-        type="button"
-        data-article-filter="all"
-        class="rounded-lg bg-cyan-400 px-3 py-1.5 text-xs font-semibold text-slate-950 transition"
+    <div class="flex flex-wrap items-center gap-2.5">
+      <select
+        id="articles-cat-filter"
+        aria-label="Filter kategori artikel"
+        class="h-10 rounded-xl border border-white/10 bg-[#121926] px-3.5 text-xs font-medium text-slate-200 outline-none transition focus:border-cyan-400"
       >
-        Semua
-      </button>
-      <button
-        type="button"
-        data-article-filter="published"
-        class="rounded-lg px-3 py-1.5 text-xs font-medium text-slate-400 transition hover:text-white"
+        <option value="all">Semua Kategori</option>
+      </select>
+
+      <select
+        id="articles-status-filter"
+        aria-label="Filter status artikel"
+        class="h-10 rounded-xl border border-white/10 bg-[#121926] px-3.5 text-xs font-medium text-slate-200 outline-none transition focus:border-cyan-400"
       >
-        Published
-      </button>
-      <button
-        type="button"
-        data-article-filter="draft"
-        class="rounded-lg px-3 py-1.5 text-xs font-medium text-slate-400 transition hover:text-white"
-      >
-        Draft
-      </button>
+        <option value="all">Semua Status</option>
+        <option value="published">Published</option>
+        <option value="draft">Draft</option>
+      </select>
     </div>
   </div>
 
@@ -156,6 +152,15 @@ import { ARTICLE_CONSTRAINTS } from '../data/articles';
         </thead>
         <tbody id="articles-tbody" class="divide-y divide-white/8"></tbody>
       </table>
+    </div>
+
+    <!-- Articles Pagination Footer -->
+    <div
+      id="articles-pagination"
+      class="hidden flex-wrap items-center justify-between gap-3 border-t border-white/8 bg-[#0D131F]/60 px-5 py-3"
+    >
+      <p id="articles-page-info" class="font-mono text-[11px] text-slate-400"></p>
+      <div id="articles-page-buttons" class="flex flex-wrap items-center gap-1.5"></div>
     </div>
   </div>
 </div>
@@ -547,7 +552,8 @@ import { ARTICLE_CONSTRAINTS } from '../data/articles';
   const newArticleBtn = document.getElementById('new-article-btn') as HTMLButtonElement;
   const emptyAddBtn = document.getElementById('articles-empty-add-btn') as HTMLButtonElement;
   const searchInput = document.getElementById('articles-search') as HTMLInputElement;
-  const filterButtons = document.querySelectorAll<HTMLButtonElement>('[data-article-filter]');
+  const catFilterSelect = document.getElementById('articles-cat-filter') as HTMLSelectElement;
+  const statusFilterSelect = document.getElementById('articles-status-filter') as HTMLSelectElement;
 
   const kpiTotal = document.getElementById('articles-kpi-total')!;
   const kpiPublished = document.getElementById('articles-kpi-published')!;
@@ -558,6 +564,9 @@ import { ARTICLE_CONSTRAINTS } from '../data/articles';
   const emptyState = document.getElementById('articles-empty-state')!;
   const tableWrapper = document.getElementById('articles-table-wrapper')!;
   const tbody = document.getElementById('articles-tbody')!;
+  const paginationWrap = document.getElementById('articles-pagination')!;
+  const pageInfo = document.getElementById('articles-page-info')!;
+  const pageButtons = document.getElementById('articles-page-buttons')!;
 
   const modal = document.getElementById('article-modal')!;
   const modalTitle = document.getElementById('article-modal-title')!;
@@ -602,9 +611,12 @@ import { ARTICLE_CONSTRAINTS } from '../data/articles';
   const cancelDeleteBtn = document.getElementById('cancel-article-delete-btn') as HTMLButtonElement;
   const confirmDeleteBtn = document.getElementById('confirm-article-delete-btn') as HTMLButtonElement;
 
+  const ARTICLES_PAGE_SIZE = 8;
   let allArticles: Article[] = [];
   let activeFilter: 'all' | 'published' | 'draft' = 'all';
+  let activeCategoryFilter = 'all';
   let searchTerm = '';
+  let currentArticlesPage = 1;
   let editingSlug: string | null = null;
   let deletingSlug: string | null = null;
   let isUploadingCover = false;
@@ -649,9 +661,39 @@ import { ARTICLE_CONSTRAINTS } from '../data/articles';
     kpiFeatured.textContent = String(featured).padStart(2, '0');
   }
 
+  function populateArticleCategoryOptions() {
+    const prev = catFilterSelect.value || 'all';
+    const categories = Array.from(
+      new Set(allArticles.map((a) => a.category.trim()).filter(Boolean)),
+    ).sort((a, b) => a.localeCompare(b));
+
+    catFilterSelect.replaceChildren();
+    const allOpt = document.createElement('option');
+    allOpt.value = 'all';
+    allOpt.textContent = 'Semua Kategori';
+    catFilterSelect.appendChild(allOpt);
+
+    for (const cat of categories) {
+      const opt = document.createElement('option');
+      opt.value = cat;
+      opt.textContent = cat;
+      catFilterSelect.appendChild(opt);
+    }
+
+    if (prev === 'all' || categories.includes(prev)) {
+      catFilterSelect.value = prev;
+      activeCategoryFilter = prev;
+    } else {
+      catFilterSelect.value = 'all';
+      activeCategoryFilter = 'all';
+    }
+  }
+
   function renderArticlesTable() {
     const filtered = allArticles.filter((article) => {
       const matchesStatus = activeFilter === 'all' || article.status === activeFilter;
+      const matchesCat =
+        activeCategoryFilter === 'all' || article.category === activeCategoryFilter;
       const q = searchTerm.trim().toLowerCase();
       const matchesSearch =
         !q ||
@@ -659,7 +701,7 @@ import { ARTICLE_CONSTRAINTS } from '../data/articles';
         article.slug.toLowerCase().includes(q) ||
         article.category.toLowerCase().includes(q) ||
         article.tags.some((t) => t.toLowerCase().includes(q));
-      return matchesStatus && matchesSearch;
+      return matchesStatus && matchesCat && matchesSearch;
     });
 
     tableLoading.classList.add('hidden');
@@ -667,6 +709,8 @@ import { ARTICLE_CONSTRAINTS } from '../data/articles';
     if (allArticles.length === 0) {
       emptyState.classList.remove('hidden');
       tableWrapper.classList.add('hidden');
+      paginationWrap.classList.add('hidden');
+      paginationWrap.classList.remove('flex');
       return;
     }
 
@@ -682,10 +726,61 @@ import { ARTICLE_CONSTRAINTS } from '../data/articles';
       cell.textContent = 'Tidak ada artikel yang cocok dengan filter atau pencarian.';
       row.appendChild(cell);
       tbody.appendChild(row);
+      paginationWrap.classList.add('hidden');
+      paginationWrap.classList.remove('flex');
       return;
     }
 
-    for (const article of filtered) {
+    const total = filtered.length;
+    const totalPages = Math.max(1, Math.ceil(total / ARTICLES_PAGE_SIZE));
+    if (currentArticlesPage > totalPages) currentArticlesPage = totalPages;
+    const startIdx = (currentArticlesPage - 1) * ARTICLES_PAGE_SIZE;
+    const endIdx = startIdx + ARTICLES_PAGE_SIZE;
+    const pageItems = filtered.slice(startIdx, endIdx);
+
+    if (total <= ARTICLES_PAGE_SIZE) {
+      paginationWrap.classList.add('hidden');
+      paginationWrap.classList.remove('flex');
+    } else {
+      paginationWrap.classList.remove('hidden');
+      paginationWrap.classList.add('flex');
+      pageInfo.textContent = `Menampilkan ${startIdx + 1}–${Math.min(endIdx, total)} dari ${total} artikel (Hal ${currentArticlesPage}/${totalPages})`;
+      pageButtons.replaceChildren();
+
+      const makePageBtn = (label: string, page: number, disabled: boolean, active = false) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.disabled = disabled;
+        btn.textContent = label;
+        btn.className = active
+          ? 'h-7 min-w-7 rounded-lg bg-cyan-400 px-2 text-xs font-bold text-slate-950 transition'
+          : 'h-7 min-w-7 rounded-lg border border-white/10 bg-[#121926] px-2 text-xs font-medium text-slate-300 transition hover:border-cyan-400/50 hover:text-white disabled:cursor-not-allowed disabled:opacity-40';
+        if (!disabled && !active) {
+          btn.addEventListener('click', () => {
+            currentArticlesPage = page;
+            renderArticlesTable();
+          });
+        }
+        return btn;
+      };
+
+      pageButtons.appendChild(makePageBtn('←', currentArticlesPage - 1, currentArticlesPage === 1));
+      for (let p = 1; p <= totalPages; p++) {
+        if (totalPages > 7 && p !== 1 && p !== totalPages && Math.abs(p - currentArticlesPage) > 1) {
+          if (p === 2 || p === totalPages - 1) {
+            const dots = document.createElement('span');
+            dots.className = 'px-1 text-xs text-slate-500';
+            dots.textContent = '…';
+            pageButtons.appendChild(dots);
+          }
+          continue;
+        }
+        pageButtons.appendChild(makePageBtn(String(p), p, false, p === currentArticlesPage));
+      }
+      pageButtons.appendChild(makePageBtn('→', currentArticlesPage + 1, currentArticlesPage === totalPages));
+    }
+
+    for (const article of pageItems) {
       const tr = document.createElement('tr');
       tr.className = 'transition-colors hover:bg-white/[0.025]';
 
@@ -767,6 +862,7 @@ import { ARTICLE_CONSTRAINTS } from '../data/articles';
     try {
       allArticles = await getAllArticlesForAdmin();
       hasLoadedOnce = true;
+      populateArticleCategoryOptions();
       updateKpis();
       renderArticlesTable();
     } catch (error) {
@@ -981,20 +1077,20 @@ import { ARTICLE_CONSTRAINTS } from '../data/articles';
 
   searchInput.addEventListener('input', () => {
     searchTerm = searchInput.value;
+    currentArticlesPage = 1;
     renderArticlesTable();
   });
 
-  filterButtons.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      activeFilter = (btn.dataset.articleFilter as 'all' | 'published' | 'draft') ?? 'all';
-      filterButtons.forEach((item) => {
-        const active = item === btn;
-        item.className = active
-          ? 'rounded-lg bg-cyan-400 px-3 py-1.5 text-xs font-semibold text-slate-950 transition'
-          : 'rounded-lg px-3 py-1.5 text-xs font-medium text-slate-400 transition hover:text-white';
-      });
-      renderArticlesTable();
-    });
+  catFilterSelect.addEventListener('change', () => {
+    activeCategoryFilter = catFilterSelect.value || 'all';
+    currentArticlesPage = 1;
+    renderArticlesTable();
+  });
+
+  statusFilterSelect.addEventListener('change', () => {
+    activeFilter = (statusFilterSelect.value as 'all' | 'published' | 'draft') ?? 'all';
+    currentArticlesPage = 1;
+    renderArticlesTable();
   });
 
   form.addEventListener('submit', async (event) => {

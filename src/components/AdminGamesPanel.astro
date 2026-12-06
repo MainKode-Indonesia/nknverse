@@ -69,43 +69,39 @@ import { GAME_CONSTRAINTS } from '../data/games';
     </div>
   </div>
 
-  <!-- Search & Filter Toolbar -->
-  <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-    <div class="relative w-full sm:max-w-sm">
+  <!-- Minimalist Search & Filter Toolbar -->
+  <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div class="relative flex-1 sm:max-w-sm">
+      <svg class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <circle cx="11" cy="11" r="8" />
+        <path d="m21 21-4.3-4.3" />
+      </svg>
       <input
         id="games-search"
         type="search"
         placeholder="Cari judul, genre, atau slug game..."
-        class="w-full rounded-xl border border-white/10 bg-[#121926] px-4 py-2.5 text-sm text-white outline-none transition placeholder:text-slate-500 focus:border-cyan-400"
+        class="h-10 w-full rounded-xl border border-white/10 bg-[#121926] pl-10 pr-4 text-xs text-white outline-none transition placeholder:text-slate-500 focus:border-cyan-400"
       />
     </div>
 
-    <div
-      class="flex items-center gap-1 self-start rounded-xl border border-white/10 bg-[#121926] p-1"
-      role="group"
-      aria-label="Filter status game"
-    >
-      <button
-        type="button"
-        data-game-filter="all"
-        class="rounded-lg bg-cyan-400 px-3 py-1.5 text-xs font-semibold text-slate-950 transition"
+    <div class="flex flex-wrap items-center gap-2.5">
+      <select
+        id="games-genre-filter"
+        aria-label="Filter genre game"
+        class="h-10 rounded-xl border border-white/10 bg-[#121926] px-3.5 text-xs font-medium text-slate-200 outline-none transition focus:border-cyan-400"
       >
-        Semua
-      </button>
-      <button
-        type="button"
-        data-game-filter="published"
-        class="rounded-lg px-3 py-1.5 text-xs font-medium text-slate-400 transition hover:text-white"
+        <option value="all">Semua Genre</option>
+      </select>
+
+      <select
+        id="games-status-filter"
+        aria-label="Filter status game"
+        class="h-10 rounded-xl border border-white/10 bg-[#121926] px-3.5 text-xs font-medium text-slate-200 outline-none transition focus:border-cyan-400"
       >
-        Published
-      </button>
-      <button
-        type="button"
-        data-game-filter="draft"
-        class="rounded-lg px-3 py-1.5 text-xs font-medium text-slate-400 transition hover:text-white"
-      >
-        Draft
-      </button>
+        <option value="all">Semua Status</option>
+        <option value="published">Published</option>
+        <option value="draft">Draft</option>
+      </select>
     </div>
   </div>
 
@@ -147,6 +143,15 @@ import { GAME_CONSTRAINTS } from '../data/games';
         </thead>
         <tbody id="games-tbody" class="divide-y divide-white/6 text-slate-200"></tbody>
       </table>
+    </div>
+
+    <!-- Games Pagination Footer -->
+    <div
+      id="games-pagination"
+      class="hidden flex-wrap items-center justify-between gap-3 border-t border-white/8 bg-[#0D131F]/60 px-5 py-3"
+    >
+      <p id="games-page-info" class="font-mono text-[11px] text-slate-400"></p>
+      <div id="games-page-buttons" class="flex flex-wrap items-center gap-1.5"></div>
     </div>
   </div>
 
@@ -593,7 +598,8 @@ import { GAME_CONSTRAINTS } from '../data/games';
   const newGameBtn = document.getElementById('new-game-btn') as HTMLButtonElement;
   const emptyAddBtn = document.getElementById('games-empty-add-btn') as HTMLButtonElement;
   const searchInput = document.getElementById('games-search') as HTMLInputElement;
-  const filterButtons = document.querySelectorAll<HTMLButtonElement>('[data-game-filter]');
+  const genreFilterSelect = document.getElementById('games-genre-filter') as HTMLSelectElement;
+  const statusFilterSelect = document.getElementById('games-status-filter') as HTMLSelectElement;
 
   const kpiTotal = document.getElementById('games-kpi-total')!;
   const kpiPublished = document.getElementById('games-kpi-published')!;
@@ -603,6 +609,9 @@ import { GAME_CONSTRAINTS } from '../data/games';
   const emptyState = document.getElementById('games-empty-state')!;
   const tableWrapper = document.getElementById('games-table-wrapper')!;
   const tbody = document.getElementById('games-tbody')!;
+  const paginationWrap = document.getElementById('games-pagination')!;
+  const pageInfo = document.getElementById('games-page-info')!;
+  const pageButtons = document.getElementById('games-page-buttons')!;
 
   const modal = document.getElementById('admin-game-modal')!;
   const modalTitle = document.getElementById('admin-game-modal-title')!;
@@ -659,9 +668,12 @@ import { GAME_CONSTRAINTS } from '../data/games';
   const cancelDeleteBtn = document.getElementById('cancel-admin-game-delete-btn') as HTMLButtonElement;
   const confirmDeleteBtn = document.getElementById('confirm-admin-game-delete-btn') as HTMLButtonElement;
 
+  const GAMES_PAGE_SIZE = 8;
   let allGames: Game[] = [];
   let activeFilter: 'all' | 'published' | 'draft' = 'all';
+  let activeGenreFilter = 'all';
   let searchTerm = '';
+  let currentGamesPage = 1;
   let editingSlug: string | null = null;
   let deletingSlug: string | null = null;
   let activeUploads = 0;
@@ -786,17 +798,53 @@ import { GAME_CONSTRAINTS } from '../data/games';
     kpiDraft.textContent = String(draft).padStart(2, '0');
   }
 
+  function populateGamesGenreFilterOptions() {
+    const prev = genreFilterSelect.value || 'all';
+    const set = new Set<string>();
+    for (const g of allGames) {
+      const list = g.genres && g.genres.length > 0 ? g.genres : [g.category || 'Collection'];
+      for (const item of list) {
+        if (item.trim()) set.add(item.trim());
+      }
+    }
+    const genres = Array.from(set).sort((a, b) => a.localeCompare(b));
+
+    genreFilterSelect.replaceChildren();
+    const allOpt = document.createElement('option');
+    allOpt.value = 'all';
+    allOpt.textContent = 'Semua Genre';
+    genreFilterSelect.appendChild(allOpt);
+
+    for (const genre of genres) {
+      const opt = document.createElement('option');
+      opt.value = genre;
+      opt.textContent = genre;
+      genreFilterSelect.appendChild(opt);
+    }
+
+    if (prev === 'all' || genres.includes(prev)) {
+      genreFilterSelect.value = prev;
+      activeGenreFilter = prev;
+    } else {
+      genreFilterSelect.value = 'all';
+      activeGenreFilter = 'all';
+    }
+  }
+
   function renderGamesTable() {
     const filtered = allGames.filter((game) => {
       const matchesStatus = activeFilter === 'all' || game.status === activeFilter;
       const q = searchTerm.trim().toLowerCase();
       const gameGenres = game.genres && game.genres.length > 0 ? game.genres : [game.category || 'Collection'];
+      const matchesGenre =
+        activeGenreFilter === 'all' ||
+        gameGenres.some((g) => g.toLowerCase() === activeGenreFilter.toLowerCase());
       const matchesSearch =
         !q ||
         game.title.toLowerCase().includes(q) ||
         game.slug.toLowerCase().includes(q) ||
         gameGenres.some((g) => g.toLowerCase().includes(q));
-      return matchesStatus && matchesSearch;
+      return matchesStatus && matchesGenre && matchesSearch;
     });
 
     tableLoading.classList.add('hidden');
@@ -804,6 +852,8 @@ import { GAME_CONSTRAINTS } from '../data/games';
     if (allGames.length === 0) {
       emptyState.classList.remove('hidden');
       tableWrapper.classList.add('hidden');
+      paginationWrap.classList.add('hidden');
+      paginationWrap.classList.remove('flex');
       return;
     }
 
@@ -819,10 +869,61 @@ import { GAME_CONSTRAINTS } from '../data/games';
       cell.textContent = 'Tidak ada game yang cocok dengan filter atau pencarian.';
       row.appendChild(cell);
       tbody.appendChild(row);
+      paginationWrap.classList.add('hidden');
+      paginationWrap.classList.remove('flex');
       return;
     }
 
-    for (const game of filtered) {
+    const total = filtered.length;
+    const totalPages = Math.max(1, Math.ceil(total / GAMES_PAGE_SIZE));
+    if (currentGamesPage > totalPages) currentGamesPage = totalPages;
+    const startIdx = (currentGamesPage - 1) * GAMES_PAGE_SIZE;
+    const endIdx = startIdx + GAMES_PAGE_SIZE;
+    const pageItems = filtered.slice(startIdx, endIdx);
+
+    if (total <= GAMES_PAGE_SIZE) {
+      paginationWrap.classList.add('hidden');
+      paginationWrap.classList.remove('flex');
+    } else {
+      paginationWrap.classList.remove('hidden');
+      paginationWrap.classList.add('flex');
+      pageInfo.textContent = `Menampilkan ${startIdx + 1}–${Math.min(endIdx, total)} dari ${total} game (Hal ${currentGamesPage}/${totalPages})`;
+      pageButtons.replaceChildren();
+
+      const makePageBtn = (label: string, page: number, disabled: boolean, active = false) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.disabled = disabled;
+        btn.textContent = label;
+        btn.className = active
+          ? 'h-7 min-w-7 rounded-lg bg-cyan-400 px-2 text-xs font-bold text-slate-950 transition'
+          : 'h-7 min-w-7 rounded-lg border border-white/10 bg-[#121926] px-2 text-xs font-medium text-slate-300 transition hover:border-cyan-400/50 hover:text-white disabled:cursor-not-allowed disabled:opacity-40';
+        if (!disabled && !active) {
+          btn.addEventListener('click', () => {
+            currentGamesPage = page;
+            renderGamesTable();
+          });
+        }
+        return btn;
+      };
+
+      pageButtons.appendChild(makePageBtn('←', currentGamesPage - 1, currentGamesPage === 1));
+      for (let p = 1; p <= totalPages; p++) {
+        if (totalPages > 7 && p !== 1 && p !== totalPages && Math.abs(p - currentGamesPage) > 1) {
+          if (p === 2 || p === totalPages - 1) {
+            const dots = document.createElement('span');
+            dots.className = 'px-1 text-xs text-slate-500';
+            dots.textContent = '…';
+            pageButtons.appendChild(dots);
+          }
+          continue;
+        }
+        pageButtons.appendChild(makePageBtn(String(p), p, false, p === currentGamesPage));
+      }
+      pageButtons.appendChild(makePageBtn('→', currentGamesPage + 1, currentGamesPage === totalPages));
+    }
+
+    for (const game of pageItems) {
       const tr = document.createElement('tr');
       tr.className = 'transition-colors hover:bg-white/[0.025]';
 
@@ -926,6 +1027,7 @@ import { GAME_CONSTRAINTS } from '../data/games';
     try {
       allGames = await getAllGamesForAdmin();
       hasLoadedOnce = true;
+      populateGamesGenreFilterOptions();
       updateKpis();
       renderGamesTable();
     } catch (error) {
@@ -1277,20 +1379,20 @@ import { GAME_CONSTRAINTS } from '../data/games';
 
   searchInput.addEventListener('input', () => {
     searchTerm = searchInput.value;
+    currentGamesPage = 1;
     renderGamesTable();
   });
 
-  filterButtons.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      activeFilter = (btn.dataset.gameFilter as 'all' | 'published' | 'draft') ?? 'all';
-      filterButtons.forEach((item) => {
-        const active = item === btn;
-        item.className = active
-          ? 'rounded-lg bg-cyan-400 px-3 py-1.5 text-xs font-semibold text-slate-950 transition'
-          : 'rounded-lg px-3 py-1.5 text-xs font-medium text-slate-400 transition hover:text-white';
-      });
-      renderGamesTable();
-    });
+  genreFilterSelect.addEventListener('change', () => {
+    activeGenreFilter = genreFilterSelect.value || 'all';
+    currentGamesPage = 1;
+    renderGamesTable();
+  });
+
+  statusFilterSelect.addEventListener('change', () => {
+    activeFilter = (statusFilterSelect.value as 'all' | 'published' | 'draft') ?? 'all';
+    currentGamesPage = 1;
+    renderGamesTable();
   });
 
   form.addEventListener('submit', async (event) => {

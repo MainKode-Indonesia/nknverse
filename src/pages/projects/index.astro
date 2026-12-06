@@ -118,80 +118,47 @@ const projectsSchema = {
       {
         projects.length > 0 ? (
           <>
-            <div class="mb-10 flex flex-col justify-between gap-4 border-b border-white/10 pb-6 xl:flex-row xl:items-center">
-              <div
-                class="flex flex-wrap items-center gap-1.5 rounded-xl border border-white/10 bg-[#121A2B] p-1"
-                role="group"
-                aria-label="Filter kategori proyek"
-              >
-                {categories.map((category, idx) => (
-                  <button
-                    type="button"
-                    data-category-filter={category}
-                    aria-pressed={idx === 0 ? 'true' : 'false'}
-                    class:list={[
-                      'rounded-lg px-3.5 py-2 text-xs font-medium transition-colors duration-150 whitespace-nowrap shrink-0',
-                      idx === 0
-                        ? 'bg-[#635BFF] font-semibold text-[#E9F1FF]'
-                        : 'text-[#9CA9BD] hover:bg-white/5 hover:text-[#E9F1FF]',
-                    ]}
-                  >
-                    {category}
-                  </button>
-                ))}
+            <!-- Minimalist Search & Filter Toolbar -->
+            <div class="mb-6 flex flex-col gap-3 border-b border-white/10 pb-4 lg:flex-row lg:items-center lg:justify-between">
+              <div class="relative flex-1 lg:max-w-sm">
+                <svg class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9CA9BD]/70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <circle cx="11" cy="11" r="8" />
+                  <path d="m21 21-4.3-4.3" />
+                </svg>
+                <input
+                  id="projects-search-input"
+                  type="search"
+                  placeholder="Cari judul, kategori, atau teknologi..."
+                  class="h-10 w-full rounded-xl border border-white/12 bg-[#121A2B] pl-10 pr-4 text-xs text-[#E9F1FF] outline-none transition placeholder:text-[#9CA9BD]/60 focus:border-[#35C8FF]"
+                />
               </div>
 
-              <div class="flex flex-wrap items-center justify-between gap-4 xl:justify-end">
-                <div
-                  class="flex flex-wrap items-center gap-1 rounded-xl border border-white/10 bg-[#121A2B] p-1"
-                  role="group"
-                  aria-label="Filter status proyek"
+              <div class="flex flex-wrap items-center gap-2.5">
+                <select
+                  id="projects-cat-select"
+                  aria-label="Filter kategori proyek"
+                  class="h-10 rounded-xl border border-white/12 bg-[#121A2B] px-3.5 text-xs font-medium text-[#E9F1FF] outline-none transition focus:border-[#35C8FF]"
                 >
-                  <button
-                    type="button"
-                    data-status-filter="all"
-                    aria-pressed="true"
-                    class="rounded-lg bg-white/10 px-3 py-1.5 text-xs font-medium text-[#E9F1FF] transition whitespace-nowrap"
-                  >
-                    Semua Status
-                  </button>
-                  <button
-                    type="button"
-                    data-status-filter="archived"
-                    aria-pressed="false"
-                    class="rounded-lg px-3 py-1.5 text-xs font-medium text-[#9CA9BD] transition hover:bg-white/5 hover:text-[#E9F1FF] whitespace-nowrap"
-                  >
-                    Archived
-                  </button>
-                  <button
-                    type="button"
-                    data-status-filter="completed"
-                    aria-pressed="false"
-                    class="rounded-lg px-3 py-1.5 text-xs font-medium text-[#9CA9BD] transition hover:bg-white/5 hover:text-[#E9F1FF] whitespace-nowrap"
-                  >
-                    Completed
-                  </button>
-                  <button
-                    type="button"
-                    data-status-filter="concept"
-                    aria-pressed="false"
-                    class="rounded-lg px-3 py-1.5 text-xs font-medium text-[#9CA9BD] transition hover:bg-white/5 hover:text-[#E9F1FF] whitespace-nowrap"
-                  >
-                    Concept
-                  </button>
-                  <button
-                    type="button"
-                    data-status-filter="development"
-                    aria-pressed="false"
-                    class="rounded-lg px-3 py-1.5 text-xs font-medium text-[#9CA9BD] transition hover:bg-white/5 hover:text-[#E9F1FF] whitespace-nowrap"
-                  >
-                    In Development
-                  </button>
-                </div>
+                  {categories.map((category) => (
+                    <option value={category}>{category === 'Semua' ? 'Semua Kategori' : category}</option>
+                  ))}
+                </select>
+
+                <select
+                  id="projects-status-select"
+                  aria-label="Filter status proyek"
+                  class="h-10 rounded-xl border border-white/12 bg-[#121A2B] px-3.5 text-xs font-medium text-[#E9F1FF] outline-none transition focus:border-[#35C8FF]"
+                >
+                  <option value="all">Semua Status</option>
+                  <option value="completed">Completed</option>
+                  <option value="development">In Development</option>
+                  <option value="concept">Concept</option>
+                  <option value="archived">Archived</option>
+                </select>
 
                 <span
                   id="projects-count"
-                  class="font-mono text-xs tabular-nums text-[#35C8FF] whitespace-nowrap"
+                  class="font-mono text-xs tabular-nums text-[#35C8FF] whitespace-nowrap px-1"
                 >
                   {String(projects.length).padStart(2, '0')} Projects
                 </span>
@@ -204,6 +171,7 @@ const projectsSchema = {
                   data-project-item
                   data-category={project.category}
                   data-status={project.status}
+                  data-search={`${project.title} ${project.description} ${project.category} ${project.technologies.join(' ')}`.toLowerCase()}
                   data-anim="skew-glide"
                   data-anim-delay={String((index % 3) * 100)}
                   class="h-full"
@@ -211,6 +179,15 @@ const projectsSchema = {
                   <ProjectCard project={project} index={index} />
                 </div>
               ))}
+            </div>
+
+            <!-- Pagination -->
+            <div
+              id="projects-pagination"
+              class="mt-10 hidden flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-6"
+            >
+              <p id="projects-page-info" class="font-mono text-xs text-[#9CA9BD]"></p>
+              <div id="projects-page-buttons" class="flex flex-wrap items-center gap-1.5"></div>
             </div>
 
             <div
@@ -221,7 +198,7 @@ const projectsSchema = {
                 Tidak ada karya yang sesuai filter
               </h2>
               <p class="mt-2 text-sm text-[#9CA9BD]">
-                Coba pilih kategori atau status lain untuk melihat koleksi arsip karya.
+                Coba pilih kata kunci, kategori, atau status lain untuk melihat koleksi arsip karya.
               </p>
               <button
                 id="reset-project-filters"
@@ -248,74 +225,136 @@ const projectsSchema = {
 </BaseLayout>
 
 <script>
-  const categoryButtons = document.querySelectorAll<HTMLButtonElement>('[data-category-filter]');
-  const statusButtons = document.querySelectorAll<HTMLButtonElement>('[data-status-filter]');
-  const projectItems = document.querySelectorAll<HTMLElement>('[data-project-item]');
-  const countLabel = document.querySelector<HTMLElement>('#projects-count');
-  const emptyState = document.querySelector<HTMLElement>('#projects-empty-filter');
-  const grid = document.querySelector<HTMLElement>('#projects-grid');
-  const resetButton = document.querySelector<HTMLButtonElement>('#reset-project-filters');
+  const PAGE_SIZE = 9;
+  const searchInput = document.getElementById('projects-search-input') as HTMLInputElement | null;
+  const catSelect = document.getElementById('projects-cat-select') as HTMLSelectElement | null;
+  const statusSelect = document.getElementById('projects-status-select') as HTMLSelectElement | null;
+  const projectItems = Array.from(document.querySelectorAll<HTMLElement>('[data-project-item]'));
+  const countLabel = document.getElementById('projects-count');
+  const emptyState = document.getElementById('projects-empty-filter');
+  const grid = document.getElementById('projects-grid');
+  const resetButton = document.getElementById('reset-project-filters') as HTMLButtonElement | null;
+  const paginationWrap = document.getElementById('projects-pagination');
+  const pageInfo = document.getElementById('projects-page-info');
+  const pageButtons = document.getElementById('projects-page-buttons');
 
   let activeCategory = 'Semua';
   let activeStatus = 'all';
+  let searchQ = '';
+  let currentPage = 1;
 
-  function updateFilters() {
-    let visibleCount = 0;
-
-    projectItems.forEach((item) => {
+  function renderProjects(scrollToGrid = false) {
+    const q = searchQ.trim().toLowerCase();
+    const matched = projectItems.filter((item) => {
       const itemCategory = item.dataset.category ?? '';
       const itemStatus = item.dataset.status ?? '';
+      const itemSearch = item.dataset.search ?? '';
       const matchesCategory = activeCategory === 'Semua' || itemCategory === activeCategory;
       const matchesStatus = activeStatus === 'all' || itemStatus === activeStatus;
-      const visible = matchesCategory && matchesStatus;
+      const matchesQuery = !q || itemSearch.includes(q);
+      return matchesCategory && matchesStatus && matchesQuery;
+    });
 
+    const total = matched.length;
+    const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+    if (currentPage > totalPages) currentPage = totalPages;
+    const startIdx = (currentPage - 1) * PAGE_SIZE;
+    const endIdx = startIdx + PAGE_SIZE;
+    const visibleSet = new Set(matched.slice(startIdx, endIdx));
+
+    projectItems.forEach((item) => {
+      const visible = visibleSet.has(item);
       item.classList.toggle('hidden', !visible);
-      if (visible) visibleCount += 1;
+      if (visible) item.setAttribute('data-anim-state', 'in');
     });
 
     if (countLabel) {
-      countLabel.textContent = `${String(visibleCount).padStart(2, '0')} ${visibleCount === 1 ? 'Project' : 'Projects'}`;
+      countLabel.textContent = `${String(total).padStart(2, '0')} ${total === 1 ? 'Project' : 'Projects'}`;
     }
 
     if (emptyState && grid) {
-      emptyState.classList.toggle('hidden', visibleCount > 0);
-      grid.classList.toggle('hidden', visibleCount === 0);
+      emptyState.classList.toggle('hidden', total > 0);
+      grid.classList.toggle('hidden', total === 0);
     }
 
-    categoryButtons.forEach((btn) => {
-      const isSelected = btn.dataset.categoryFilter === activeCategory;
-      btn.setAttribute('aria-pressed', String(isSelected));
-      btn.className = isSelected
-        ? 'rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors duration-150 whitespace-nowrap shrink-0 bg-[#635BFF] text-[#E9F1FF]'
-        : 'rounded-lg px-3.5 py-2 text-xs font-medium transition-colors duration-150 whitespace-nowrap shrink-0 text-[#9CA9BD] hover:text-[#E9F1FF] hover:bg-white/5';
-    });
+    if (paginationWrap && pageInfo && pageButtons) {
+      if (total <= PAGE_SIZE) {
+        paginationWrap.classList.add('hidden');
+        paginationWrap.classList.remove('flex');
+      } else {
+        paginationWrap.classList.remove('hidden');
+        paginationWrap.classList.add('flex');
+        const showingEnd = Math.min(endIdx, total);
+        pageInfo.textContent = `Menampilkan ${startIdx + 1}–${showingEnd} dari ${total} proyek (Hal ${currentPage}/${totalPages})`;
 
-    statusButtons.forEach((btn) => {
-      const isSelected = btn.dataset.statusFilter === activeStatus;
-      btn.setAttribute('aria-pressed', String(isSelected));
-      btn.className = isSelected
-        ? 'rounded-lg bg-white/10 px-3 py-1.5 text-xs font-medium text-[#E9F1FF] transition-colors duration-150 whitespace-nowrap shrink-0'
-        : 'rounded-lg px-3 py-1.5 text-xs font-medium text-[#9CA9BD] transition-colors duration-150 hover:bg-white/5 hover:text-[#E9F1FF] whitespace-nowrap shrink-0';
-    });
+        pageButtons.replaceChildren();
+        const makeBtn = (label: string, page: number, disabled: boolean, active = false) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.disabled = disabled;
+          btn.textContent = label;
+          btn.className = active
+            ? 'h-8 min-w-8 rounded-lg bg-[#635BFF] px-2.5 text-xs font-bold text-white transition'
+            : 'h-8 min-w-8 rounded-lg border border-white/12 bg-[#121A2B] px-2.5 text-xs font-medium text-[#9CA9BD] transition hover:border-[#35C8FF]/50 hover:text-white disabled:cursor-not-allowed disabled:opacity-40';
+          if (!disabled && !active) {
+            btn.addEventListener('click', () => {
+              currentPage = page;
+              renderProjects(true);
+            });
+          }
+          return btn;
+        };
+
+        pageButtons.appendChild(makeBtn('←', currentPage - 1, currentPage === 1));
+        for (let p = 1; p <= totalPages; p++) {
+          if (totalPages > 7 && p !== 1 && p !== totalPages && Math.abs(p - currentPage) > 1) {
+            if (p === 2 || p === totalPages - 1) {
+              const dots = document.createElement('span');
+              dots.className = 'px-1 text-xs text-[#9CA9BD]';
+              dots.textContent = '…';
+              pageButtons.appendChild(dots);
+            }
+            continue;
+          }
+          pageButtons.appendChild(makeBtn(String(p), p, false, p === currentPage));
+        }
+        pageButtons.appendChild(makeBtn('→', currentPage + 1, currentPage === totalPages));
+      }
+    }
+
+    if (scrollToGrid && grid) {
+      grid.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
   }
 
-  categoryButtons.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      activeCategory = btn.dataset.categoryFilter ?? 'Semua';
-      updateFilters();
-    });
+  searchInput?.addEventListener('input', () => {
+    searchQ = searchInput.value;
+    currentPage = 1;
+    renderProjects();
   });
 
-  statusButtons.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      activeStatus = btn.dataset.statusFilter ?? 'all';
-      updateFilters();
-    });
+  catSelect?.addEventListener('change', () => {
+    activeCategory = catSelect.value || 'Semua';
+    currentPage = 1;
+    renderProjects();
+  });
+
+  statusSelect?.addEventListener('change', () => {
+    activeStatus = statusSelect.value || 'all';
+    currentPage = 1;
+    renderProjects();
   });
 
   resetButton?.addEventListener('click', () => {
     activeCategory = 'Semua';
     activeStatus = 'all';
-    updateFilters();
+    searchQ = '';
+    currentPage = 1;
+    if (searchInput) searchInput.value = '';
+    if (catSelect) catSelect.value = 'Semua';
+    if (statusSelect) statusSelect.value = 'all';
+    renderProjects();
   });
+
+  renderProjects();
 </script>

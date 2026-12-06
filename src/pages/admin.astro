@@ -334,43 +334,39 @@ import { PROJECT_CONSTRAINTS } from "../lib/projects";
           </div>
         </div>
 
-        <!-- Search & Filter Toolbar -->
-        <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-          <div class="relative w-full sm:max-w-sm">
+        <!-- Minimalist Search & Filter Toolbar -->
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div class="relative flex-1 sm:max-w-sm">
+            <svg class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="11" cy="11" r="8" />
+              <path d="m21 21-4.3-4.3" />
+            </svg>
             <input
               id="admin-search"
               type="search"
               placeholder="Cari judul, slug, kategori, atau teknologi..."
-              class="w-full rounded-xl border border-white/10 bg-[#121926] px-4 py-2.5 text-sm text-white outline-none transition placeholder:text-slate-500 focus:border-cyan-400"
+              class="h-10 w-full rounded-xl border border-white/10 bg-[#121926] pl-10 pr-4 text-xs text-white outline-none transition placeholder:text-slate-500 focus:border-cyan-400"
             />
           </div>
 
-          <div
-            class="flex items-center gap-1 self-start rounded-xl border border-white/10 bg-[#121926] p-1"
-            role="group"
-            aria-label="Filter status publikasi"
-          >
-            <button
-              type="button"
-              data-admin-filter="all"
-              class="rounded-lg bg-cyan-400 px-3 py-1.5 text-xs font-semibold text-slate-950 transition"
+          <div class="flex flex-wrap items-center gap-2.5">
+            <select
+              id="admin-project-cat-filter"
+              aria-label="Filter kategori proyek"
+              class="h-10 rounded-xl border border-white/10 bg-[#121926] px-3.5 text-xs font-medium text-slate-200 outline-none transition focus:border-cyan-400"
             >
-              Semua
-            </button>
-            <button
-              type="button"
-              data-admin-filter="published"
-              class="rounded-lg px-3 py-1.5 text-xs font-medium text-slate-400 transition hover:text-white"
+              <option value="all">Semua Kategori</option>
+            </select>
+
+            <select
+              id="admin-project-status-filter"
+              aria-label="Filter status publikasi"
+              class="h-10 rounded-xl border border-white/10 bg-[#121926] px-3.5 text-xs font-medium text-slate-200 outline-none transition focus:border-cyan-400"
             >
-              Published
-            </button>
-            <button
-              type="button"
-              data-admin-filter="draft"
-              class="rounded-lg px-3 py-1.5 text-xs font-medium text-slate-400 transition hover:text-white"
-            >
-              Draft
-            </button>
+              <option value="all">Semua Status</option>
+              <option value="published">Published</option>
+              <option value="draft">Draft</option>
+            </select>
           </div>
         </div>
 
@@ -412,6 +408,15 @@ import { PROJECT_CONSTRAINTS } from "../lib/projects";
               </thead>
               <tbody id="admin-projects-tbody" class="divide-y divide-white/8"></tbody>
             </table>
+          </div>
+
+          <!-- Projects Pagination Footer -->
+          <div
+            id="admin-projects-pagination"
+            class="hidden flex-wrap items-center justify-between gap-3 border-t border-white/8 bg-[#0D131F]/60 px-5 py-3"
+          >
+            <p id="admin-projects-page-info" class="font-mono text-[11px] text-slate-400"></p>
+            <div id="admin-projects-page-buttons" class="flex flex-wrap items-center gap-1.5"></div>
           </div>
         </div>
         </div>
@@ -1170,7 +1175,8 @@ import { PROJECT_CONSTRAINTS } from "../lib/projects";
   const newProjectBtn = document.getElementById('new-project-btn') as HTMLButtonElement;
   const emptyAddBtn = document.getElementById('empty-add-btn') as HTMLButtonElement;
   const searchInput = document.getElementById('admin-search') as HTMLInputElement;
-  const filterButtons = document.querySelectorAll<HTMLButtonElement>('[data-admin-filter]');
+  const catFilterSelect = document.getElementById('admin-project-cat-filter') as HTMLSelectElement;
+  const statusFilterSelect = document.getElementById('admin-project-status-filter') as HTMLSelectElement;
 
   const kpiTotal = document.getElementById('kpi-total')!;
   const kpiPublished = document.getElementById('kpi-published')!;
@@ -1181,6 +1187,9 @@ import { PROJECT_CONSTRAINTS } from "../lib/projects";
   const emptyState = document.getElementById('admin-empty-state')!;
   const tableWrapper = document.getElementById('admin-table-wrapper')!;
   const tableBody = document.getElementById('admin-projects-tbody')!;
+  const projectsPagination = document.getElementById('admin-projects-pagination')!;
+  const projectsPageInfo = document.getElementById('admin-projects-page-info')!;
+  const projectsPageButtons = document.getElementById('admin-projects-page-buttons')!;
 
   // Modal elements
   const projectModal = document.getElementById('project-modal')!;
@@ -1253,9 +1262,12 @@ import { PROJECT_CONSTRAINTS } from "../lib/projects";
   const cancelPurgeBtn = document.getElementById('cancel-purge-btn') as HTMLButtonElement;
   const confirmPurgeBtn = document.getElementById('confirm-purge-btn') as HTMLButtonElement;
 
+  const PROJECTS_PAGE_SIZE = 8;
   let allProjects: Project[] = [];
   let activeFilter: 'all' | 'published' | 'draft' = 'all';
+  let activeCategoryFilter = 'all';
   let searchTerm = '';
+  let currentProjectsPage = 1;
   let editingSlug: string | null = null;
   let deletingSlug: string | null = null;
   let previewingProject: Project | null = null;
@@ -1349,10 +1361,40 @@ import { PROJECT_CONSTRAINTS } from "../lib/projects";
     kpiFeatured.textContent = String(featured).padStart(2, '0');
   }
 
+  function populateProjectCategoryOptions() {
+    const prev = catFilterSelect.value || 'all';
+    const categories = Array.from(
+      new Set(allProjects.map((p) => p.category.trim()).filter(Boolean)),
+    ).sort((a, b) => a.localeCompare(b));
+
+    catFilterSelect.replaceChildren();
+    const allOpt = document.createElement('option');
+    allOpt.value = 'all';
+    allOpt.textContent = 'Semua Kategori';
+    catFilterSelect.appendChild(allOpt);
+
+    for (const cat of categories) {
+      const opt = document.createElement('option');
+      opt.value = cat;
+      opt.textContent = cat;
+      catFilterSelect.appendChild(opt);
+    }
+
+    if (prev === 'all' || categories.includes(prev)) {
+      catFilterSelect.value = prev;
+      activeCategoryFilter = prev;
+    } else {
+      catFilterSelect.value = 'all';
+      activeCategoryFilter = 'all';
+    }
+  }
+
   function renderTable() {
     const filtered = allProjects.filter((project) => {
       const cms = project.cmsStatus ?? 'published';
       const matchesStatus = activeFilter === 'all' || cms === activeFilter;
+      const matchesCat =
+        activeCategoryFilter === 'all' || project.category === activeCategoryFilter;
       const q = searchTerm.trim().toLowerCase();
       const matchesSearch =
         !q ||
@@ -1360,7 +1402,7 @@ import { PROJECT_CONSTRAINTS } from "../lib/projects";
         project.slug.toLowerCase().includes(q) ||
         project.category.toLowerCase().includes(q) ||
         project.technologies.some((t) => t.toLowerCase().includes(q));
-      return matchesStatus && matchesSearch;
+      return matchesStatus && matchesCat && matchesSearch;
     });
 
     tableLoading.classList.add('hidden');
@@ -1368,6 +1410,8 @@ import { PROJECT_CONSTRAINTS } from "../lib/projects";
     if (allProjects.length === 0) {
       emptyState.classList.remove('hidden');
       tableWrapper.classList.add('hidden');
+      projectsPagination.classList.add('hidden');
+      projectsPagination.classList.remove('flex');
       return;
     }
 
@@ -1384,10 +1428,61 @@ import { PROJECT_CONSTRAINTS } from "../lib/projects";
       cell.textContent = 'Tidak ada proyek yang cocok dengan filter atau pencarian.';
       row.appendChild(cell);
       tableBody.appendChild(row);
+      projectsPagination.classList.add('hidden');
+      projectsPagination.classList.remove('flex');
       return;
     }
 
-    for (const project of filtered) {
+    const total = filtered.length;
+    const totalPages = Math.max(1, Math.ceil(total / PROJECTS_PAGE_SIZE));
+    if (currentProjectsPage > totalPages) currentProjectsPage = totalPages;
+    const startIdx = (currentProjectsPage - 1) * PROJECTS_PAGE_SIZE;
+    const endIdx = startIdx + PROJECTS_PAGE_SIZE;
+    const pageItems = filtered.slice(startIdx, endIdx);
+
+    if (total <= PROJECTS_PAGE_SIZE) {
+      projectsPagination.classList.add('hidden');
+      projectsPagination.classList.remove('flex');
+    } else {
+      projectsPagination.classList.remove('hidden');
+      projectsPagination.classList.add('flex');
+      projectsPageInfo.textContent = `Menampilkan ${startIdx + 1}–${Math.min(endIdx, total)} dari ${total} proyek (Hal ${currentProjectsPage}/${totalPages})`;
+      projectsPageButtons.replaceChildren();
+
+      const makePageBtn = (label: string, page: number, disabled: boolean, active = false) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.disabled = disabled;
+        btn.textContent = label;
+        btn.className = active
+          ? 'h-7 min-w-7 rounded-lg bg-cyan-400 px-2 text-xs font-bold text-slate-950 transition'
+          : 'h-7 min-w-7 rounded-lg border border-white/10 bg-[#121926] px-2 text-xs font-medium text-slate-300 transition hover:border-cyan-400/50 hover:text-white disabled:cursor-not-allowed disabled:opacity-40';
+        if (!disabled && !active) {
+          btn.addEventListener('click', () => {
+            currentProjectsPage = page;
+            renderTable();
+          });
+        }
+        return btn;
+      };
+
+      projectsPageButtons.appendChild(makePageBtn('←', currentProjectsPage - 1, currentProjectsPage === 1));
+      for (let p = 1; p <= totalPages; p++) {
+        if (totalPages > 7 && p !== 1 && p !== totalPages && Math.abs(p - currentProjectsPage) > 1) {
+          if (p === 2 || p === totalPages - 1) {
+            const dots = document.createElement('span');
+            dots.className = 'px-1 text-xs text-slate-500';
+            dots.textContent = '…';
+            projectsPageButtons.appendChild(dots);
+          }
+          continue;
+        }
+        projectsPageButtons.appendChild(makePageBtn(String(p), p, false, p === currentProjectsPage));
+      }
+      projectsPageButtons.appendChild(makePageBtn('→', currentProjectsPage + 1, currentProjectsPage === totalPages));
+    }
+
+    for (const project of pageItems) {
       const tr = document.createElement('tr');
       tr.className = 'transition-colors hover:bg-white/[0.025]';
 
@@ -1497,6 +1592,7 @@ import { PROJECT_CONSTRAINTS } from "../lib/projects";
 
     try {
       allProjects = await getAllProjectsForAdmin();
+      populateProjectCategoryOptions();
       updateKpis();
       renderTable();
     } catch (error) {
@@ -1926,20 +2022,20 @@ import { PROJECT_CONSTRAINTS } from "../lib/projects";
 
   searchInput.addEventListener('input', () => {
     searchTerm = searchInput.value;
+    currentProjectsPage = 1;
     renderTable();
   });
 
-  filterButtons.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      activeFilter = (btn.dataset.adminFilter as 'all' | 'published' | 'draft') ?? 'all';
-      filterButtons.forEach((item) => {
-        const active = item === btn;
-        item.className = active
-          ? 'rounded-lg bg-cyan-400 px-3 py-1.5 text-xs font-semibold text-slate-950 transition'
-          : 'rounded-lg px-3 py-1.5 text-xs font-medium text-slate-400 transition hover:text-white';
-      });
-      renderTable();
-    });
+  catFilterSelect.addEventListener('change', () => {
+    activeCategoryFilter = catFilterSelect.value || 'all';
+    currentProjectsPage = 1;
+    renderTable();
+  });
+
+  statusFilterSelect.addEventListener('change', () => {
+    activeFilter = (statusFilterSelect.value as 'all' | 'published' | 'draft') ?? 'all';
+    currentProjectsPage = 1;
+    renderTable();
   });
 
   newProjectBtn.addEventListener('click', () => openModal());

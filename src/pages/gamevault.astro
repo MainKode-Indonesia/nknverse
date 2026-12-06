@@ -149,40 +149,42 @@ const featuredGame = games.find((g) => g.featured) ?? games[0];
       {
         games.length > 0 ? (
           <>
-            <div class="mb-10 flex flex-col justify-between gap-4 border-b border-white/10 pb-6 lg:flex-row lg:items-center">
-              <div
-                class="flex flex-wrap items-center gap-1.5 rounded-xl border border-white/10 bg-[#121A2B] p-1"
-                role="group"
-                aria-label="Filter genre GameVault"
-              >
-                {categories.map((cat, idx) => (
-                  <button
-                    type="button"
-                    data-gv-cat={cat}
-                    aria-pressed={idx === 0 ? 'true' : 'false'}
-                    class:list={[
-                      'rounded-lg px-3.5 py-2 text-xs font-medium transition whitespace-nowrap',
-                      idx === 0
-                        ? 'bg-[#635BFF] font-semibold text-[#E9F1FF]'
-                        : 'text-[#9CA9BD] hover:bg-white/5 hover:text-[#E9F1FF]',
-                    ]}
-                  >
-                    {cat}
-                  </button>
-                ))}
-              </div>
-
-              <div class="relative w-full lg:max-w-xs">
+            <!-- Minimalist Search & Filter Toolbar -->
+            <div class="mb-6 flex flex-col gap-3 border-b border-white/10 pb-4 sm:flex-row sm:items-center sm:justify-between">
+              <div class="relative flex-1 sm:max-w-sm">
+                <svg class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9CA9BD]/70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <circle cx="11" cy="11" r="8" />
+                  <path d="m21 21-4.3-4.3" />
+                </svg>
                 <input
                   id="gv-search-input"
                   type="search"
-                  placeholder="Cari judul atau genre game..."
-                  class="w-full rounded-xl border border-white/12 bg-[#121A2B] px-4 py-2.5 text-sm text-[#E9F1FF] outline-none transition placeholder:text-[#9CA9BD]/60 focus:border-[#35C8FF]"
+                  placeholder="Cari judul, genre, atau developer..."
+                  class="h-10 w-full rounded-xl border border-white/12 bg-[#121A2B] pl-10 pr-4 text-xs text-[#E9F1FF] outline-none transition placeholder:text-[#9CA9BD]/60 focus:border-[#35C8FF]"
                 />
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2.5">
+                <select
+                  id="gv-genre-select"
+                  aria-label="Filter genre GameVault"
+                  class="h-10 rounded-xl border border-white/12 bg-[#121A2B] px-3.5 text-xs font-medium text-[#E9F1FF] outline-none transition focus:border-[#35C8FF]"
+                >
+                  {categories.map((cat) => (
+                    <option value={cat}>{cat === 'Semua' ? 'Semua Genre' : cat}</option>
+                  ))}
+                </select>
+
+                <span
+                  id="gv-count"
+                  class="font-mono text-xs tabular-nums text-[#35C8FF] whitespace-nowrap px-1"
+                >
+                  {String(games.length).padStart(2, '0')} Game
+                </span>
               </div>
             </div>
 
-            <div class="grid grid-cols-2 gap-6 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+            <div id="gv-grid" class="grid grid-cols-2 gap-6 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
               {games.map((game, idx) => {
                 const gameGenres = game.genres && game.genres.length > 0 ? game.genres : [game.category || 'Collection'];
                 return (
@@ -262,6 +264,34 @@ const featuredGame = games.find((g) => g.featured) ?? games[0];
                   </button>
                 );
               })}
+            </div>
+
+            <!-- Pagination -->
+            <div
+              id="gv-pagination"
+              class="mt-10 hidden flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-6"
+            >
+              <p id="gv-page-info" class="font-mono text-xs text-[#9CA9BD]"></p>
+              <div id="gv-page-buttons" class="flex flex-wrap items-center gap-1.5"></div>
+            </div>
+
+            <div
+              id="gv-empty-filter"
+              class="hidden rounded-2xl border border-white/10 bg-[#121A2B] px-6 py-12 text-center"
+            >
+              <p class="font-display text-lg font-bold text-[#E9F1FF]">
+                Tidak ada game yang cocok
+              </p>
+              <p class="mt-2 text-sm text-[#9CA9BD]">
+                Coba ubah kata kunci pencarian atau pilih genre lain.
+              </p>
+              <button
+                id="reset-gv-filters"
+                type="button"
+                class="mt-5 inline-flex items-center rounded-full border border-white/15 px-5 py-2 text-xs font-semibold text-[#E9F1FF] transition hover:border-[#35C8FF]/60 hover:text-[#35C8FF]"
+              >
+                Reset Filter
+              </button>
             </div>
           </>
         ) : (
@@ -430,10 +460,18 @@ const featuredGame = games.find((g) => g.featured) ?? games[0];
 </BaseLayout>
 
 <script>
-  const cards = document.querySelectorAll<HTMLButtonElement>('[data-game-card]');
+  const PAGE_SIZE = 10;
+  const cards = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-game-card]'));
   const featuredBtn = document.querySelector<HTMLButtonElement>('[data-open-featured-game]');
-  const catButtons = document.querySelectorAll<HTMLButtonElement>('[data-gv-cat]');
+  const genreSelect = document.getElementById('gv-genre-select') as HTMLSelectElement | null;
   const searchInput = document.getElementById('gv-search-input') as HTMLInputElement | null;
+  const grid = document.getElementById('gv-grid');
+  const countLabel = document.getElementById('gv-count');
+  const emptyBox = document.getElementById('gv-empty-filter');
+  const resetBtn = document.getElementById('reset-gv-filters');
+  const paginationWrap = document.getElementById('gv-pagination');
+  const pageInfo = document.getElementById('gv-page-info');
+  const pageButtons = document.getElementById('gv-page-buttons');
 
   const modal = document.getElementById('gamevault-modal');
   const closeBtn = document.getElementById('close-gamevault-modal');
@@ -452,10 +490,11 @@ const featuredGame = games.find((g) => g.featured) ?? games[0];
 
   let activeCat = 'Semua';
   let searchQ = '';
+  let currentPage = 1;
 
-  function filterGames() {
+  function renderGames(scrollToGrid = false) {
     const q = searchQ.trim().toLowerCase();
-    cards.forEach((card) => {
+    const matched = cards.filter((card) => {
       let genres: string[] = [];
       try {
         genres = JSON.parse(card.dataset.genres || '[]');
@@ -464,31 +503,106 @@ const featuredGame = games.find((g) => g.featured) ?? games[0];
       }
       const title = (card.dataset.title ?? '').toLowerCase();
       const desc = (card.dataset.description ?? '').toLowerCase();
+      const dev = (card.dataset.developer ?? '').toLowerCase();
       const matchesCat = activeCat === 'Semua' || genres.some((g) => g.toLowerCase() === activeCat.toLowerCase());
-      const matchesQ = !q || title.includes(q) || genres.some((g) => g.toLowerCase().includes(q)) || desc.includes(q);
-      card.classList.toggle('hidden', !(matchesCat && matchesQ));
+      const matchesQ = !q || title.includes(q) || dev.includes(q) || genres.some((g) => g.toLowerCase().includes(q)) || desc.includes(q);
+      return matchesCat && matchesQ;
     });
 
-    catButtons.forEach((btn) => {
-      const selected = btn.dataset.gvCat === activeCat;
-      btn.setAttribute('aria-pressed', String(selected));
-      btn.className = selected
-        ? 'rounded-lg px-3.5 py-2 text-xs font-semibold transition whitespace-nowrap bg-[#635BFF] text-[#E9F1FF]'
-        : 'rounded-lg px-3.5 py-2 text-xs font-medium transition whitespace-nowrap text-[#9CA9BD] hover:bg-white/5 hover:text-[#E9F1FF]';
+    const total = matched.length;
+    const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+    if (currentPage > totalPages) currentPage = totalPages;
+    const startIdx = (currentPage - 1) * PAGE_SIZE;
+    const endIdx = startIdx + PAGE_SIZE;
+    const visibleSet = new Set(matched.slice(startIdx, endIdx));
+
+    cards.forEach((card) => {
+      const show = visibleSet.has(card);
+      card.classList.toggle('hidden', !show);
+      if (show) card.setAttribute('data-anim-state', 'in');
     });
+
+    if (countLabel) {
+      countLabel.textContent = `${String(total).padStart(2, '0')} Game`;
+    }
+
+    if (emptyBox && grid) {
+      emptyBox.classList.toggle('hidden', total > 0);
+      grid.classList.toggle('hidden', total === 0);
+    }
+
+    if (paginationWrap && pageInfo && pageButtons) {
+      if (total <= PAGE_SIZE) {
+        paginationWrap.classList.add('hidden');
+        paginationWrap.classList.remove('flex');
+      } else {
+        paginationWrap.classList.remove('hidden');
+        paginationWrap.classList.add('flex');
+        const showingEnd = Math.min(endIdx, total);
+        pageInfo.textContent = `Menampilkan ${startIdx + 1}–${showingEnd} dari ${total} game (Hal ${currentPage}/${totalPages})`;
+
+        pageButtons.replaceChildren();
+        const makeBtn = (label: string, page: number, disabled: boolean, active = false) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.disabled = disabled;
+          btn.textContent = label;
+          btn.className = active
+            ? 'h-8 min-w-8 rounded-lg bg-[#635BFF] px-2.5 text-xs font-bold text-white transition'
+            : 'h-8 min-w-8 rounded-lg border border-white/12 bg-[#121A2B] px-2.5 text-xs font-medium text-[#9CA9BD] transition hover:border-[#35C8FF]/50 hover:text-white disabled:cursor-not-allowed disabled:opacity-40';
+          if (!disabled && !active) {
+            btn.addEventListener('click', () => {
+              currentPage = page;
+              renderGames(true);
+            });
+          }
+          return btn;
+        };
+
+        pageButtons.appendChild(makeBtn('←', currentPage - 1, currentPage === 1));
+        for (let p = 1; p <= totalPages; p++) {
+          if (totalPages > 7 && p !== 1 && p !== totalPages && Math.abs(p - currentPage) > 1) {
+            if (p === 2 || p === totalPages - 1) {
+              const dots = document.createElement('span');
+              dots.className = 'px-1 text-xs text-[#9CA9BD]';
+              dots.textContent = '…';
+              pageButtons.appendChild(dots);
+            }
+            continue;
+          }
+          pageButtons.appendChild(makeBtn(String(p), p, false, p === currentPage));
+        }
+        pageButtons.appendChild(makeBtn('→', currentPage + 1, currentPage === totalPages));
+      }
+    }
+
+    if (scrollToGrid && grid) {
+      grid.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
   }
 
-  catButtons.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      activeCat = btn.dataset.gvCat ?? 'Semua';
-      filterGames();
-    });
+  genreSelect?.addEventListener('change', () => {
+    activeCat = genreSelect.value || 'Semua';
+    currentPage = 1;
+    renderGames();
   });
 
   searchInput?.addEventListener('input', () => {
     searchQ = searchInput.value;
-    filterGames();
+    currentPage = 1;
+    renderGames();
   });
+
+  resetBtn?.addEventListener('click', () => {
+    activeCat = 'Semua';
+    searchQ = '';
+    currentPage = 1;
+    if (genreSelect) genreSelect.value = 'Semua';
+    if (searchInput) searchInput.value = '';
+    renderGames();
+  });
+
+  renderGames();
 
   function openGameModalFromCard(card: HTMLButtonElement) {
     if (!modal || !bannerImg || !posterImg || !specBtn || !downloadBtn) return;
