@@ -196,6 +196,19 @@ const featuredGame = games.find((g) => g.featured) ?? games[0];
                     data-title={game.title}
                     data-genres={JSON.stringify(gameGenres)}
                     data-description={game.description || ''}
+                    data-developer={game.developer || ''}
+                    data-publisher={game.publisher || ''}
+                    data-releasedate={game.releaseDate || ''}
+                    data-minos={game.minOs || ''}
+                    data-mincpu={game.minCpu || ''}
+                    data-minram={game.minRam || ''}
+                    data-mingpu={game.minGpu || ''}
+                    data-minstorage={game.minStorage || ''}
+                    data-recos={game.recOs || ''}
+                    data-reccpu={game.recCpu || ''}
+                    data-recram={game.recRam || ''}
+                    data-recgpu={game.recGpu || ''}
+                    data-recstorage={game.recStorage || ''}
                     data-poster={game.posterUrl}
                     data-banner={game.bannerUrl}
                     data-steam={game.steamUrl}
@@ -274,87 +287,143 @@ const featuredGame = games.find((g) => g.featured) ?? games[0];
     </div>
   </section>
 
-  <!-- GameVault Modal (Banner + Centered Vertical Poster + Spec Steam & Download Buttons) -->
+  <!-- Steam Store Style Game Detail Modal -->
   <div
     id="gamevault-modal"
-    class="fixed inset-0 z-50 hidden items-center justify-center bg-[#060913]/85 p-4 backdrop-blur-md"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-[#0B0F19]/90 p-3 sm:p-6 backdrop-blur-md overflow-y-auto"
     role="dialog"
     aria-modal="true"
-    aria-label="Detail GameVault"
+    aria-label="Steam Store Game Detail"
   >
-    <div class="relative w-full max-w-xl overflow-hidden rounded-2xl border border-white/15 bg-[#121A2B] shadow-2xl shadow-black/75">
-      <button
-        id="close-gamevault-modal"
-        type="button"
-        aria-label="Tutup modal"
-        class="absolute right-3 top-3 z-40 inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-[#0B1020]/85 text-sm text-[#E9F1FF] backdrop-blur-md transition hover:border-[#35C8FF]/60 hover:text-[#35C8FF]"
-      >
-        ✕
-      </button>
-
-      <!-- 1. Game Banner -->
-      <div class="relative aspect-[16/9] w-full overflow-hidden bg-[#0B1020]">
-        <div
-          aria-hidden="true"
-          class="absolute inset-0 flex items-center justify-center bg-[#0B1020]"
-          style="background-image: linear-gradient(to right, rgba(233,241,255,0.035) 1px, transparent 1px), linear-gradient(to bottom, rgba(233,241,255,0.035) 1px, transparent 1px); background-size: 24px 24px;"
-        ></div>
-        <img
-          id="gv-modal-banner"
-          src=""
-          alt="Banner game"
-          referrerpolicy="no-referrer"
-          class="relative z-10 h-full w-full object-cover"
-        />
-        <div
-          aria-hidden="true"
-          class="pointer-events-none absolute inset-0 z-20 bg-gradient-to-t from-[#121A2B] via-[#121A2B]/30 to-black/25"
-        ></div>
-      </div>
-
-      <!-- 2. Centered Vertical Poster -->
-      <div class="relative z-30 -mt-24 flex justify-center px-6">
-        <div class="aspect-[2/3] w-40 overflow-hidden rounded-xl border border-white/20 bg-[#0B1020] shadow-2xl shadow-black/70 sm:w-44">
-          <img
-            id="gv-modal-poster"
-            src=""
-            alt="Poster game vertical"
-            referrerpolicy="no-referrer"
-            class="h-full w-full object-cover"
-          />
+    <div class="relative w-full max-w-4xl max-h-[92vh] overflow-y-auto rounded-2xl border border-[#2a475e] bg-[#1b2838] text-[#c7d5e0] shadow-2xl shadow-black/80">
+      <!-- Steam Header Bar -->
+      <div class="sticky top-0 z-40 flex items-center justify-between border-b border-[#2a475e] bg-[#171a21] px-6 py-3.5">
+        <div class="flex items-center gap-2">
+          <span class="inline-block h-3 w-3 rounded-full bg-rose-500"></span>
+          <span class="inline-block h-3 w-3 rounded-full bg-amber-400"></span>
+          <span class="inline-block h-3 w-3 rounded-full bg-emerald-400"></span>
+          <span class="ml-3 font-mono text-xs font-bold uppercase tracking-wider text-[#66c0f4]">
+            STEAM STORE // NKNVERSE VAULT
+          </span>
         </div>
+        <button
+          id="close-gamevault-modal"
+          type="button"
+          aria-label="Tutup modal"
+          class="rounded-lg p-1 text-[#c7d5e0] transition hover:bg-[#2a475e] hover:text-white"
+        >
+          ✕
+        </button>
       </div>
 
-      <!-- Title & genres -->
-      <div id="gv-modal-meta" class="px-6 pt-4 text-center">
-        <div id="gv-modal-genres" class="flex flex-wrap items-center justify-center gap-1.5"></div>
-        <h3 id="gv-modal-title" class="mt-2 font-display text-xl font-bold text-[#E9F1FF]"></h3>
-        <p id="gv-modal-desc" class="mt-2 hidden text-xs leading-6 text-[#9CA9BD]"></p>
-      </div>
+      <!-- Content Area -->
+      <div class="p-6 sm:p-8 space-y-8">
+        <!-- Top Banner & Header Info -->
+        <div class="space-y-4">
+          <div class="relative aspect-[16/9] w-full overflow-hidden rounded-xl border border-[#2a475e] bg-[#0b1020]">
+            <img
+              id="gv-modal-banner"
+              src=""
+              alt="Banner game"
+              referrerpolicy="no-referrer"
+              class="h-full w-full object-cover"
+            />
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <div id="gv-modal-genres" class="flex flex-wrap gap-1.5 mb-2"></div>
+              <h2 id="gv-modal-title" class="font-display text-3xl font-extrabold text-white"></h2>
+            </div>
+            <div class="flex flex-wrap items-center gap-3">
+              <a
+                id="gv-modal-spec-btn"
+                href="#"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#2a475e] bg-[#2a475e]/40 px-5 py-2.5 text-xs font-bold text-[#66c0f4] transition hover:bg-[#2a475e] hover:text-white whitespace-nowrap"
+              >
+                <span>View on Steam ↗</span>
+              </a>
+              <a
+                id="gv-modal-download-btn"
+                href="#"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#47bfff] to-[#2092df] px-6 py-2.5 text-xs font-bold text-[#1b2838] shadow-lg shadow-cyan-500/20 transition hover:brightness-110 whitespace-nowrap"
+              >
+                <span>Download / Play ↗</span>
+              </a>
+            </div>
+          </div>
+        </div>
 
-      <!-- 3. Bottom Action Buttons: Left = Spec (Steam), Right = Download/Play -->
-      <div class="grid grid-cols-2 gap-4 p-6 pt-5">
-        <a
-          id="gv-modal-spec-btn"
-          href="#"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/15 bg-[#0B1020] px-5 py-3 text-sm font-bold text-[#E9F1FF] transition hover:border-[#35C8FF]/60 hover:text-[#35C8FF] whitespace-nowrap"
-        >
-          <span>Spec</span>
-          <span aria-hidden="true">↗</span>
-        </a>
+        <!-- Two Column Steam Layout: Left = Description & Info, Right = Poster & System Specs -->
+        <div class="grid gap-8 lg:grid-cols-12">
+          <!-- Left Column (Description, Dev, Publisher, Release Date) -->
+          <div class="space-y-6 lg:col-span-7">
+            <div class="rounded-xl border border-[#2a475e]/60 bg-[#171a21] p-6 space-y-4">
+              <h3 class="font-mono text-xs uppercase tracking-wider text-[#66c0f4]">About This Game</h3>
+              <p id="gv-modal-desc" class="text-sm leading-7 text-[#c7d5e0] whitespace-pre-line">Jelajahi pengalaman bermain game interaktif di NKNVERSE GameVault.</p>
+            </div>
 
-        <a
-          id="gv-modal-download-btn"
-          href="#"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#35C8FF] px-5 py-3 text-sm font-bold text-[#0B1020] transition hover:bg-[#66D7FF] whitespace-nowrap"
-        >
-          <span>Download</span>
-          <span aria-hidden="true">↗</span>
-        </a>
+            <div class="grid grid-cols-2 gap-4 rounded-xl border border-[#2a475e]/60 bg-[#171a21] p-5 text-xs">
+              <div>
+                <span class="block font-mono uppercase text-slate-400">Developer</span>
+                <span id="gv-modal-dev" class="mt-1 block font-semibold text-white">NKN Studios</span>
+              </div>
+              <div>
+                <span class="block font-mono uppercase text-slate-400">Publisher</span>
+                <span id="gv-modal-pub" class="mt-1 block font-semibold text-white">Nafeka Kreasi</span>
+              </div>
+              <div class="col-span-2 pt-3 border-t border-[#2a475e]/40">
+                <span class="block font-mono uppercase text-slate-400">Release Date</span>
+                <span id="gv-modal-releasedate" class="mt-1 block font-semibold text-white">2026</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column (Poster & System Requirements) -->
+          <div class="space-y-6 lg:col-span-5">
+            <div class="flex justify-center">
+              <div class="aspect-[2/3] w-48 overflow-hidden rounded-xl border border-[#2a475e] bg-[#0b1020] shadow-xl">
+                <img
+                  id="gv-modal-poster"
+                  src=""
+                  alt="Poster vertical"
+                  referrerpolicy="no-referrer"
+                  class="h-full w-full object-cover"
+                />
+              </div>
+            </div>
+
+            <!-- System Requirements Card -->
+            <div class="rounded-xl border border-[#2a475e]/60 bg-[#171a21] p-5 space-y-4 text-xs">
+              <h4 class="font-mono uppercase tracking-wider text-[#66c0f4] font-bold">System Requirements</h4>
+              
+              <div class="space-y-2">
+                <span class="font-semibold text-white uppercase tracking-wider text-[11px]">Minimum:</span>
+                <ul id="gv-modal-min-specs" class="space-y-1 text-[#9CA9BD] font-mono text-[11px]">
+                  <li>OS: Windows 10 64-bit</li>
+                  <li>Processor: Intel Core i5</li>
+                  <li>Memory: 8 GB RAM</li>
+                  <li>Graphics: NVIDIA GTX 1060</li>
+                  <li>Storage: 20 GB available space</li>
+                </ul>
+              </div>
+
+              <div class="space-y-2 pt-3 border-t border-[#2a475e]/40">
+                <span class="font-semibold text-white uppercase tracking-wider text-[11px]">Recommended:</span>
+                <ul id="gv-modal-rec-specs" class="space-y-1 text-[#9CA9BD] font-mono text-[11px]">
+                  <li>OS: Windows 11 64-bit</li>
+                  <li>Processor: Intel Core i7</li>
+                  <li>Memory: 16 GB RAM</li>
+                  <li>Graphics: NVIDIA RTX 3060</li>
+                  <li>Storage: 20 GB SSD</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -373,6 +442,11 @@ const featuredGame = games.find((g) => g.featured) ?? games[0];
   const modalTitle = document.getElementById('gv-modal-title');
   const modalGenres = document.getElementById('gv-modal-genres');
   const modalDesc = document.getElementById('gv-modal-desc');
+  const devEl = document.getElementById('gv-modal-dev');
+  const pubEl = document.getElementById('gv-modal-pub');
+  const relEl = document.getElementById('gv-modal-releasedate');
+  const minSpecsEl = document.getElementById('gv-modal-min-specs');
+  const recSpecsEl = document.getElementById('gv-modal-rec-specs');
   const specBtn = document.getElementById('gv-modal-spec-btn') as HTMLAnchorElement | null;
   const downloadBtn = document.getElementById('gv-modal-download-btn') as HTMLAnchorElement | null;
 
@@ -425,40 +499,78 @@ const featuredGame = games.find((g) => g.featured) ?? games[0];
     } catch {
       genres = [card.dataset.category || 'Collection'];
     }
-    const desc = card.dataset.description || '';
+    const desc = card.dataset.description || 'Jelajahi pengalaman bermain game interaktif di NKNVERSE GameVault.';
+    const developer = card.dataset.developer || 'NKN Studios';
+    const publisher = card.dataset.publisher || 'Nafeka Kreasi Nusantara';
+    const releaseDate = card.dataset.releasedate || '2026';
+    const minOs = card.dataset.minos || 'Windows 10/11 64-bit';
+    const minCpu = card.dataset.mincpu || 'Intel Core i5 / AMD Ryzen 5';
+    const minRam = card.dataset.minram || '8 GB RAM';
+    const minGpu = card.dataset.mingpu || 'NVIDIA GTX 1060 / AMD RX 580';
+    const minStorage = card.dataset.minstorage || '20 GB available space';
+
+    const recOs = card.dataset.recos || 'Windows 11 64-bit';
+    const recCpu = card.dataset.reccpu || 'Intel Core i7 / AMD Ryzen 7';
+    const recRam = card.dataset.recram || '16 GB RAM';
+    const recGpu = card.dataset.recgpu || 'NVIDIA RTX 3060 / AMD RX 6600';
+    const recStorage = card.dataset.recstorage || '20 GB SSD';
+
     const poster = card.dataset.poster || '';
     const banner = card.dataset.banner || poster;
     const steam = card.dataset.steam || '#';
     const download = card.dataset.download || card.dataset.play || '#';
 
-    bannerImg.style.display = '';
     bannerImg.src = banner;
-    bannerImg.alt = `Banner ${title}`;
-    bannerImg.onerror = () => {
-      bannerImg.style.display = 'none';
-    };
-
-    posterImg.style.display = '';
     posterImg.src = poster;
-    posterImg.alt = `Poster ${title}`;
-    posterImg.onerror = () => {
-      posterImg.style.display = 'none';
-    };
-
     if (modalTitle) modalTitle.textContent = title;
+    if (devEl) devEl.textContent = developer;
+    if (pubEl) pubEl.textContent = publisher;
+    if (relEl) relEl.textContent = releaseDate;
+
     if (modalGenres) {
       modalGenres.replaceChildren();
       for (const g of genres) {
         const badge = document.createElement('span');
-        badge.className =
-          'rounded-md border border-[#35C8FF]/30 bg-[#35C8FF]/10 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-[#35C8FF]';
+        badge.className = 'rounded-md border border-[#66c0f4]/30 bg-[#66c0f4]/10 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-[#66c0f4]';
         badge.textContent = g;
         modalGenres.appendChild(badge);
       }
     }
+
     if (modalDesc) {
       modalDesc.textContent = desc;
-      modalDesc.classList.toggle('hidden', !desc);
+    }
+
+    if (minSpecsEl) {
+      minSpecsEl.replaceChildren();
+      const specs = [
+        `OS: ${minOs}`,
+        `Processor: ${minCpu}`,
+        `Memory: ${minRam}`,
+        `Graphics: ${minGpu}`,
+        `Storage: ${minStorage}`
+      ];
+      for (const s of specs) {
+        const li = document.createElement('li');
+        li.textContent = s;
+        minSpecsEl.appendChild(li);
+      }
+    }
+
+    if (recSpecsEl) {
+      recSpecsEl.replaceChildren();
+      const specs = [
+        `OS: ${recOs}`,
+        `Processor: ${recCpu}`,
+        `Memory: ${recRam}`,
+        `Graphics: ${recGpu}`,
+        `Storage: ${recStorage}`
+      ];
+      for (const s of specs) {
+        const li = document.createElement('li');
+        li.textContent = s;
+        recSpecsEl.appendChild(li);
+      }
     }
 
     specBtn.href = steam;

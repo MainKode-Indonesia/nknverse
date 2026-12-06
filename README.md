@@ -13,6 +13,7 @@
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-6.x-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Firebase](https://img.shields.io/badge/Firebase-Firestore_%26_Auth-FFCA28?style=for-the-badge&logo=firebase&logoColor=black)](https://firebase.google.com/)
+[![Steam API](https://img.shields.io/badge/Steam_Store-Auto_Import-1B2838?style=for-the-badge&logo=steam&logoColor=white)](https://store.steampowered.com/)
 [![Node.js](https://img.shields.io/badge/Node.js-%E2%89%A522.0.0-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)](https://nodejs.org/)
 
 <br />
@@ -37,10 +38,59 @@ Dibangun di atas **Astro 7 SSR (`@astrojs/node`)**, **Tailwind CSS v4**, **TypeS
 | :--- | :--- | :--- |
 | **Journal** | `/journal` · `/journal/[slug]` | Pusat publikasi dan cerita (evolusi dari *KataKode*) dengan *Featured Story*, filter kategori, pencarian real-time, estimasi waktu baca, parser Markdown-lite, serta rekomendasi artikel terkait. |
 | **Projects** | `/projects` · `/project/[slug]` | Etalase portofolio dan arsip karya digital dengan status siklus hidup (`Archived`, `Completed`, `Concept`, `In Development`), galeri screenshot, sorotan pengembangan, serta filter kategori & status. |
-| **GameVault** | `/gamevault` | *Digital Playground* berisi kartu poster vertikal interaktif. Mengklik kartu membuka modal imersif berisi **Banner Game**, **Poster Vertikal** di tengah, serta 2 tombol utama (**Spec** menuju Steam & **Download** eksternal). |
+| **GameVault** | `/gamevault` | *Digital Playground* dengan **Steam Store Style Detail Modal** (layout 2 kolom: deskripsi lengkap, developer, publisher, tanggal rilis, poster 2:3, banner 16:9, spesifikasi sistem Minimum & Recommended, filter multi-genre, serta tombol **View on Steam** & **Download / Play**). |
 | **Creator** | `/creator` | Halaman identitas personal, headline editorial, biografi, perjalanan kreatif, keahlian, minat personal, dan karya pilihan yang dikelola secara dinamis melalui Studio Console. |
 
 > Rute lama `/blog/*` dan `/owner` otomatis diarahkan (`301 Redirect`) menuju `/journal/*` dan `/creator` demi menjaga kompatibilitas tautan.
+
+---
+
+## Studio Console (`/admin`)
+
+Panel manajemen terpadu yang hanya dapat diakses melalui **Firebase Authentication (Email & Password + Email Verified)**:
+
+- **Auto-Import Steam Store API (`GET /api/steam-app`)** — Di tab **GameVault**, admin dapat mencari judul game, memasukkan App ID, atau menempelkan URL Steam Store untuk menarik otomatis judul, slug, multi-genre, deskripsi lengkap, developer, publisher, tanggal rilis, poster vertical 2:3, banner 16:9, link Steam, serta spesifikasi sistem **Minimum & Recommended** — admin hanya perlu memasukkan **Link Download** eksternal.
+- **Multi-Genre Manager** — Dukungan memilih banyak genre sekaligus untuk setiap game serta menambahkan genre baru secara dinamis.
+- **Manajemen Projects, Journal & GameVault (CRUD Penuh)** — Tambah, sunting, atur status visibilitas (`published` / `draft`), tandai `featured`, dan hapus entri secara real-time ke Cloud Firestore.
+- **Upload Gambar Terproteksi (`POST /api/upload-cover`)** — Mendukung *drag-and-drop*, kompresi otomatis di browser, verifikasi token ID Firebase admin, validasi *magic bytes* (`PNG`, `JPG`, `WebP` maks. 5 MB), dan penyajian publik melalui `GET` / `HEAD /api/covers/[filename]`.
+- **Creator Profile Editor** — Pengelolaan foto, nama, peran, headline, biografi, perjalanan kreatif, keahlian, dan minat di dokumen `/creatorProfile/main`.
+- **Database Reset / Hapus Semua Data** — Aksi pembersihan terautentikasi di workspace admin untuk mengosongkan seluruh koleksi Firestore beserta file cover terunggah di server.
+
+---
+
+## Daftar File Penting (Panduan Download Terpisah & Deployment)
+
+Gunakan daftar ini jika Anda mengunduh atau memindahkan file ke server produksi secara terpisah:
+
+### 1. File Secret & Runtime Data (Tidak Masuk Git / Wajib Dipindah Manual)
+File berikut otomatis dilindungi oleh `.gitignore` agar kredensial tidak pernah bocor ke repository publik. Simpan dan salin secara terpisah ke server Anda:
+
+| File / Folder | Fungsi & Keterangan |
+| :--- | :--- |
+| `firebase-applet-config.json` | Konfigurasi proyek Firebase (API Key, Project ID, Auth Domain, App ID, Database ID). **Wajib ada** di server *kecuali* Anda mengisi semua variabel `PUBLIC_FIREBASE_*` di `.env`. |
+| `.env` | Variabel environment lokal/produksi (disalin dari `.env.example`, berisi `PUBLIC_SITE_URL` dan/atau variabel `PUBLIC_FIREBASE_*`). |
+| `data/uploads/covers/` | Folder penyimpanan gambar cover/poster/banner yang pernah diunggah lewat fitur Upload Admin (diabaikan oleh `.gitignore`). |
+
+### 2. File Inti Aplikasi (Wajib Ada untuk Build & Menjalankan Server)
+
+| File / Folder | Fungsi & Keterangan |
+| :--- | :--- |
+| `package.json` & `bun.lock` | Daftar dependensi, versi paket, dan skrip `dev` / `build` / `start`. |
+| `astro.config.mjs` | Konfigurasi Astro 7 SSR (`@astrojs/node`), Tailwind v4, dan `@astrojs/sitemap`. |
+| `tsconfig.json` | Konfigurasi TypeScript proyek. |
+| `.env.example` & `.gitignore` | Template variabel environment dan daftar proteksi file rahasia Git. |
+| `firebase-blueprint.json` | Definisi skema entitas & koleksi Firestore proyek. |
+| `firestore.rules` | Aturan keamanan produksi Cloud Firestore (wajib dideploy ke Firebase Console). |
+| `public/` | Aset statis publik (`favicon.svg`, `favicon.ico`, `og-image.png`, `robots.txt`). |
+| `src/` | **Seluruh kode sumber aplikasi** (pages, API routes, components, layouts, lib, data, styles, assets). |
+
+### 3. File Pendukung / Opsional (Tidak Dibutuhkan saat Runtime Produksi)
+
+| File | Keterangan |
+| :--- | :--- |
+| `eslint.config.mjs` & `firestore.rules.test.ts` | Digunakan hanya untuk audit keamanan aturan Firestore saat pengembangan. |
+| `security_spec.md` & `AGENTS.md` | Catatan spesifikasi dan panduan pengembangan internal. |
+| `DRAFT_firestore.rules` & `astro.config.mjs.backup` | Arsip draf/backup pengembangan (otomatis diabaikan oleh `.gitignore`). |
 
 ---
 
@@ -57,7 +107,7 @@ Halaman utama (`/`) dirancang sebagai pintu gerbang eksplorasi ekosistem dengan 
 7. **06 · About NKNVERSE** — Narasi filosofi *Discover · Create · Experience* dengan animasi *counter-drift* dan *focus-blur materialize*.
 8. **07 · Nafeka Endorsement & Footer** — Kartu afiliasi induk *Nafeka Kreasi Nusantara* dengan efek *portal bloom*, diikuti gelombang kolom Footer dan salin email cepat.
 
-Semua animasi bersifat *progressive-enhanced* (aman jika JavaScript nonaktif) dan menghormati pengaturan sistem `prefers-reduced-motion: reduce`.
+Semua animasi bersifat *progressive-enhanced* dan menghormati pengaturan sistem `prefers-reduced-motion: reduce`.
 
 ---
 
@@ -76,27 +126,6 @@ Semua animasi bersifat *progressive-enhanced* (aman jika JavaScript nonaktif) da
 
 ---
 
-## Studio Console (`/admin`)
-
-Panel manajemen terpadu yang hanya dapat diakses melalui **Firebase Authentication (Email & Password + Email Verified)**:
-
-- **Manajemen Projects, Journal & GameVault (CRUD Penuh)** — Tambah, sunting, atur status visibilitas (`published` / `draft`), tandai `featured`, dan hapus entri secara real-time ke Cloud Firestore.
-- **Upload Gambar Terproteksi (`POST /api/upload-cover`)** — Mendukung *drag-and-drop*, kompresi otomatis di browser, verifikasi token ID Firebase admin, validasi *magic bytes* (`PNG`, `JPG`, `WebP` maks. 5 MB), dan penyajian publik melalui `GET` / `HEAD /api/covers/[filename]`.
-- **Live Preview Card Simulator** — Pratinjau tampilan kartu proyek, artikel, dan profil kreator secara langsung sebelum dipublikasikan.
-- **Creator Profile Editor** — Pengelolaan foto, nama, peran, headline, biografi, perjalanan kreatif, keahlian, dan minat di dokumen `/creatorProfile/main`.
-- **Database Reset / Hapus Semua Data** — Aksi pembersihan terautentikasi di workspace admin untuk mengosongkan seluruh koleksi Firestore beserta file cover terunggah di server dalam satu konfirmasi aman.
-
----
-
-## Global Search, SEO & Social Sharing
-
-- **Global Command Search (`⌘K` / `Ctrl+K`)** — Modal pencarian cepat lintas koleksi melalui `GET /api/search.json` yang mencakup *Projects*, *Journal*, dan *GameVault*.
-- **Dynamic Meta Tags & Open Graph** — `<title>`, `og:title`, `og:description`, `og:image`, canonical URL, `robots.txt`, serta sitemap XML otomatis (`@astrojs/sitemap`) dengan resolusi host dinamis (`x-forwarded-proto` & `x-forwarded-host`).
-- **JSON-LD Structured Data** — Skema `WebSite`, `Organization`, `CollectionPage`, `CreativeWork`, `BlogPosting`, dan `ProfilePage`.
-- **Social Share Buttons** — Tombol berbagi siap pakai ke WhatsApp, LinkedIn, X, Facebook, Telegram, Threads, salin tautan, serta Web Share API.
-
----
-
 ## Skema Data Firestore & Keamanan
 
 Mengacu pada `firebase-blueprint.json` dan `firestore.rules` (lolos audit `@firebase/eslint-plugin-security-rules`):
@@ -105,7 +134,7 @@ Mengacu pada `firebase-blueprint.json` dan `firestore.rules` (lolos audit `@fire
 | :--- | :--- | :--- | :--- |
 | `/projects/{slug}` | Proyek showcase & arsip karya | Hanya `status == 'published'` | Admin terverifikasi |
 | `/articles/{slug}` | Artikel & cerita NKNVERSE Journal | Hanya `status == 'published'` | Admin terverifikasi |
-| `/games/{slug}` | Katalog poster, banner & tautan GameVault | Hanya `status == 'published'` | Admin terverifikasi |
+| `/games/{slug}` | Katalog poster, banner, spek PC & tautan GameVault | Hanya `status == 'published'` | Admin terverifikasi |
 | `/creatorProfile/main` | Dokumen tunggal profil halaman `/creator` | Read-only (`get`) | Admin terverifikasi |
 | `/admins/{uid}` | Registri role administrator tambahan | Tidak publik | Bootstrap admin |
 
@@ -121,7 +150,7 @@ Mengacu pada `firebase-blueprint.json` dan `firestore.rules` (lolos audit `@fire
 │   │   ├── AboutNknverseSection.astro   # Bagian filosofi Discover · Create · Experience
 │   │   ├── AdminArticlesPanel.astro     # Modul CMS Journal di /admin
 │   │   ├── AdminCreatorPanel.astro      # Modul editor profil Creator di /admin
-│   │   ├── AdminGamesPanel.astro        # Modul CMS GameVault di /admin
+│   │   ├── AdminGamesPanel.astro        # Modul CMS GameVault + Auto-Import Steam API
 │   │   ├── ArticleCard.astro            # Kartu artikel editorial
 │   │   ├── ExploreUniverse.astro        # Empat dimensi utama NKNVERSE
 │   │   ├── FeaturedDiscoveries.astro    # Sorotan kurasi lintas dimensi di beranda
@@ -139,7 +168,7 @@ Mengacu pada `firebase-blueprint.json` dan `firestore.rules` (lolos audit `@fire
 │   ├── data/
 │   │   ├── articles.ts                  # Tipe Article, parser Markdown-lite & batasan
 │   │   ├── creator.ts                   # Tipe CreatorProfile & batasan field
-│   │   ├── games.ts                     # Tipe Game & batasan field GameVault
+│   │   ├── games.ts                     # Tipe Game, multi-genre, spek PC & batasan field
 │   │   └── projects.ts                  # Tipe Project, status metadata & batasan field
 │   ├── layouts/
 │   │   └── BaseLayout.astro             # HTML shell, SEO meta, JSON-LD & motion observer
@@ -147,6 +176,8 @@ Mengacu pada `firebase-blueprint.json` dan `firestore.rules` (lolos audit `@fire
 │   │   ├── articles.ts                  # Query & mutasi Firestore untuk Journal
 │   │   ├── cover-storage.ts             # Validasi magic bytes, auth server & path upload
 │   │   ├── creator.ts                   # Query & mutasi Firestore untuk Creator Profile
+│   │   ├── firebase-config.ts           # Resolver konfigurasi client Firebase (file/env/meta)
+│   │   ├── firebase-server-config.ts    # Resolver konfigurasi server Firebase (file/.env)
 │   │   ├── firebase.ts                  # Inisialisasi Firebase SDK, Firestore & Auth
 │   │   ├── games.ts                     # Query & mutasi Firestore untuk GameVault
 │   │   └── projects.ts                  # Query & mutasi Firestore untuk Projects
@@ -155,7 +186,7 @@ Mengacu pada `firebase-blueprint.json` dan `firestore.rules` (lolos audit `@fire
 │   │   ├── about.astro                  # Halaman About NKNVERSE
 │   │   ├── contact.astro                # Halaman kontak & inquiry kolaborasi
 │   │   ├── creator.astro                # Halaman profil Creator dinamis
-│   │   ├── gamevault.astro              # Galeri GameVault & modal detail game
+│   │   ├── gamevault.astro              # Galeri GameVault & modal detail ala Steam Store
 │   │   ├── admin.astro                  # NKNVERSE Studio Console
 │   │   ├── owner.astro                  # 301 Redirect ke /creator
 │   │   ├── blog/                        # 301 Redirect ke /journal
@@ -163,22 +194,25 @@ Mengacu pada `firebase-blueprint.json` dan `firestore.rules` (lolos audit `@fire
 │   │   ├── projects/                    # Katalog interaktif (/projects)
 │   │   ├── project/                     # Detail proyek SSR (/project/[slug])
 │   │   └── api/
+│   │       ├── steam-app.ts             # Proxy API terautentikasi ke Steam Store API
 │   │       ├── search.json.ts           # Indeks pencarian global lintas koleksi
 │   │       ├── upload-cover.ts          # Endpoint POST upload gambar terautentikasi
 │   │       ├── purge-covers.ts          # Endpoint POST pembersihan file cover terautentikasi
 │   │       └── covers/[filename].ts     # Penyaji gambar cover GET/HEAD publik
 │   └── styles/
 │       └── global.css                   # Entry Tailwind v4, palet & mesin animasi CSS
+├── .env.example                         # Template variabel environment produksi
+├── .gitignore                           # Proteksi file secret, cache & data upload lokal
+├── astro.config.mjs                     # Konfigurasi Astro SSR, Node adapter & sitemap
+├── eslint.config.mjs                    # Konfigurasi audit keamanan Firestore Rules
 ├── firebase-blueprint.json              # Skema entitas & struktur koleksi Firestore
 ├── firestore.rules                      # Aturan keamanan produksi Cloud Firestore
-├── eslint.config.mjs                    # Konfigurasi audit keamanan Firestore Rules
-├── astro.config.mjs                     # Konfigurasi Astro SSR, Node adapter & sitemap
 └── package.json                         # Dependensi dan skrip perintah
 ```
 
 ---
 
-## Memulai Pengembangan Lokal
+## Memulai Pengembangan & Deployment Server
 
 ### Prasyarat
 - **Node.js** `>= 22.0.0`
@@ -192,19 +226,24 @@ npm install
 
 ### 2. Konfigurasi Firebase & Environment
 
-Pastikan berkas `firebase-applet-config.json` tersedia di root proyek (otomatis diabaikan oleh `.gitignore`), atau atur variabel opsional pada `.env` dari `.env.example`:
+Pilih salah satu metode berikut (keduanya diabaikan oleh `.gitignore`):
+- **Opsi A:** Letakkan berkas `firebase-applet-config.json` di root proyek.
+- **Opsi B:** Salin `.env.example` menjadi `.env` lalu isi variabel `PUBLIC_FIREBASE_*`:
 
 ```bash
 cp .env.example .env
 ```
 
-### 3. Jalankan Server Pengembangan
+### 3. Menjalankan di Lokal atau Server Produksi
 
 ```bash
+# Mode pengembangan (http://localhost:3000)
 npm run dev
-```
 
-Aplikasi berjalan di **`http://localhost:3000`**.
+# Build & jalankan produksi (Port 3000)
+npm run build
+npm run start
+```
 
 ---
 

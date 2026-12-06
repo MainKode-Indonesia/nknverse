@@ -4,6 +4,19 @@ export interface Game {
   category?: string;
   genres?: string[];
   description?: string;
+  developer?: string;
+  publisher?: string;
+  releaseDate?: string;
+  minOs?: string;
+  minCpu?: string;
+  minRam?: string;
+  minGpu?: string;
+  minStorage?: string;
+  recOs?: string;
+  recCpu?: string;
+  recRam?: string;
+  recGpu?: string;
+  recStorage?: string;
   featured?: boolean;
   posterUrl: string;
   bannerUrl: string;
@@ -22,7 +35,8 @@ export const GAME_CONSTRAINTS = {
   MAX_TITLE_LENGTH: 120,
   MAX_CATEGORY_LENGTH: 60,
   MAX_GENRES: 8,
-  MAX_DESCRIPTION_LENGTH: 1000,
+  MAX_DESCRIPTION_LENGTH: 2000,
   MAX_IMAGE_URL_LENGTH: 1000,
   MAX_URL_LENGTH: 500,
 } as const;
+

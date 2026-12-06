@@ -40,19 +40,27 @@ client_secret*.json
 *serviceAccount*.json
 *service-account*.json
 serviceAccountKey.json
+*adminsdk*.json
 firebase-adminsdk-*.json
 
 # firebase config & local cache
 firebase-applet-config.json
+firebase-applet-config*.json
+firebase-config*.json
 google-services.json
 GoogleService-Info.plist
+.firebaserc
 .firebase/
 
-# local uploaded media & internal workspace data
+# local uploaded media, backups & internal workspace data
 /data/
 /.aistudio/
+*.backup
+*.bak
+DRAFT_*.rules
 
 # OS & editor files
 .DS_Store
 .idea/
+
 
