@@ -221,13 +221,82 @@
         },
         "category": {
           "type": "string",
-          "description": "Optional game genre/category (e.g., RPG, Indie, Action, Interactive).",
+          "description": "Primary game genre/category (mirrors first item of genres).",
           "maxLength": 60
+        },
+        "genres": {
+          "type": "array",
+          "description": "Multi-genre list for the game (1 to 8 items)."
         },
         "description": {
           "type": "string",
-          "description": "Optional concise description of the game or interactive experience.",
-          "maxLength": 1000
+          "description": "Optional detailed Steam-style overview of the game or interactive experience.",
+          "maxLength": 2000
+        },
+        "developer": {
+          "type": "string",
+          "description": "Optional game developer studio name.",
+          "maxLength": 200
+        },
+        "publisher": {
+          "type": "string",
+          "description": "Optional game publisher name.",
+          "maxLength": 200
+        },
+        "releaseDate": {
+          "type": "string",
+          "description": "Optional release date label.",
+          "maxLength": 100
+        },
+        "minOs": {
+          "type": "string",
+          "description": "Optional Minimum PC OS requirement.",
+          "maxLength": 400
+        },
+        "minCpu": {
+          "type": "string",
+          "description": "Optional Minimum PC Processor requirement.",
+          "maxLength": 400
+        },
+        "minRam": {
+          "type": "string",
+          "description": "Optional Minimum PC Memory/RAM requirement.",
+          "maxLength": 400
+        },
+        "minGpu": {
+          "type": "string",
+          "description": "Optional Minimum PC Graphics requirement.",
+          "maxLength": 400
+        },
+        "minStorage": {
+          "type": "string",
+          "description": "Optional Minimum PC Storage requirement.",
+          "maxLength": 400
+        },
+        "recOs": {
+          "type": "string",
+          "description": "Optional Recommended PC OS requirement.",
+          "maxLength": 400
+        },
+        "recCpu": {
+          "type": "string",
+          "description": "Optional Recommended PC Processor requirement.",
+          "maxLength": 400
+        },
+        "recRam": {
+          "type": "string",
+          "description": "Optional Recommended PC Memory/RAM requirement.",
+          "maxLength": 400
+        },
+        "recGpu": {
+          "type": "string",
+          "description": "Optional Recommended PC Graphics requirement.",
+          "maxLength": 400
+        },
+        "recStorage": {
+          "type": "string",
+          "description": "Optional Recommended PC Storage requirement.",
+          "maxLength": 400
         },
         "featured": {
           "type": "boolean",
@@ -287,6 +356,7 @@
       "required": [
         "slug",
         "title",
+        "genres",
         "posterUrl",
         "bannerUrl",
         "steamUrl",

@@ -303,6 +303,32 @@ import { CREATOR_CONSTRAINTS } from '../data/creator';
         : 'rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-xs font-medium text-rose-200';
   }
 
+  function formatFirestoreError(error: unknown): string {
+    const msg = error instanceof Error ? error.message : String(error);
+    if (msg.includes('Missing or insufficient permissions')) {
+      try {
+        const parsed = JSON.parse(msg) as {
+          operationType?: string;
+          path?: string | null;
+          authInfo?: {
+            email?: string | null;
+            emailVerified?: boolean | null;
+          };
+        };
+        const signedEmail = parsed.authInfo?.email ?? '-';
+        const op = parsed.operationType ?? 'write';
+        const targetPath = parsed.path ?? 'creatorProfile/main';
+        if (parsed.authInfo?.emailVerified === false) {
+          return `Token verifikasi email belum aktif untuk "${signedEmail}". Klik Keluar lalu login kembali.`;
+        }
+        return `Akses ditolak Firestore Rules (${op} ${targetPath}) untuk "${signedEmail}". Pastikan email terverifikasi.`;
+      } catch {
+        return 'Akses ditolak Firestore Rules. Pastikan aturan Firestore terbaru sudah diterapkan dan email admin terverifikasi.';
+      }
+    }
+    return msg;
+  }
+
   function updateCreatorPreview() {
     previewName.textContent = fieldDisplayName.value.trim() || 'Nama Creator';
     previewRole.textContent = fieldRole.value.trim() || 'Peran Creator';
@@ -476,8 +502,7 @@ import { CREATOR_CONSTRAINTS } from '../data/creator';
       });
       showCreatorBanner('Profil Creator berhasil diperbarui di Firestore.', 'success');
     } catch (error) {
-      const msg = error instanceof Error ? error.message : String(error);
-      showCreatorBanner(msg, 'error');
+      showCreatorBanner(formatFirestoreError(error), 'error');
     } finally {
       saveBtn.disabled = false;
       saveBtn.textContent = 'Simpan Profil Creator';
@@ -492,8 +517,7 @@ import { CREATOR_CONSTRAINTS } from '../data/creator';
       clearCreatorForm();
       showCreatorBanner('Data Creator Profile berhasil dikosongkan dari Firestore.', 'success');
     } catch (error) {
-      const msg = error instanceof Error ? error.message : String(error);
-      showCreatorBanner(msg, 'error');
+      showCreatorBanner(formatFirestoreError(error), 'error');
     } finally {
       deleteCreatorBtn.disabled = false;
       deleteCreatorBtn.textContent = 'Kosongkan Profil';
@@ -502,6 +526,12 @@ import { CREATOR_CONSTRAINTS } from '../data/creator';
 
   window.addEventListener('nkn:database-purged', () => {
     clearCreatorForm();
+  });
+
+  window.addEventListener('nkn:auth-verified', () => {
+    if (!loadedOnce) {
+      void loadCreatorProfile();
+    }
   });
 
   if (isFirebaseConfigured) {

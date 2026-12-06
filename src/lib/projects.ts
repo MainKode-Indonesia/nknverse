@@ -171,10 +171,14 @@ export async function getPublishedProjectBySlug(
 export async function ensureVerifiedAuthToken(): Promise<void> {
   const user = auth.currentUser;
   if (!user) return;
-  if (user.emailVerified) {
-    const tokenResult = await user.getIdTokenResult();
+  if (!user.emailVerified) {
+    await user.reload();
+  }
+  const refreshedUser = auth.currentUser;
+  if (refreshedUser?.emailVerified) {
+    const tokenResult = await refreshedUser.getIdTokenResult();
     if (tokenResult.claims.email_verified !== true) {
-      await user.getIdToken(true);
+      await refreshedUser.getIdToken(true);
     }
   }
 }

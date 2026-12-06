@@ -189,6 +189,7 @@ service cloud.firestore {
       return data.keys().hasAll([
         'slug',
         'title',
+        'genres',
         'posterUrl',
         'bannerUrl',
         'steamUrl',
@@ -202,7 +203,21 @@ service cloud.firestore {
         'slug',
         'title',
         'category',
+        'genres',
         'description',
+        'developer',
+        'publisher',
+        'releaseDate',
+        'minOs',
+        'minCpu',
+        'minRam',
+        'minGpu',
+        'minStorage',
+        'recOs',
+        'recCpu',
+        'recRam',
+        'recGpu',
+        'recStorage',
         'featured',
         'posterUrl',
         'bannerUrl',
@@ -222,7 +237,26 @@ service cloud.firestore {
       && data.title.size() >= 1
       && data.title.size() <= 120
       && (!('category' in data) || (data.category is string && data.category.size() <= 60))
-      && (!('description' in data) || (data.description is string && data.description.size() <= 1000))
+      && data.genres is list
+      && data.genres.size() >= 1
+      && data.genres.size() <= 8
+      && data.genres[0] is string
+      && data.genres[0].size() >= 1
+      && data.genres[0].size() <= 60
+      && (!('description' in data) || (data.description is string && data.description.size() <= 2000))
+      && (!('developer' in data) || (data.developer is string && data.developer.size() <= 200))
+      && (!('publisher' in data) || (data.publisher is string && data.publisher.size() <= 200))
+      && (!('releaseDate' in data) || (data.releaseDate is string && data.releaseDate.size() <= 100))
+      && (!('minOs' in data) || (data.minOs is string && data.minOs.size() <= 400))
+      && (!('minCpu' in data) || (data.minCpu is string && data.minCpu.size() <= 400))
+      && (!('minRam' in data) || (data.minRam is string && data.minRam.size() <= 400))
+      && (!('minGpu' in data) || (data.minGpu is string && data.minGpu.size() <= 400))
+      && (!('minStorage' in data) || (data.minStorage is string && data.minStorage.size() <= 400))
+      && (!('recOs' in data) || (data.recOs is string && data.recOs.size() <= 400))
+      && (!('recCpu' in data) || (data.recCpu is string && data.recCpu.size() <= 400))
+      && (!('recRam' in data) || (data.recRam is string && data.recRam.size() <= 400))
+      && (!('recGpu' in data) || (data.recGpu is string && data.recGpu.size() <= 400))
+      && (!('recStorage' in data) || (data.recStorage is string && data.recStorage.size() <= 400))
       && (!('featured' in data) || data.featured is bool)
       && data.posterUrl is string
       && data.posterUrl.size() >= 1
@@ -429,7 +463,21 @@ service cloud.firestore {
         && incoming().diff(existing()).affectedKeys().hasOnly([
           'title',
           'category',
+          'genres',
           'description',
+          'developer',
+          'publisher',
+          'releaseDate',
+          'minOs',
+          'minCpu',
+          'minRam',
+          'minGpu',
+          'minStorage',
+          'recOs',
+          'recCpu',
+          'recRam',
+          'recGpu',
+          'recStorage',
           'featured',
           'posterUrl',
           'bannerUrl',

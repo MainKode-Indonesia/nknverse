@@ -192,6 +192,9 @@ export function validateGameInput(input: GameInput): string | null {
   const title = input.title.trim();
   const genres = (input.genres ?? []).map((g) => g.trim()).filter(Boolean);
   const description = input.description?.trim() ?? '';
+  const developer = input.developer?.trim() ?? '';
+  const publisher = input.publisher?.trim() ?? '';
+  const releaseDate = input.releaseDate?.trim() ?? '';
   const posterUrl = input.posterUrl.trim();
   const bannerUrl = input.bannerUrl.trim();
   const steamUrl = input.steamUrl.trim();
@@ -213,8 +216,20 @@ export function validateGameInput(input: GameInput): string | null {
   if (genres.length > GAME_CONSTRAINTS.MAX_GENRES) {
     return `Maksimal ${GAME_CONSTRAINTS.MAX_GENRES} genre per game.`;
   }
+  if (genres.some((g) => g.length > GAME_CONSTRAINTS.MAX_CATEGORY_LENGTH)) {
+    return `Nama setiap genre maksimal ${GAME_CONSTRAINTS.MAX_CATEGORY_LENGTH} karakter.`;
+  }
   if (description.length > GAME_CONSTRAINTS.MAX_DESCRIPTION_LENGTH) {
     return `Deskripsi maksimal ${GAME_CONSTRAINTS.MAX_DESCRIPTION_LENGTH} karakter.`;
+  }
+  if (developer.length > GAME_CONSTRAINTS.MAX_COMPANY_LENGTH) {
+    return `Nama Developer maksimal ${GAME_CONSTRAINTS.MAX_COMPANY_LENGTH} karakter.`;
+  }
+  if (publisher.length > GAME_CONSTRAINTS.MAX_COMPANY_LENGTH) {
+    return `Nama Publisher maksimal ${GAME_CONSTRAINTS.MAX_COMPANY_LENGTH} karakter.`;
+  }
+  if (releaseDate.length > GAME_CONSTRAINTS.MAX_RELEASE_DATE_LENGTH) {
+    return `Tanggal rilis maksimal ${GAME_CONSTRAINTS.MAX_RELEASE_DATE_LENGTH} karakter.`;
   }
   if (!posterUrl || posterUrl.length > GAME_CONSTRAINTS.MAX_IMAGE_URL_LENGTH) {
     return `Poster vertical wajib diisi (maksimal ${GAME_CONSTRAINTS.MAX_IMAGE_URL_LENGTH} karakter).`;
@@ -250,6 +265,10 @@ export function validateGameInput(input: GameInput): string | null {
   return null;
 }
 
+function clampStr(value: string | undefined, max: number): string {
+  return (value ?? '').trim().slice(0, max);
+}
+
 export async function createGameInFirestore(input: GameInput): Promise<void> {
   const user = auth.currentUser;
   if (!user) {
@@ -264,11 +283,14 @@ export async function createGameInFirestore(input: GameInput): Promise<void> {
 
   const slug = input.slug.trim();
   const path = `${GAMES_COLLECTION}/${slug}`;
-  const cleanGenres = input.genres.map((g) => g.trim()).filter(Boolean);
+  const cleanGenres = input.genres
+    .map((g) => g.trim().slice(0, GAME_CONSTRAINTS.MAX_CATEGORY_LENGTH))
+    .filter(Boolean)
+    .slice(0, GAME_CONSTRAINTS.MAX_GENRES);
 
   const payload: Record<string, unknown> = {
     slug,
-    title: input.title.trim(),
+    title: clampStr(input.title, GAME_CONSTRAINTS.MAX_TITLE_LENGTH),
     category: cleanGenres[0] || 'Interactive',
     genres: cleanGenres,
     featured: Boolean(input.featured),
@@ -282,21 +304,37 @@ export async function createGameInFirestore(input: GameInput): Promise<void> {
     updatedAt: serverTimestamp(),
   };
 
-  if (input.description?.trim()) payload.description = input.description.trim();
-  if (input.developer?.trim()) payload.developer = input.developer.trim();
-  if (input.publisher?.trim()) payload.publisher = input.publisher.trim();
-  if (input.releaseDate?.trim()) payload.releaseDate = input.releaseDate.trim();
-  if (input.minOs?.trim()) payload.minOs = input.minOs.trim();
-  if (input.minCpu?.trim()) payload.minCpu = input.minCpu.trim();
-  if (input.minRam?.trim()) payload.minRam = input.minRam.trim();
-  if (input.minGpu?.trim()) payload.minGpu = input.minGpu.trim();
-  if (input.minStorage?.trim()) payload.minStorage = input.minStorage.trim();
-  if (input.recOs?.trim()) payload.recOs = input.recOs.trim();
-  if (input.recCpu?.trim()) payload.recCpu = input.recCpu.trim();
-  if (input.recRam?.trim()) payload.recRam = input.recRam.trim();
-  if (input.recGpu?.trim()) payload.recGpu = input.recGpu.trim();
-  if (input.recStorage?.trim()) payload.recStorage = input.recStorage.trim();
-  if (input.playUrl?.trim()) payload.playUrl = input.playUrl.trim();
+  const description = clampStr(input.description, GAME_CONSTRAINTS.MAX_DESCRIPTION_LENGTH);
+  const developer = clampStr(input.developer, GAME_CONSTRAINTS.MAX_COMPANY_LENGTH);
+  const publisher = clampStr(input.publisher, GAME_CONSTRAINTS.MAX_COMPANY_LENGTH);
+  const releaseDate = clampStr(input.releaseDate, GAME_CONSTRAINTS.MAX_RELEASE_DATE_LENGTH);
+  const minOs = clampStr(input.minOs, GAME_CONSTRAINTS.MAX_SPEC_FIELD_LENGTH);
+  const minCpu = clampStr(input.minCpu, GAME_CONSTRAINTS.MAX_SPEC_FIELD_LENGTH);
+  const minRam = clampStr(input.minRam, GAME_CONSTRAINTS.MAX_SPEC_FIELD_LENGTH);
+  const minGpu = clampStr(input.minGpu, GAME_CONSTRAINTS.MAX_SPEC_FIELD_LENGTH);
+  const minStorage = clampStr(input.minStorage, GAME_CONSTRAINTS.MAX_SPEC_FIELD_LENGTH);
+  const recOs = clampStr(input.recOs, GAME_CONSTRAINTS.MAX_SPEC_FIELD_LENGTH);
+  const recCpu = clampStr(input.recCpu, GAME_CONSTRAINTS.MAX_SPEC_FIELD_LENGTH);
+  const recRam = clampStr(input.recRam, GAME_CONSTRAINTS.MAX_SPEC_FIELD_LENGTH);
+  const recGpu = clampStr(input.recGpu, GAME_CONSTRAINTS.MAX_SPEC_FIELD_LENGTH);
+  const recStorage = clampStr(input.recStorage, GAME_CONSTRAINTS.MAX_SPEC_FIELD_LENGTH);
+  const playUrl = clampStr(input.playUrl, GAME_CONSTRAINTS.MAX_URL_LENGTH);
+
+  if (description) payload.description = description;
+  if (developer) payload.developer = developer;
+  if (publisher) payload.publisher = publisher;
+  if (releaseDate) payload.releaseDate = releaseDate;
+  if (minOs) payload.minOs = minOs;
+  if (minCpu) payload.minCpu = minCpu;
+  if (minRam) payload.minRam = minRam;
+  if (minGpu) payload.minGpu = minGpu;
+  if (minStorage) payload.minStorage = minStorage;
+  if (recOs) payload.recOs = recOs;
+  if (recCpu) payload.recCpu = recCpu;
+  if (recRam) payload.recRam = recRam;
+  if (recGpu) payload.recGpu = recGpu;
+  if (recStorage) payload.recStorage = recStorage;
+  if (playUrl) payload.playUrl = playUrl;
 
   try {
     await setDoc(doc(db, GAMES_COLLECTION, slug), payload);
@@ -321,32 +359,35 @@ export async function updateGameInFirestore(
   }
 
   const path = `${GAMES_COLLECTION}/${slug}`;
-  const cleanGenres = input.genres.map((g) => g.trim()).filter(Boolean);
+  const cleanGenres = input.genres
+    .map((g) => g.trim().slice(0, GAME_CONSTRAINTS.MAX_CATEGORY_LENGTH))
+    .filter(Boolean)
+    .slice(0, GAME_CONSTRAINTS.MAX_GENRES);
 
   const updatePayload: Record<string, unknown> = {
-    title: input.title.trim(),
+    title: clampStr(input.title, GAME_CONSTRAINTS.MAX_TITLE_LENGTH),
     category: cleanGenres[0] || 'Interactive',
     genres: cleanGenres,
-    description: input.description?.trim() ?? '',
-    developer: input.developer?.trim() ?? '',
-    publisher: input.publisher?.trim() ?? '',
-    releaseDate: input.releaseDate?.trim() ?? '',
-    minOs: input.minOs?.trim() ?? '',
-    minCpu: input.minCpu?.trim() ?? '',
-    minRam: input.minRam?.trim() ?? '',
-    minGpu: input.minGpu?.trim() ?? '',
-    minStorage: input.minStorage?.trim() ?? '',
-    recOs: input.recOs?.trim() ?? '',
-    recCpu: input.recCpu?.trim() ?? '',
-    recRam: input.recRam?.trim() ?? '',
-    recGpu: input.recGpu?.trim() ?? '',
-    recStorage: input.recStorage?.trim() ?? '',
+    description: clampStr(input.description, GAME_CONSTRAINTS.MAX_DESCRIPTION_LENGTH),
+    developer: clampStr(input.developer, GAME_CONSTRAINTS.MAX_COMPANY_LENGTH),
+    publisher: clampStr(input.publisher, GAME_CONSTRAINTS.MAX_COMPANY_LENGTH),
+    releaseDate: clampStr(input.releaseDate, GAME_CONSTRAINTS.MAX_RELEASE_DATE_LENGTH),
+    minOs: clampStr(input.minOs, GAME_CONSTRAINTS.MAX_SPEC_FIELD_LENGTH),
+    minCpu: clampStr(input.minCpu, GAME_CONSTRAINTS.MAX_SPEC_FIELD_LENGTH),
+    minRam: clampStr(input.minRam, GAME_CONSTRAINTS.MAX_SPEC_FIELD_LENGTH),
+    minGpu: clampStr(input.minGpu, GAME_CONSTRAINTS.MAX_SPEC_FIELD_LENGTH),
+    minStorage: clampStr(input.minStorage, GAME_CONSTRAINTS.MAX_SPEC_FIELD_LENGTH),
+    recOs: clampStr(input.recOs, GAME_CONSTRAINTS.MAX_SPEC_FIELD_LENGTH),
+    recCpu: clampStr(input.recCpu, GAME_CONSTRAINTS.MAX_SPEC_FIELD_LENGTH),
+    recRam: clampStr(input.recRam, GAME_CONSTRAINTS.MAX_SPEC_FIELD_LENGTH),
+    recGpu: clampStr(input.recGpu, GAME_CONSTRAINTS.MAX_SPEC_FIELD_LENGTH),
+    recStorage: clampStr(input.recStorage, GAME_CONSTRAINTS.MAX_SPEC_FIELD_LENGTH),
     featured: Boolean(input.featured),
     posterUrl: input.posterUrl.trim(),
     bannerUrl: input.bannerUrl.trim(),
     steamUrl: input.steamUrl.trim(),
     downloadUrl: input.downloadUrl.trim(),
-    playUrl: input.playUrl?.trim() ?? '',
+    playUrl: clampStr(input.playUrl, GAME_CONSTRAINTS.MAX_URL_LENGTH),
     status: input.status,
     updatedAt: serverTimestamp(),
   };

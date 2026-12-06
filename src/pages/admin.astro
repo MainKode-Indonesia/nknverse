@@ -2007,6 +2007,7 @@ import { PROJECT_CONSTRAINTS } from "../lib/projects";
       if (auth.currentUser?.emailVerified) {
         await auth.currentUser.getIdToken(true);
         await handleAuthenticatedUser(auth.currentUser);
+        window.dispatchEvent(new CustomEvent('nkn:auth-verified'));
       } else {
         verifyFeedback.textContent =
           'Email masih terbaca belum terverifikasi. Pastikan Anda sudah mengeklik tautan verifikasi di email.';
