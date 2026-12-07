@@ -187,7 +187,22 @@ const projectsSchema = {
               class="mt-10 hidden flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-6"
             >
               <p id="projects-page-info" class="font-mono text-xs text-[#9CA9BD]"></p>
-              <div id="projects-page-buttons" class="flex flex-wrap items-center gap-1.5"></div>
+              <div class="flex flex-wrap items-center gap-3">
+                <label class="flex items-center gap-2 font-mono text-xs text-[#9CA9BD]">
+                  <span>Per hal:</span>
+                  <select
+                    id="projects-page-size"
+                    aria-label="Jumlah proyek per halaman"
+                    class="h-8 rounded-lg border border-white/12 bg-[#121A2B] px-2 text-xs text-[#E9F1FF] outline-none transition focus:border-[#35C8FF]"
+                  >
+                    <option value="6" selected>6</option>
+                    <option value="9">9</option>
+                    <option value="12">12</option>
+                    <option value="18">18</option>
+                  </select>
+                </label>
+                <div id="projects-page-buttons" class="flex flex-wrap items-center gap-1.5"></div>
+              </div>
             </div>
 
             <div
@@ -225,7 +240,6 @@ const projectsSchema = {
 </BaseLayout>
 
 <script>
-  const PAGE_SIZE = 9;
   const searchInput = document.getElementById('projects-search-input') as HTMLInputElement | null;
   const catSelect = document.getElementById('projects-cat-select') as HTMLSelectElement | null;
   const statusSelect = document.getElementById('projects-status-select') as HTMLSelectElement | null;
@@ -236,12 +250,32 @@ const projectsSchema = {
   const resetButton = document.getElementById('reset-project-filters') as HTMLButtonElement | null;
   const paginationWrap = document.getElementById('projects-pagination');
   const pageInfo = document.getElementById('projects-page-info');
+  const pageSizeSelect = document.getElementById('projects-page-size') as HTMLSelectElement | null;
   const pageButtons = document.getElementById('projects-page-buttons');
 
+  const initialPageParam = Number.parseInt(
+    new URLSearchParams(window.location.search).get('page') || '1',
+    10,
+  );
   let activeCategory = 'Semua';
   let activeStatus = 'all';
   let searchQ = '';
-  let currentPage = 1;
+  let pageSize = Number(pageSizeSelect?.value || 6) || 6;
+  let currentPage = Number.isFinite(initialPageParam) && initialPageParam >= 1 ? initialPageParam : 1;
+
+  function syncUrlPage(page: number) {
+    try {
+      const url = new URL(window.location.href);
+      if (page <= 1) {
+        url.searchParams.delete('page');
+      } else {
+        url.searchParams.set('page', String(page));
+      }
+      window.history.replaceState({}, '', url.toString());
+    } catch {
+      // Ignore history errors
+    }
+  }
 
   function renderProjects(scrollToGrid = false) {
     const q = searchQ.trim().toLowerCase();
@@ -256,10 +290,11 @@ const projectsSchema = {
     });
 
     const total = matched.length;
-    const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+    const totalPages = Math.max(1, Math.ceil(total / pageSize));
     if (currentPage > totalPages) currentPage = totalPages;
-    const startIdx = (currentPage - 1) * PAGE_SIZE;
-    const endIdx = startIdx + PAGE_SIZE;
+    if (currentPage < 1) currentPage = 1;
+    const startIdx = (currentPage - 1) * pageSize;
+    const endIdx = startIdx + pageSize;
     const visibleSet = new Set(matched.slice(startIdx, endIdx));
 
     projectItems.forEach((item) => {
@@ -278,7 +313,7 @@ const projectsSchema = {
     }
 
     if (paginationWrap && pageInfo && pageButtons) {
-      if (total <= PAGE_SIZE) {
+      if (total === 0) {
         paginationWrap.classList.add('hidden');
         paginationWrap.classList.remove('flex');
       } else {
@@ -293,12 +328,14 @@ const projectsSchema = {
           btn.type = 'button';
           btn.disabled = disabled;
           btn.textContent = label;
+          if (active) btn.setAttribute('aria-current', 'page');
           btn.className = active
             ? 'h-8 min-w-8 rounded-lg bg-[#635BFF] px-2.5 text-xs font-bold text-white transition'
             : 'h-8 min-w-8 rounded-lg border border-white/12 bg-[#121A2B] px-2.5 text-xs font-medium text-[#9CA9BD] transition hover:border-[#35C8FF]/50 hover:text-white disabled:cursor-not-allowed disabled:opacity-40';
           if (!disabled && !active) {
             btn.addEventListener('click', () => {
               currentPage = page;
+              syncUrlPage(currentPage);
               renderProjects(true);
             });
           }
@@ -330,18 +367,28 @@ const projectsSchema = {
   searchInput?.addEventListener('input', () => {
     searchQ = searchInput.value;
     currentPage = 1;
+    syncUrlPage(currentPage);
     renderProjects();
   });
 
   catSelect?.addEventListener('change', () => {
     activeCategory = catSelect.value || 'Semua';
     currentPage = 1;
+    syncUrlPage(currentPage);
     renderProjects();
   });
 
   statusSelect?.addEventListener('change', () => {
     activeStatus = statusSelect.value || 'all';
     currentPage = 1;
+    syncUrlPage(currentPage);
+    renderProjects();
+  });
+
+  pageSizeSelect?.addEventListener('change', () => {
+    pageSize = Number(pageSizeSelect.value) || 6;
+    currentPage = 1;
+    syncUrlPage(currentPage);
     renderProjects();
   });
 
@@ -353,6 +400,7 @@ const projectsSchema = {
     if (searchInput) searchInput.value = '';
     if (catSelect) catSelect.value = 'Semua';
     if (statusSelect) statusSelect.value = 'all';
+    syncUrlPage(currentPage);
     renderProjects();
   });
 

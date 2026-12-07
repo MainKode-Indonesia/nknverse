@@ -97,6 +97,30 @@ import { CREATOR_CONSTRAINTS } from '../data/creator';
     </div>
 
     <div id="creators-grid" class="hidden grid gap-5 md:grid-cols-2 xl:grid-cols-3"></div>
+
+    <!-- Creators Pagination Footer -->
+    <div
+      id="creators-pagination"
+      class="mt-6 hidden flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4"
+    >
+      <p id="creators-page-info" class="font-mono text-[11px] text-slate-400"></p>
+      <div class="flex flex-wrap items-center gap-3">
+        <label class="flex items-center gap-2 font-mono text-[11px] text-slate-400">
+          <span>Per hal:</span>
+          <select
+            id="creators-page-size"
+            aria-label="Jumlah creator per halaman"
+            class="h-7 rounded-lg border border-white/10 bg-[#0B1020] px-2 text-xs text-slate-200 outline-none transition focus:border-cyan-400"
+          >
+            <option value="6" selected>6</option>
+            <option value="9">9</option>
+            <option value="12">12</option>
+            <option value="18">18</option>
+          </select>
+        </label>
+        <div id="creators-page-buttons" class="flex flex-wrap items-center gap-1.5"></div>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -464,6 +488,10 @@ import { CREATOR_CONSTRAINTS } from '../data/creator';
   const emptyState = document.getElementById('creators-empty-state')!;
   const noMatchEl = document.getElementById('creators-no-match')!;
   const gridEl = document.getElementById('creators-grid')!;
+  const paginationWrap = document.getElementById('creators-pagination')!;
+  const pageInfo = document.getElementById('creators-page-info')!;
+  const pageSizeSelect = document.getElementById('creators-page-size') as HTMLSelectElement;
+  const pageButtons = document.getElementById('creators-page-buttons')!;
 
   const modal = document.getElementById('creator-modal')!;
   const modalTitle = document.getElementById('creator-modal-title')!;
@@ -507,6 +535,8 @@ import { CREATOR_CONSTRAINTS } from '../data/creator';
 
   let allCreators: CreatorProfile[] = [];
   let searchTerm = '';
+  let creatorsPageSize = Number(pageSizeSelect?.value || 6) || 6;
+  let currentCreatorsPage = 1;
   let editingId: string | null = null;
   let deletingId: string | null = null;
   let isIdManuallyEdited = false;
@@ -569,6 +599,8 @@ import { CREATOR_CONSTRAINTS } from '../data/creator';
       noMatchEl.classList.add('hidden');
       gridEl.classList.add('hidden');
       gridEl.replaceChildren();
+      paginationWrap.classList.add('hidden');
+      paginationWrap.classList.remove('flex');
       return;
     }
 
@@ -589,6 +621,8 @@ import { CREATOR_CONSTRAINTS } from '../data/creator';
       noMatchEl.classList.remove('hidden');
       gridEl.classList.add('hidden');
       gridEl.replaceChildren();
+      paginationWrap.classList.add('hidden');
+      paginationWrap.classList.remove('flex');
       return;
     }
 
@@ -596,7 +630,53 @@ import { CREATOR_CONSTRAINTS } from '../data/creator';
     gridEl.classList.remove('hidden');
     gridEl.replaceChildren();
 
-    for (const creator of filtered) {
+    const total = filtered.length;
+    const totalPages = Math.max(1, Math.ceil(total / creatorsPageSize));
+    if (currentCreatorsPage > totalPages) currentCreatorsPage = totalPages;
+    if (currentCreatorsPage < 1) currentCreatorsPage = 1;
+    const startIdx = (currentCreatorsPage - 1) * creatorsPageSize;
+    const endIdx = startIdx + creatorsPageSize;
+    const pageItems = filtered.slice(startIdx, endIdx);
+
+    paginationWrap.classList.remove('hidden');
+    paginationWrap.classList.add('flex');
+    pageInfo.textContent = `Menampilkan ${startIdx + 1}–${Math.min(endIdx, total)} dari ${total} creator (Hal ${currentCreatorsPage}/${totalPages})`;
+    pageButtons.replaceChildren();
+
+    const makePageBtn = (label: string, page: number, disabled: boolean, active = false) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.disabled = disabled;
+      btn.textContent = label;
+      if (active) btn.setAttribute('aria-current', 'page');
+      btn.className = active
+        ? 'h-7 min-w-7 rounded-lg bg-[#635BFF] px-2 text-xs font-bold text-white transition'
+        : 'h-7 min-w-7 rounded-lg border border-white/10 bg-[#0B1020] px-2 text-xs font-medium text-slate-300 transition hover:border-[#35C8FF]/50 hover:text-white disabled:cursor-not-allowed disabled:opacity-40';
+      if (!disabled && !active) {
+        btn.addEventListener('click', () => {
+          currentCreatorsPage = page;
+          renderCreatorsDirectory();
+        });
+      }
+      return btn;
+    };
+
+    pageButtons.appendChild(makePageBtn('←', currentCreatorsPage - 1, currentCreatorsPage === 1));
+    for (let p = 1; p <= totalPages; p++) {
+      if (totalPages > 7 && p !== 1 && p !== totalPages && Math.abs(p - currentCreatorsPage) > 1) {
+        if (p === 2 || p === totalPages - 1) {
+          const dots = document.createElement('span');
+          dots.className = 'px-1 text-xs text-slate-500';
+          dots.textContent = '…';
+          pageButtons.appendChild(dots);
+        }
+        continue;
+      }
+      pageButtons.appendChild(makePageBtn(String(p), p, false, p === currentCreatorsPage));
+    }
+    pageButtons.appendChild(makePageBtn('→', currentCreatorsPage + 1, currentCreatorsPage === totalPages));
+
+    for (const creator of pageItems) {
       const card = document.createElement('article');
       card.className =
         'flex flex-col justify-between rounded-2xl border border-white/10 bg-[#0B1020] p-5 transition hover:border-[#35C8FF]/40';
@@ -884,6 +964,13 @@ import { CREATOR_CONSTRAINTS } from '../data/creator';
 
   searchInput.addEventListener('input', () => {
     searchTerm = searchInput.value;
+    currentCreatorsPage = 1;
+    renderCreatorsDirectory();
+  });
+
+  pageSizeSelect.addEventListener('change', () => {
+    creatorsPageSize = Number(pageSizeSelect.value) || 6;
+    currentCreatorsPage = 1;
     renderCreatorsDirectory();
   });
 
@@ -993,6 +1080,7 @@ import { CREATOR_CONSTRAINTS } from '../data/creator';
 
   window.addEventListener('nkn:database-purged', () => {
     allCreators = [];
+    currentCreatorsPage = 1;
     renderCreatorsDirectory();
     emitCreatorsUpdated();
   });

@@ -272,7 +272,22 @@ const featuredGame = games.find((g) => g.featured) ?? games[0];
               class="mt-10 hidden flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-6"
             >
               <p id="gv-page-info" class="font-mono text-xs text-[#9CA9BD]"></p>
-              <div id="gv-page-buttons" class="flex flex-wrap items-center gap-1.5"></div>
+              <div class="flex flex-wrap items-center gap-3">
+                <label class="flex items-center gap-2 font-mono text-xs text-[#9CA9BD]">
+                  <span>Per hal:</span>
+                  <select
+                    id="gv-page-size"
+                    aria-label="Jumlah game per halaman"
+                    class="h-8 rounded-lg border border-white/12 bg-[#121A2B] px-2 text-xs text-[#E9F1FF] outline-none transition focus:border-[#35C8FF]"
+                  >
+                    <option value="5">5</option>
+                    <option value="10" selected>10</option>
+                    <option value="15">15</option>
+                    <option value="20">20</option>
+                  </select>
+                </label>
+                <div id="gv-page-buttons" class="flex flex-wrap items-center gap-1.5"></div>
+              </div>
             </div>
 
             <div
@@ -460,7 +475,6 @@ const featuredGame = games.find((g) => g.featured) ?? games[0];
 </BaseLayout>
 
 <script>
-  const PAGE_SIZE = 10;
   const cards = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-game-card]'));
   const featuredBtn = document.querySelector<HTMLButtonElement>('[data-open-featured-game]');
   const genreSelect = document.getElementById('gv-genre-select') as HTMLSelectElement | null;
@@ -471,6 +485,7 @@ const featuredGame = games.find((g) => g.featured) ?? games[0];
   const resetBtn = document.getElementById('reset-gv-filters');
   const paginationWrap = document.getElementById('gv-pagination');
   const pageInfo = document.getElementById('gv-page-info');
+  const pageSizeSelect = document.getElementById('gv-page-size') as HTMLSelectElement | null;
   const pageButtons = document.getElementById('gv-page-buttons');
 
   const modal = document.getElementById('gamevault-modal');
@@ -488,9 +503,28 @@ const featuredGame = games.find((g) => g.featured) ?? games[0];
   const specBtn = document.getElementById('gv-modal-spec-btn') as HTMLAnchorElement | null;
   const downloadBtn = document.getElementById('gv-modal-download-btn') as HTMLAnchorElement | null;
 
+  const initialPageParam = Number.parseInt(
+    new URLSearchParams(window.location.search).get('page') || '1',
+    10,
+  );
   let activeCat = 'Semua';
   let searchQ = '';
-  let currentPage = 1;
+  let pageSize = Number(pageSizeSelect?.value || 10) || 10;
+  let currentPage = Number.isFinite(initialPageParam) && initialPageParam >= 1 ? initialPageParam : 1;
+
+  function syncUrlPage(page: number) {
+    try {
+      const url = new URL(window.location.href);
+      if (page <= 1) {
+        url.searchParams.delete('page');
+      } else {
+        url.searchParams.set('page', String(page));
+      }
+      window.history.replaceState({}, '', url.toString());
+    } catch {
+      // Ignore history errors
+    }
+  }
 
   function renderGames(scrollToGrid = false) {
     const q = searchQ.trim().toLowerCase();
@@ -510,10 +544,11 @@ const featuredGame = games.find((g) => g.featured) ?? games[0];
     });
 
     const total = matched.length;
-    const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+    const totalPages = Math.max(1, Math.ceil(total / pageSize));
     if (currentPage > totalPages) currentPage = totalPages;
-    const startIdx = (currentPage - 1) * PAGE_SIZE;
-    const endIdx = startIdx + PAGE_SIZE;
+    if (currentPage < 1) currentPage = 1;
+    const startIdx = (currentPage - 1) * pageSize;
+    const endIdx = startIdx + pageSize;
     const visibleSet = new Set(matched.slice(startIdx, endIdx));
 
     cards.forEach((card) => {
@@ -532,7 +567,7 @@ const featuredGame = games.find((g) => g.featured) ?? games[0];
     }
 
     if (paginationWrap && pageInfo && pageButtons) {
-      if (total <= PAGE_SIZE) {
+      if (total === 0) {
         paginationWrap.classList.add('hidden');
         paginationWrap.classList.remove('flex');
       } else {
@@ -547,12 +582,14 @@ const featuredGame = games.find((g) => g.featured) ?? games[0];
           btn.type = 'button';
           btn.disabled = disabled;
           btn.textContent = label;
+          if (active) btn.setAttribute('aria-current', 'page');
           btn.className = active
             ? 'h-8 min-w-8 rounded-lg bg-[#635BFF] px-2.5 text-xs font-bold text-white transition'
             : 'h-8 min-w-8 rounded-lg border border-white/12 bg-[#121A2B] px-2.5 text-xs font-medium text-[#9CA9BD] transition hover:border-[#35C8FF]/50 hover:text-white disabled:cursor-not-allowed disabled:opacity-40';
           if (!disabled && !active) {
             btn.addEventListener('click', () => {
               currentPage = page;
+              syncUrlPage(currentPage);
               renderGames(true);
             });
           }
@@ -584,12 +621,21 @@ const featuredGame = games.find((g) => g.featured) ?? games[0];
   genreSelect?.addEventListener('change', () => {
     activeCat = genreSelect.value || 'Semua';
     currentPage = 1;
+    syncUrlPage(currentPage);
     renderGames();
   });
 
   searchInput?.addEventListener('input', () => {
     searchQ = searchInput.value;
     currentPage = 1;
+    syncUrlPage(currentPage);
+    renderGames();
+  });
+
+  pageSizeSelect?.addEventListener('change', () => {
+    pageSize = Number(pageSizeSelect.value) || 10;
+    currentPage = 1;
+    syncUrlPage(currentPage);
     renderGames();
   });
 
@@ -599,6 +645,7 @@ const featuredGame = games.find((g) => g.featured) ?? games[0];
     currentPage = 1;
     if (genreSelect) genreSelect.value = 'Semua';
     if (searchInput) searchInput.value = '';
+    syncUrlPage(currentPage);
     renderGames();
   });
 

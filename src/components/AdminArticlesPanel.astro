@@ -160,7 +160,22 @@ import { ARTICLE_CONSTRAINTS } from '../data/articles';
       class="hidden flex-wrap items-center justify-between gap-3 border-t border-white/8 bg-[#0D131F]/60 px-5 py-3"
     >
       <p id="articles-page-info" class="font-mono text-[11px] text-slate-400"></p>
-      <div id="articles-page-buttons" class="flex flex-wrap items-center gap-1.5"></div>
+      <div class="flex flex-wrap items-center gap-3">
+        <label class="flex items-center gap-2 font-mono text-[11px] text-slate-400">
+          <span>Per hal:</span>
+          <select
+            id="articles-page-size"
+            aria-label="Jumlah artikel per halaman"
+            class="h-7 rounded-lg border border-white/10 bg-[#121926] px-2 text-xs text-slate-200 outline-none transition focus:border-cyan-400"
+          >
+            <option value="5">5</option>
+            <option value="8" selected>8</option>
+            <option value="12">12</option>
+            <option value="20">20</option>
+          </select>
+        </label>
+        <div id="articles-page-buttons" class="flex flex-wrap items-center gap-1.5"></div>
+      </div>
     </div>
   </div>
 </div>
@@ -566,6 +581,7 @@ import { ARTICLE_CONSTRAINTS } from '../data/articles';
   const tbody = document.getElementById('articles-tbody')!;
   const paginationWrap = document.getElementById('articles-pagination')!;
   const pageInfo = document.getElementById('articles-page-info')!;
+  const pageSizeSelect = document.getElementById('articles-page-size') as HTMLSelectElement;
   const pageButtons = document.getElementById('articles-page-buttons')!;
 
   const modal = document.getElementById('article-modal')!;
@@ -611,7 +627,7 @@ import { ARTICLE_CONSTRAINTS } from '../data/articles';
   const cancelDeleteBtn = document.getElementById('cancel-article-delete-btn') as HTMLButtonElement;
   const confirmDeleteBtn = document.getElementById('confirm-article-delete-btn') as HTMLButtonElement;
 
-  const ARTICLES_PAGE_SIZE = 8;
+  let articlesPageSize = Number(pageSizeSelect?.value || 8) || 8;
   let allArticles: Article[] = [];
   let availableCreators: CreatorProfile[] = [];
   let activeFilter: 'all' | 'published' | 'draft' = 'all';
@@ -752,13 +768,14 @@ import { ARTICLE_CONSTRAINTS } from '../data/articles';
     }
 
     const total = filtered.length;
-    const totalPages = Math.max(1, Math.ceil(total / ARTICLES_PAGE_SIZE));
+    const totalPages = Math.max(1, Math.ceil(total / articlesPageSize));
     if (currentArticlesPage > totalPages) currentArticlesPage = totalPages;
-    const startIdx = (currentArticlesPage - 1) * ARTICLES_PAGE_SIZE;
-    const endIdx = startIdx + ARTICLES_PAGE_SIZE;
+    if (currentArticlesPage < 1) currentArticlesPage = 1;
+    const startIdx = (currentArticlesPage - 1) * articlesPageSize;
+    const endIdx = startIdx + articlesPageSize;
     const pageItems = filtered.slice(startIdx, endIdx);
 
-    if (total <= ARTICLES_PAGE_SIZE) {
+    if (total === 0) {
       paginationWrap.classList.add('hidden');
       paginationWrap.classList.remove('flex');
     } else {
@@ -772,6 +789,7 @@ import { ARTICLE_CONSTRAINTS } from '../data/articles';
         btn.type = 'button';
         btn.disabled = disabled;
         btn.textContent = label;
+        if (active) btn.setAttribute('aria-current', 'page');
         btn.className = active
           ? 'h-7 min-w-7 rounded-lg bg-cyan-400 px-2 text-xs font-bold text-slate-950 transition'
           : 'h-7 min-w-7 rounded-lg border border-white/10 bg-[#121926] px-2 text-xs font-medium text-slate-300 transition hover:border-cyan-400/50 hover:text-white disabled:cursor-not-allowed disabled:opacity-40';
@@ -1170,6 +1188,12 @@ import { ARTICLE_CONSTRAINTS } from '../data/articles';
 
   statusFilterSelect.addEventListener('change', () => {
     activeFilter = (statusFilterSelect.value as 'all' | 'published' | 'draft') ?? 'all';
+    currentArticlesPage = 1;
+    renderArticlesTable();
+  });
+
+  pageSizeSelect.addEventListener('change', () => {
+    articlesPageSize = Number(pageSizeSelect.value) || 8;
     currentArticlesPage = 1;
     renderArticlesTable();
   });

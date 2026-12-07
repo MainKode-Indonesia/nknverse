@@ -416,7 +416,22 @@ import { PROJECT_CONSTRAINTS } from "../lib/projects";
             class="hidden flex-wrap items-center justify-between gap-3 border-t border-white/8 bg-[#0D131F]/60 px-5 py-3"
           >
             <p id="admin-projects-page-info" class="font-mono text-[11px] text-slate-400"></p>
-            <div id="admin-projects-page-buttons" class="flex flex-wrap items-center gap-1.5"></div>
+            <div class="flex flex-wrap items-center gap-3">
+              <label class="flex items-center gap-2 font-mono text-[11px] text-slate-400">
+                <span>Per hal:</span>
+                <select
+                  id="admin-projects-page-size"
+                  aria-label="Jumlah proyek per halaman"
+                  class="h-7 rounded-lg border border-white/10 bg-[#121926] px-2 text-xs text-slate-200 outline-none transition focus:border-cyan-400"
+                >
+                  <option value="5">5</option>
+                  <option value="8" selected>8</option>
+                  <option value="12">12</option>
+                  <option value="20">20</option>
+                </select>
+              </label>
+              <div id="admin-projects-page-buttons" class="flex flex-wrap items-center gap-1.5"></div>
+            </div>
           </div>
         </div>
         </div>
@@ -1189,6 +1204,7 @@ import { PROJECT_CONSTRAINTS } from "../lib/projects";
   const tableBody = document.getElementById('admin-projects-tbody')!;
   const projectsPagination = document.getElementById('admin-projects-pagination')!;
   const projectsPageInfo = document.getElementById('admin-projects-page-info')!;
+  const projectsPageSizeSelect = document.getElementById('admin-projects-page-size') as HTMLSelectElement;
   const projectsPageButtons = document.getElementById('admin-projects-page-buttons')!;
 
   // Modal elements
@@ -1262,7 +1278,7 @@ import { PROJECT_CONSTRAINTS } from "../lib/projects";
   const cancelPurgeBtn = document.getElementById('cancel-purge-btn') as HTMLButtonElement;
   const confirmPurgeBtn = document.getElementById('confirm-purge-btn') as HTMLButtonElement;
 
-  const PROJECTS_PAGE_SIZE = 8;
+  let projectsPageSize = Number(projectsPageSizeSelect?.value || 8) || 8;
   let allProjects: Project[] = [];
   let activeFilter: 'all' | 'published' | 'draft' = 'all';
   let activeCategoryFilter = 'all';
@@ -1434,13 +1450,14 @@ import { PROJECT_CONSTRAINTS } from "../lib/projects";
     }
 
     const total = filtered.length;
-    const totalPages = Math.max(1, Math.ceil(total / PROJECTS_PAGE_SIZE));
+    const totalPages = Math.max(1, Math.ceil(total / projectsPageSize));
     if (currentProjectsPage > totalPages) currentProjectsPage = totalPages;
-    const startIdx = (currentProjectsPage - 1) * PROJECTS_PAGE_SIZE;
-    const endIdx = startIdx + PROJECTS_PAGE_SIZE;
+    if (currentProjectsPage < 1) currentProjectsPage = 1;
+    const startIdx = (currentProjectsPage - 1) * projectsPageSize;
+    const endIdx = startIdx + projectsPageSize;
     const pageItems = filtered.slice(startIdx, endIdx);
 
-    if (total <= PROJECTS_PAGE_SIZE) {
+    if (total === 0) {
       projectsPagination.classList.add('hidden');
       projectsPagination.classList.remove('flex');
     } else {
@@ -1454,6 +1471,7 @@ import { PROJECT_CONSTRAINTS } from "../lib/projects";
         btn.type = 'button';
         btn.disabled = disabled;
         btn.textContent = label;
+        if (active) btn.setAttribute('aria-current', 'page');
         btn.className = active
           ? 'h-7 min-w-7 rounded-lg bg-cyan-400 px-2 text-xs font-bold text-slate-950 transition'
           : 'h-7 min-w-7 rounded-lg border border-white/10 bg-[#121926] px-2 text-xs font-medium text-slate-300 transition hover:border-cyan-400/50 hover:text-white disabled:cursor-not-allowed disabled:opacity-40';
@@ -2035,6 +2053,12 @@ import { PROJECT_CONSTRAINTS } from "../lib/projects";
 
   statusFilterSelect.addEventListener('change', () => {
     activeFilter = (statusFilterSelect.value as 'all' | 'published' | 'draft') ?? 'all';
+    currentProjectsPage = 1;
+    renderTable();
+  });
+
+  projectsPageSizeSelect.addEventListener('change', () => {
+    projectsPageSize = Number(projectsPageSizeSelect.value) || 8;
     currentProjectsPage = 1;
     renderTable();
   });

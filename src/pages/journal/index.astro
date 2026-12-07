@@ -204,7 +204,22 @@ const journalSchema = {
                     class="mt-10 hidden flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-6"
                   >
                     <p id="journal-page-info" class="font-mono text-xs text-[#9CA9BD]"></p>
-                    <div id="journal-page-buttons" class="flex flex-wrap items-center gap-1.5"></div>
+                    <div class="flex flex-wrap items-center gap-3">
+                      <label class="flex items-center gap-2 font-mono text-xs text-[#9CA9BD]">
+                        <span>Per hal:</span>
+                        <select
+                          id="journal-page-size"
+                          aria-label="Jumlah artikel per halaman"
+                          class="h-8 rounded-lg border border-white/12 bg-[#121A2B] px-2 text-xs text-[#E9F1FF] outline-none transition focus:border-[#35C8FF]"
+                        >
+                          <option value="6" selected>6</option>
+                          <option value="9">9</option>
+                          <option value="12">12</option>
+                          <option value="18">18</option>
+                        </select>
+                      </label>
+                      <div id="journal-page-buttons" class="flex flex-wrap items-center gap-1.5"></div>
+                    </div>
                   </div>
                 </>
               ) : (
@@ -258,7 +273,6 @@ const journalSchema = {
 </BaseLayout>
 
 <script>
-  const PAGE_SIZE = 9;
   const catSelect = document.getElementById('journal-cat-select') as HTMLSelectElement | null;
   const searchInput = document.getElementById('journal-search-input') as HTMLInputElement | null;
   const items = Array.from(document.querySelectorAll<HTMLElement>('[data-journal-item]'));
@@ -268,11 +282,31 @@ const journalSchema = {
   const resetBtn = document.getElementById('reset-journal-filters');
   const paginationWrap = document.getElementById('journal-pagination');
   const pageInfo = document.getElementById('journal-page-info');
+  const pageSizeSelect = document.getElementById('journal-page-size') as HTMLSelectElement | null;
   const pageButtons = document.getElementById('journal-page-buttons');
 
+  const initialPageParam = Number.parseInt(
+    new URLSearchParams(window.location.search).get('page') || '1',
+    10,
+  );
   let activeCategory = 'Semua';
   let query = '';
-  let currentPage = 1;
+  let pageSize = Number(pageSizeSelect?.value || 6) || 6;
+  let currentPage = Number.isFinite(initialPageParam) && initialPageParam >= 1 ? initialPageParam : 1;
+
+  function syncUrlPage(page: number) {
+    try {
+      const url = new URL(window.location.href);
+      if (page <= 1) {
+        url.searchParams.delete('page');
+      } else {
+        url.searchParams.set('page', String(page));
+      }
+      window.history.replaceState({}, '', url.toString());
+    } catch {
+      // Ignore history errors
+    }
+  }
 
   function renderJournal(scrollToGrid = false) {
     const q = query.trim().toLowerCase();
@@ -283,10 +317,11 @@ const journalSchema = {
     });
 
     const total = matched.length;
-    const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+    const totalPages = Math.max(1, Math.ceil(total / pageSize));
     if (currentPage > totalPages) currentPage = totalPages;
-    const startIdx = (currentPage - 1) * PAGE_SIZE;
-    const endIdx = startIdx + PAGE_SIZE;
+    if (currentPage < 1) currentPage = 1;
+    const startIdx = (currentPage - 1) * pageSize;
+    const endIdx = startIdx + pageSize;
     const visibleSet = new Set(matched.slice(startIdx, endIdx));
 
     items.forEach((item) => {
@@ -305,7 +340,7 @@ const journalSchema = {
     }
 
     if (paginationWrap && pageInfo && pageButtons) {
-      if (total <= PAGE_SIZE) {
+      if (total === 0) {
         paginationWrap.classList.add('hidden');
         paginationWrap.classList.remove('flex');
       } else {
@@ -320,12 +355,14 @@ const journalSchema = {
           btn.type = 'button';
           btn.disabled = disabled;
           btn.textContent = label;
+          if (active) btn.setAttribute('aria-current', 'page');
           btn.className = active
             ? 'h-8 min-w-8 rounded-lg bg-[#635BFF] px-2.5 text-xs font-bold text-white transition'
             : 'h-8 min-w-8 rounded-lg border border-white/12 bg-[#121A2B] px-2.5 text-xs font-medium text-[#9CA9BD] transition hover:border-[#35C8FF]/50 hover:text-white disabled:cursor-not-allowed disabled:opacity-40';
           if (!disabled && !active) {
             btn.addEventListener('click', () => {
               currentPage = page;
+              syncUrlPage(currentPage);
               renderJournal(true);
             });
           }
@@ -357,12 +394,21 @@ const journalSchema = {
   catSelect?.addEventListener('change', () => {
     activeCategory = catSelect.value || 'Semua';
     currentPage = 1;
+    syncUrlPage(currentPage);
     renderJournal();
   });
 
   searchInput?.addEventListener('input', () => {
     query = searchInput.value;
     currentPage = 1;
+    syncUrlPage(currentPage);
+    renderJournal();
+  });
+
+  pageSizeSelect?.addEventListener('change', () => {
+    pageSize = Number(pageSizeSelect.value) || 6;
+    currentPage = 1;
+    syncUrlPage(currentPage);
     renderJournal();
   });
 
@@ -372,6 +418,7 @@ const journalSchema = {
     currentPage = 1;
     if (catSelect) catSelect.value = 'Semua';
     if (searchInput) searchInput.value = '';
+    syncUrlPage(currentPage);
     renderJournal();
   });
 
