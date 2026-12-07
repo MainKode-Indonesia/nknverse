@@ -86,7 +86,7 @@ const defaultGraph: Record<string, unknown>[] = [
       url: 'https://nafeka.my.id/',
     },
     url: siteOrigin,
-    logo: new URL('/favicon.svg', siteOrigin).href,
+    logo: new URL('/icon-192.png', siteOrigin).href,
     email: 'mainkode4@gmail.com',
     sameAs: ['https://github.com/MainKode-Indonesia', 'https://nafeka.my.id/'],
   },
@@ -106,8 +106,13 @@ const allSchemas = [...defaultGraph, ...extraSchemas];
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2" />
+    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png?v=2" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=2" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png?v=2" />
+    <link rel="icon" type="image/x-icon" href="/favicon.ico?v=2" sizes="16x16 32x32 48x48" />
+    <link rel="shortcut icon" href="/favicon.ico?v=2" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=2" />
     <meta name="theme-color" content="#0B1020" />
     <meta name="color-scheme" content="dark" />
     {
