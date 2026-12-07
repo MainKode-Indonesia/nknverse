@@ -311,17 +311,16 @@ import { ARTICLE_CONSTRAINTS } from '../data/articles';
 
           <div>
             <label for="article-field-authorName" class="mb-2 block text-xs font-medium uppercase tracking-wider text-slate-300">
-              Penulis *
+              Penulis (dari Creator) *
             </label>
-            <input
+            <select
               id="article-field-authorName"
               name="authorName"
-              type="text"
               required
-              maxlength={ARTICLE_CONSTRAINTS.MAX_AUTHOR_NAME_LENGTH}
-              value="Creator NKNVERSE"
-              class="w-full rounded-xl border border-white/10 bg-[#0B0F19] px-4 py-2.5 text-sm text-white outline-none transition placeholder:text-slate-600 focus:border-cyan-400"
-            />
+              class="w-full rounded-xl border border-white/10 bg-[#0B0F19] px-4 py-2.5 text-sm text-white outline-none transition focus:border-cyan-400"
+            >
+              <option value="Creator NKNVERSE">Creator NKNVERSE</option>
+            </select>
           </div>
         </div>
 
@@ -547,6 +546,7 @@ import { ARTICLE_CONSTRAINTS } from '../data/articles';
     getAllArticlesForAdmin,
     updateArticleInFirestore,
   } from '../lib/articles';
+  import { getAllCreatorProfiles, type CreatorProfile } from '../lib/creator';
 
   const banner = document.getElementById('articles-banner')!;
   const newArticleBtn = document.getElementById('new-article-btn') as HTMLButtonElement;
@@ -584,7 +584,7 @@ import { ARTICLE_CONSTRAINTS } from '../data/articles';
   const fieldSlug = document.getElementById('article-field-slug') as HTMLInputElement;
   const fieldCategory = document.getElementById('article-field-category') as HTMLInputElement;
   const fieldStatus = document.getElementById('article-field-status') as HTMLSelectElement;
-  const fieldAuthorName = document.getElementById('article-field-authorName') as HTMLInputElement;
+  const fieldAuthorName = document.getElementById('article-field-authorName') as HTMLSelectElement;
   const fieldExcerpt = document.getElementById('article-field-excerpt') as HTMLTextAreaElement;
   const excerptCount = document.getElementById('article-excerpt-count')!;
   const fieldContent = document.getElementById('article-field-content') as HTMLTextAreaElement;
@@ -613,6 +613,7 @@ import { ARTICLE_CONSTRAINTS } from '../data/articles';
 
   const ARTICLES_PAGE_SIZE = 8;
   let allArticles: Article[] = [];
+  let availableCreators: CreatorProfile[] = [];
   let activeFilter: 'all' | 'published' | 'draft' = 'all';
   let activeCategoryFilter = 'all';
   let searchTerm = '';
@@ -874,14 +875,66 @@ import { ARTICLE_CONSTRAINTS } from '../data/articles';
     }
   }
 
+  function populateAuthorOptions(selectedAuthor?: string) {
+    const prevValue = selectedAuthor ?? fieldAuthorName.value;
+    fieldAuthorName.replaceChildren();
+
+    if (availableCreators.length === 0) {
+      const fallbackOpt = document.createElement('option');
+      fallbackOpt.value = 'Creator NKNVERSE';
+      fallbackOpt.textContent = 'Creator NKNVERSE (Belum ada data di tab Creator)';
+      fieldAuthorName.appendChild(fallbackOpt);
+    } else {
+      for (const creator of availableCreators) {
+        const opt = document.createElement('option');
+        opt.value = creator.displayName;
+        opt.textContent = creator.role
+          ? `${creator.displayName} — ${creator.role}`
+          : creator.displayName;
+        fieldAuthorName.appendChild(opt);
+      }
+    }
+
+    if (
+      prevValue &&
+      !Array.from(fieldAuthorName.options).some((opt) => opt.value === prevValue)
+    ) {
+      const savedOpt = document.createElement('option');
+      savedOpt.value = prevValue;
+      savedOpt.textContent = `${prevValue} (Tersimpan)`;
+      fieldAuthorName.appendChild(savedOpt);
+    }
+
+    if (prevValue && Array.from(fieldAuthorName.options).some((opt) => opt.value === prevValue)) {
+      fieldAuthorName.value = prevValue;
+    } else if (fieldAuthorName.options.length > 0) {
+      fieldAuthorName.selectedIndex = 0;
+    }
+  }
+
+  async function loadCreatorsForAuthorSelect() {
+    try {
+      availableCreators = await getAllCreatorProfiles();
+      populateAuthorOptions();
+    } catch {
+      // Keep fallback option
+    }
+  }
+
   async function loadArticles() {
     tableLoading.classList.remove('hidden');
     emptyState.classList.add('hidden');
     tableWrapper.classList.add('hidden');
     try {
-      allArticles = await getAllArticlesForAdmin();
+      const [articlesResult, creatorsResult] = await Promise.all([
+        getAllArticlesForAdmin(),
+        getAllCreatorProfiles(),
+      ]);
+      allArticles = articlesResult;
+      availableCreators = creatorsResult;
       hasLoadedOnce = true;
       populateArticleCategoryOptions();
+      populateAuthorOptions();
       updateKpis();
       renderArticlesTable();
     } catch (error) {
@@ -960,7 +1013,7 @@ import { ARTICLE_CONSTRAINTS } from '../data/articles';
       fieldSlug.readOnly = true;
       fieldCategory.value = article.category;
       fieldStatus.value = article.status;
-      fieldAuthorName.value = article.authorName;
+      populateAuthorOptions(article.authorName);
       fieldExcerpt.value = article.excerpt;
       fieldContent.value = article.content;
       fieldCoverUrl.value = article.coverUrl ?? '';
@@ -973,7 +1026,16 @@ import { ARTICLE_CONSTRAINTS } from '../data/articles';
       fieldSlug.readOnly = false;
       fieldCategory.value = 'Creative Tech';
       fieldStatus.value = 'published';
-      fieldAuthorName.value = 'Creator NKNVERSE';
+      populateAuthorOptions(availableCreators[0]?.displayName);
+    }
+
+    if (availableCreators.length === 0) {
+      void loadCreatorsForAuthorSelect().then(() => {
+        if (article) {
+          populateAuthorOptions(article.authorName);
+        }
+        updateArticlePreview();
+      });
     }
 
     updateArticlePreview();
@@ -1070,7 +1132,7 @@ import { ARTICLE_CONSTRAINTS } from '../data/articles';
   fieldSlug.addEventListener('input', updateArticlePreview);
   fieldCategory.addEventListener('input', updateArticlePreview);
   fieldStatus.addEventListener('change', updateArticlePreview);
-  fieldAuthorName.addEventListener('input', updateArticlePreview);
+  fieldAuthorName.addEventListener('change', updateArticlePreview);
   fieldExcerpt.addEventListener('input', updateArticlePreview);
   fieldContent.addEventListener('input', updateArticlePreview);
   fieldCoverUrl.addEventListener('input', updateArticlePreview);
@@ -1180,8 +1242,19 @@ import { ARTICLE_CONSTRAINTS } from '../data/articles';
     }
   });
 
+  window.addEventListener('nkn:creators-updated', (event) => {
+    const customEvent = event as CustomEvent<CreatorProfile[]>;
+    if (Array.isArray(customEvent.detail)) {
+      availableCreators = customEvent.detail;
+      populateAuthorOptions();
+      updateArticlePreview();
+    }
+  });
+
   window.addEventListener('nkn:database-purged', () => {
     allArticles = [];
+    availableCreators = [];
+    populateAuthorOptions();
     void loadArticles();
   });
 

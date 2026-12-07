@@ -3,271 +3,475 @@ import { CREATOR_CONSTRAINTS } from '../data/creator';
 ---
 
 <div id="admin-creator-workspace" class="hidden space-y-8">
+  <!-- Toolbar Header -->
   <div class="flex flex-wrap items-center justify-between gap-4">
     <div>
       <h2 class="font-display text-xl font-bold tracking-tight text-[#E9F1FF]">
-        Kelola Creator Profile
+        Kelola Creators
       </h2>
       <p class="mt-1 text-xs text-[#9CA9BD]">
-        Perbarui identitas kreatif, biografi, perjalanan karya, keahlian, dan minat yang tampil di halaman <a href="/creator" class="text-[#35C8FF] hover:underline">/creator</a>.
+        Tambah, sunting, atau hapus profil kreator yang tampil di <a href="/creator" class="text-[#35C8FF] hover:underline">/creator</a> dan menjadi pilihan penulis di Journal.
       </p>
     </div>
 
-    <a
-      href="/creator"
-      target="_blank"
-      rel="noopener noreferrer"
-      class="inline-flex min-h-10 items-center rounded-xl border border-white/15 bg-[#121A2B] px-4 py-2 text-xs font-medium text-[#E9F1FF] transition hover:border-[#35C8FF]/60 hover:text-[#35C8FF] whitespace-nowrap"
-    >
-      Lihat Halaman Creator ↗
-    </a>
+    <div class="flex flex-wrap items-center gap-3">
+      <a
+        href="/creator"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex min-h-10 items-center rounded-xl border border-white/15 bg-[#121A2B] px-4 py-2 text-xs font-medium text-[#E9F1FF] transition hover:border-[#35C8FF]/60 hover:text-[#35C8FF] whitespace-nowrap shrink-0"
+      >
+        Lihat Halaman Creator ↗
+      </a>
+
+      <button
+        id="new-creator-btn"
+        type="button"
+        class="inline-flex min-h-10 items-center gap-2 rounded-xl bg-[#635BFF] px-5 py-2 text-xs font-bold text-[#E9F1FF] transition hover:bg-[#756EFF] whitespace-nowrap shrink-0"
+      >
+        <span>+ Tambah Creator</span>
+      </button>
+    </div>
   </div>
 
+  <!-- Feedback Banner -->
   <div
     id="creator-banner"
     role="status"
     class="hidden rounded-xl border px-4 py-3 text-xs font-medium"
   ></div>
 
-  <div class="grid gap-8 lg:grid-cols-12">
-    <!-- Creator Form -->
-    <form
-      id="creator-profile-form"
-      class="space-y-5 rounded-2xl border border-white/10 bg-[#121A2B] p-6 sm:p-8 lg:col-span-7"
-    >
-      <div class="space-y-2.5">
-        <div class="flex items-center justify-between gap-2">
-          <label for="creator-field-avatarUrl" class="block text-xs font-medium uppercase tracking-wider text-[#E9F1FF]">
-            Foto / Portrait Creator
-          </label>
-          <span id="creator-avatar-status" class="font-mono text-[11px] text-[#9CA9BD]">
-            PNG, JPG, WebP · Maks 5 MB
-          </span>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-3">
-          <input
-            id="creator-avatar-file"
-            type="file"
-            accept="image/png,image/jpeg,image/webp"
-            class="sr-only"
-          />
-          <button
-            id="creator-avatar-upload-btn"
-            type="button"
-            class="inline-flex min-h-10 items-center rounded-xl border border-white/15 bg-[#0B1020] px-4 py-2 text-xs font-medium text-[#35C8FF] transition hover:border-[#35C8FF]/60 whitespace-nowrap"
-          >
-            Unggah Foto
-          </button>
-          <input
-            id="creator-field-avatarUrl"
-            name="avatarUrl"
-            type="text"
-            maxlength={CREATOR_CONSTRAINTS.MAX_AVATAR_URL_LENGTH}
-            placeholder="/api/covers/... atau https://..."
-            class="min-w-[200px] flex-1 rounded-xl border border-white/12 bg-[#0B1020] px-4 py-2.5 font-mono text-xs text-[#E9F1FF] outline-none transition placeholder:text-[#9CA9BD]/50 focus:border-[#35C8FF]"
-          />
-        </div>
+  <!-- Summary & Search Toolbar -->
+  <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div class="flex items-center gap-3">
+      <div class="rounded-xl border border-white/10 bg-[#121926] px-4 py-2.5">
+        <span class="font-mono text-[11px] uppercase tracking-wider text-slate-400">
+          Total Creator:
+        </span>
+        <span id="creators-kpi-total" class="ml-1.5 font-mono text-sm font-bold tabular-nums text-[#35C8FF]">
+          00
+        </span>
       </div>
+    </div>
 
-      <div class="grid gap-4 sm:grid-cols-2">
-        <div>
-          <label for="creator-field-displayName" class="mb-2 block text-xs font-medium uppercase tracking-wider text-[#E9F1FF]">
-            Nama Tampilan *
-          </label>
-          <input
-            id="creator-field-displayName"
-            name="displayName"
-            type="text"
-            required
-            maxlength={CREATOR_CONSTRAINTS.MAX_DISPLAY_NAME_LENGTH}
-            placeholder="Contoh: Nafeka Creator"
-            class="w-full rounded-xl border border-white/12 bg-[#0B1020] px-4 py-2.5 text-sm text-[#E9F1FF] outline-none transition placeholder:text-[#9CA9BD]/45 focus:border-[#35C8FF]"
-          />
-        </div>
+    <div class="relative flex-1 sm:max-w-sm">
+      <svg class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <circle cx="11" cy="11" r="8" />
+        <path d="m21 21-4.3-4.3" />
+      </svg>
+      <input
+        id="creators-search"
+        type="search"
+        placeholder="Cari nama, peran, lokasi, atau keahlian..."
+        class="h-10 w-full rounded-xl border border-white/10 bg-[#121926] pl-10 pr-4 text-xs text-white outline-none transition placeholder:text-slate-500 focus:border-cyan-400"
+      />
+    </div>
+  </div>
 
-        <div>
-          <label for="creator-field-location" class="mb-2 block text-xs font-medium uppercase tracking-wider text-[#E9F1FF]">
-            Lokasi / Afiliasi
-          </label>
-          <input
-            id="creator-field-location"
-            name="location"
-            type="text"
-            maxlength={CREATOR_CONSTRAINTS.MAX_LOCATION_LENGTH}
-            placeholder="Contoh: Indonesia"
-            class="w-full rounded-xl border border-white/12 bg-[#0B1020] px-4 py-2.5 text-sm text-[#E9F1FF] outline-none transition placeholder:text-[#9CA9BD]/45 focus:border-[#35C8FF]"
-          />
-        </div>
-      </div>
+  <!-- Creators Directory Container -->
+  <div class="rounded-2xl border border-white/10 bg-[#121926] p-6">
+    <div id="creators-loading" class="py-10 text-center text-sm text-slate-400">
+      Memuat daftar creator dari Firestore...
+    </div>
 
-      <div>
-        <label for="creator-field-role" class="mb-2 block text-xs font-medium uppercase tracking-wider text-[#E9F1FF]">
-          Peran Utama *
-        </label>
-        <input
-          id="creator-field-role"
-          name="role"
-          type="text"
-          required
-          maxlength={CREATOR_CONSTRAINTS.MAX_ROLE_LENGTH}
-          placeholder="Contoh: Digital Creator & Product Architect"
-          class="w-full rounded-xl border border-white/12 bg-[#0B1020] px-4 py-2.5 text-sm text-[#E9F1FF] outline-none transition placeholder:text-[#9CA9BD]/45 focus:border-[#35C8FF]"
-        />
-      </div>
-
-      <div>
-        <label for="creator-field-headline" class="mb-2 block text-xs font-medium uppercase tracking-wider text-[#E9F1FF]">
-          Headline Editorial *
-        </label>
-        <input
-          id="creator-field-headline"
-          name="headline"
-          type="text"
-          required
-          maxlength={CREATOR_CONSTRAINTS.MAX_HEADLINE_LENGTH}
-          placeholder="Ringkasan visi kreatif satu kalimat..."
-          class="w-full rounded-xl border border-white/12 bg-[#0B1020] px-4 py-2.5 text-sm text-[#E9F1FF] outline-none transition placeholder:text-[#9CA9BD]/45 focus:border-[#35C8FF]"
-        />
-      </div>
-
-      <div>
-        <label for="creator-field-bio" class="mb-2 block text-xs font-medium uppercase tracking-wider text-[#E9F1FF]">
-          Biografi Singkat *
-        </label>
-        <textarea
-          id="creator-field-bio"
-          name="bio"
-          rows="4"
-          required
-          maxlength={CREATOR_CONSTRAINTS.MAX_BIO_LENGTH}
-          placeholder="Tuliskan latar belakang, fokus karya, dan pendekatan kreatif Anda..."
-          class="w-full rounded-xl border border-white/12 bg-[#0B1020] px-4 py-2.5 text-sm text-[#E9F1FF] outline-none transition placeholder:text-[#9CA9BD]/45 focus:border-[#35C8FF]"
-        ></textarea>
-      </div>
-
-      <div>
-        <label for="creator-field-journeySummary" class="mb-2 block text-xs font-medium uppercase tracking-wider text-[#E9F1FF]">
-          Ringkasan Perjalanan Kreatif *
-        </label>
-        <textarea
-          id="creator-field-journeySummary"
-          name="journeySummary"
-          rows="3"
-          required
-          maxlength={CREATOR_CONSTRAINTS.MAX_JOURNEY_LENGTH}
-          placeholder="Ceritakan perjalanan dan evolusi karya Anda hingga saat ini..."
-          class="w-full rounded-xl border border-white/12 bg-[#0B1020] px-4 py-2.5 text-sm text-[#E9F1FF] outline-none transition placeholder:text-[#9CA9BD]/45 focus:border-[#35C8FF]"
-        ></textarea>
-      </div>
-
-      <div>
-        <label for="creator-field-skills" class="mb-2 block text-xs font-medium uppercase tracking-wider text-[#E9F1FF]">
-          Keahlian (pisahkan koma, maks {CREATOR_CONSTRAINTS.MAX_SKILLS})
-        </label>
-        <input
-          id="creator-field-skills"
-          name="skills"
-          type="text"
-          placeholder="Product Design, Interactive Web, Creative Strategy"
-          class="w-full rounded-xl border border-white/12 bg-[#0B1020] px-4 py-2.5 text-sm text-[#E9F1FF] outline-none transition placeholder:text-[#9CA9BD]/45 focus:border-[#35C8FF]"
-        />
-      </div>
-
-      <div>
-        <label for="creator-field-interests" class="mb-2 block text-xs font-medium uppercase tracking-wider text-[#E9F1FF]">
-          Minat Personal (pisahkan koma, maks {CREATOR_CONSTRAINTS.MAX_INTERESTS})
-        </label>
-        <input
-          id="creator-field-interests"
-          name="interests"
-          type="text"
-          placeholder="Visual Storytelling, Indie Games, Digital Culture"
-          class="w-full rounded-xl border border-white/12 bg-[#0B1020] px-4 py-2.5 text-sm text-[#E9F1FF] outline-none transition placeholder:text-[#9CA9BD]/45 focus:border-[#35C8FF]"
-        />
-      </div>
-
-      <div class="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-5">
+    <div id="creators-empty-state" class="hidden py-10 text-center">
+      <h3 class="text-lg font-semibold text-white">
+        Belum ada data Creator di Firestore
+      </h3>
+      <p class="mt-2 text-sm text-slate-400">
+        Tambahkan profil creator pertama Anda agar tampil di halaman /creator dan dapat dipilih sebagai penulis di Journal.
+      </p>
+      <div class="mt-6 flex flex-wrap justify-center gap-3">
         <button
-          id="delete-creator-btn"
+          id="creators-empty-add-btn"
           type="button"
-          class="inline-flex min-h-10 items-center rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-2 text-xs font-semibold text-rose-200 transition hover:bg-rose-500/20 disabled:cursor-not-allowed disabled:opacity-50"
+          class="inline-flex min-h-10 items-center rounded-xl bg-[#635BFF] px-5 py-2 text-xs font-bold text-[#E9F1FF] transition hover:bg-[#756EFF]"
         >
-          Kosongkan Profil
-        </button>
-
-        <button
-          id="save-creator-btn"
-          type="submit"
-          class="inline-flex min-h-11 items-center rounded-xl bg-[#635BFF] px-7 py-2.5 text-xs font-bold text-[#E9F1FF] transition hover:bg-[#756EFF] disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          Simpan Profil Creator
+          + Tambah Creator Pertama
         </button>
       </div>
-    </form>
+    </div>
 
-    <!-- Live Creator Preview -->
-    <aside class="lg:col-span-5">
-      <div class="sticky top-24 space-y-4 rounded-2xl border border-white/10 bg-[#121A2B] p-6">
-        <div class="flex items-center justify-between">
-          <span class="font-mono text-xs uppercase tracking-wider text-[#35C8FF]">
-            Pratinjau Kartu Creator
-          </span>
-          <span id="creator-preview-location" class="font-mono text-[11px] text-[#9CA9BD]">
-            Belum diatur
-          </span>
-        </div>
+    <div id="creators-no-match" class="hidden py-10 text-center text-sm text-slate-400">
+      Tidak ada creator yang cocok dengan kata kunci pencarian.
+    </div>
 
-        <div class="flex items-center gap-4 border-b border-white/10 pb-5">
-          <div class="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-white/15 bg-[#0B1020]">
-            <img
-              id="creator-preview-avatar"
-              src=""
-              alt="Avatar preview"
-              referrerpolicy="no-referrer"
-              class="hidden h-full w-full object-cover object-top"
-            />
-            <span id="creator-preview-avatar-fallback" class="font-mono text-xs text-[#9CA9BD]">
-              NKN
+    <div id="creators-grid" class="hidden grid gap-5 md:grid-cols-2 xl:grid-cols-3"></div>
+  </div>
+</div>
+
+<!-- Create / Edit Creator Modal -->
+<div
+  id="creator-modal"
+  class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="creator-modal-title"
+>
+  <div class="max-h-[92vh] w-full max-w-5xl overflow-y-auto rounded-2xl border border-white/12 bg-[#121926] shadow-2xl">
+    <div class="sticky top-0 z-20 flex items-center justify-between border-b border-white/8 bg-[#0D131F] px-6 py-4">
+      <div>
+        <h2 id="creator-modal-title" class="text-base font-bold text-white">
+          Tambah Creator Baru
+        </h2>
+        <p class="mt-0.5 text-xs text-slate-400">
+          Lengkapi detail profil creator untuk ditampilkan di halaman /creator dan daftar penulis Journal.
+        </p>
+      </div>
+      <button
+        id="close-creator-modal-btn"
+        type="button"
+        aria-label="Tutup modal creator"
+        class="rounded-lg px-2.5 py-1 text-sm text-slate-400 transition hover:bg-white/10 hover:text-white"
+      >
+        ✕
+      </button>
+    </div>
+
+    <div class="grid gap-8 p-6 lg:grid-cols-12">
+      <form id="creator-profile-form" class="space-y-5 lg:col-span-7">
+        <div
+          id="creator-modal-error"
+          role="alert"
+          class="hidden rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-xs text-rose-200"
+        ></div>
+
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <label for="creator-field-avatarUrl" class="block text-xs font-medium uppercase tracking-wider text-[#E9F1FF]">
+              Foto / Portrait Creator
+            </label>
+            <span id="creator-avatar-status" class="font-mono text-[11px] text-[#9CA9BD]">
+              PNG, JPG, WebP · Maks 5 MB
             </span>
           </div>
-          <div class="min-w-0">
-            <h3 id="creator-preview-name" class="truncate font-display text-lg font-bold text-[#E9F1FF]">
-              Nama Creator
-            </h3>
-            <p id="creator-preview-role" class="mt-0.5 truncate font-mono text-xs text-[#A59EFF]">
-              Peran Creator
-            </p>
+
+          <div class="flex flex-wrap items-center gap-3">
+            <input
+              id="creator-avatar-file"
+              type="file"
+              accept="image/png,image/jpeg,image/webp"
+              class="sr-only"
+            />
+            <button
+              id="creator-avatar-upload-btn"
+              type="button"
+              class="inline-flex min-h-10 items-center rounded-xl border border-white/15 bg-[#0B1020] px-4 py-2 text-xs font-medium text-[#35C8FF] transition hover:border-[#35C8FF]/60 whitespace-nowrap"
+            >
+              Unggah Foto
+            </button>
+            <input
+              id="creator-field-avatarUrl"
+              name="avatarUrl"
+              type="text"
+              maxlength={CREATOR_CONSTRAINTS.MAX_AVATAR_URL_LENGTH}
+              placeholder="/api/covers/... atau https://..."
+              class="min-w-[200px] flex-1 rounded-xl border border-white/12 bg-[#0B1020] px-4 py-2.5 font-mono text-xs text-[#E9F1FF] outline-none transition placeholder:text-[#9CA9BD]/50 focus:border-[#35C8FF]"
+            />
           </div>
         </div>
 
-        <p id="creator-preview-headline" class="font-display text-sm font-semibold leading-6 text-[#E9F1FF]">
-          Headline profil akan tampil di sini.
-        </p>
-        <p id="creator-preview-bio" class="line-clamp-4 text-xs leading-6 text-[#9CA9BD]">
-          Isi formulir di sebelah kiri untuk memublikasikan identitas kreator ke halaman /creator.
-        </p>
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label for="creator-field-displayName" class="mb-2 block text-xs font-medium uppercase tracking-wider text-[#E9F1FF]">
+              Nama Tampilan *
+            </label>
+            <input
+              id="creator-field-displayName"
+              name="displayName"
+              type="text"
+              required
+              maxlength={CREATOR_CONSTRAINTS.MAX_DISPLAY_NAME_LENGTH}
+              placeholder="Contoh: Nafeka Creator"
+              class="w-full rounded-xl border border-white/12 bg-[#0B1020] px-4 py-2.5 text-sm text-[#E9F1FF] outline-none transition placeholder:text-[#9CA9BD]/45 focus:border-[#35C8FF]"
+            />
+          </div>
 
-        <div id="creator-preview-skills" class="flex flex-wrap gap-1.5 pt-2"></div>
-      </div>
-    </aside>
+          <div>
+            <label for="creator-field-id" class="mb-2 block text-xs font-medium uppercase tracking-wider text-[#E9F1FF]">
+              ID / Slug Profil *
+            </label>
+            <input
+              id="creator-field-id"
+              name="id"
+              type="text"
+              required
+              maxlength={CREATOR_CONSTRAINTS.MAX_ID_LENGTH}
+              pattern="^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              placeholder="contoh: nafeka-creator"
+              class="w-full rounded-xl border border-white/12 bg-[#0B1020] px-4 py-2.5 font-mono text-sm text-[#E9F1FF] outline-none transition placeholder:text-[#9CA9BD]/45 focus:border-[#35C8FF] read-only:opacity-60"
+            />
+          </div>
+        </div>
+
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label for="creator-field-role" class="mb-2 block text-xs font-medium uppercase tracking-wider text-[#E9F1FF]">
+              Peran Utama *
+            </label>
+            <input
+              id="creator-field-role"
+              name="role"
+              type="text"
+              required
+              maxlength={CREATOR_CONSTRAINTS.MAX_ROLE_LENGTH}
+              placeholder="Contoh: Digital Creator & Product Architect"
+              class="w-full rounded-xl border border-white/12 bg-[#0B1020] px-4 py-2.5 text-sm text-[#E9F1FF] outline-none transition placeholder:text-[#9CA9BD]/45 focus:border-[#35C8FF]"
+            />
+          </div>
+
+          <div>
+            <label for="creator-field-location" class="mb-2 block text-xs font-medium uppercase tracking-wider text-[#E9F1FF]">
+              Lokasi / Afiliasi
+            </label>
+            <input
+              id="creator-field-location"
+              name="location"
+              type="text"
+              maxlength={CREATOR_CONSTRAINTS.MAX_LOCATION_LENGTH}
+              placeholder="Contoh: Indonesia"
+              class="w-full rounded-xl border border-white/12 bg-[#0B1020] px-4 py-2.5 text-sm text-[#E9F1FF] outline-none transition placeholder:text-[#9CA9BD]/45 focus:border-[#35C8FF]"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label for="creator-field-headline" class="mb-2 block text-xs font-medium uppercase tracking-wider text-[#E9F1FF]">
+            Headline Editorial *
+          </label>
+          <input
+            id="creator-field-headline"
+            name="headline"
+            type="text"
+            required
+            maxlength={CREATOR_CONSTRAINTS.MAX_HEADLINE_LENGTH}
+            placeholder="Ringkasan visi kreatif satu kalimat..."
+            class="w-full rounded-xl border border-white/12 bg-[#0B1020] px-4 py-2.5 text-sm text-[#E9F1FF] outline-none transition placeholder:text-[#9CA9BD]/45 focus:border-[#35C8FF]"
+          />
+        </div>
+
+        <div>
+          <label for="creator-field-bio" class="mb-2 block text-xs font-medium uppercase tracking-wider text-[#E9F1FF]">
+            Biografi Singkat *
+          </label>
+          <textarea
+            id="creator-field-bio"
+            name="bio"
+            rows="4"
+            required
+            maxlength={CREATOR_CONSTRAINTS.MAX_BIO_LENGTH}
+            placeholder="Tuliskan latar belakang, fokus karya, dan pendekatan kreatif..."
+            class="w-full rounded-xl border border-white/12 bg-[#0B1020] px-4 py-2.5 text-sm text-[#E9F1FF] outline-none transition placeholder:text-[#9CA9BD]/45 focus:border-[#35C8FF]"
+          ></textarea>
+        </div>
+
+        <div>
+          <label for="creator-field-journeySummary" class="mb-2 block text-xs font-medium uppercase tracking-wider text-[#E9F1FF]">
+            Ringkasan Perjalanan Kreatif *
+          </label>
+          <textarea
+            id="creator-field-journeySummary"
+            name="journeySummary"
+            rows="3"
+            required
+            maxlength={CREATOR_CONSTRAINTS.MAX_JOURNEY_LENGTH}
+            placeholder="Ceritakan perjalanan dan evolusi karya hingga saat ini..."
+            class="w-full rounded-xl border border-white/12 bg-[#0B1020] px-4 py-2.5 text-sm text-[#E9F1FF] outline-none transition placeholder:text-[#9CA9BD]/45 focus:border-[#35C8FF]"
+          ></textarea>
+        </div>
+
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label for="creator-field-githubUrl" class="mb-2 block text-xs font-medium uppercase tracking-wider text-[#E9F1FF]">
+              GitHub URL (Opsional)
+            </label>
+            <input
+              id="creator-field-githubUrl"
+              name="githubUrl"
+              type="url"
+              maxlength={CREATOR_CONSTRAINTS.MAX_URL_LENGTH}
+              placeholder="https://github.com/username"
+              class="w-full rounded-xl border border-white/12 bg-[#0B1020] px-4 py-2.5 text-sm text-[#E9F1FF] outline-none transition placeholder:text-[#9CA9BD]/45 focus:border-[#35C8FF]"
+            />
+          </div>
+
+          <div>
+            <label for="creator-field-websiteUrl" class="mb-2 block text-xs font-medium uppercase tracking-wider text-[#E9F1FF]">
+              Website / Portfolio URL (Opsional)
+            </label>
+            <input
+              id="creator-field-websiteUrl"
+              name="websiteUrl"
+              type="url"
+              maxlength={CREATOR_CONSTRAINTS.MAX_URL_LENGTH}
+              placeholder="https://example.com"
+              class="w-full rounded-xl border border-white/12 bg-[#0B1020] px-4 py-2.5 text-sm text-[#E9F1FF] outline-none transition placeholder:text-[#9CA9BD]/45 focus:border-[#35C8FF]"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label for="creator-field-skills" class="mb-2 block text-xs font-medium uppercase tracking-wider text-[#E9F1FF]">
+            Keahlian (pisahkan koma, maks {CREATOR_CONSTRAINTS.MAX_SKILLS})
+          </label>
+          <input
+            id="creator-field-skills"
+            name="skills"
+            type="text"
+            placeholder="Product Design, Interactive Web, Creative Strategy"
+            class="w-full rounded-xl border border-white/12 bg-[#0B1020] px-4 py-2.5 text-sm text-[#E9F1FF] outline-none transition placeholder:text-[#9CA9BD]/45 focus:border-[#35C8FF]"
+          />
+        </div>
+
+        <div>
+          <label for="creator-field-interests" class="mb-2 block text-xs font-medium uppercase tracking-wider text-[#E9F1FF]">
+            Minat Personal (pisahkan koma, maks {CREATOR_CONSTRAINTS.MAX_INTERESTS})
+          </label>
+          <input
+            id="creator-field-interests"
+            name="interests"
+            type="text"
+            placeholder="Visual Storytelling, Indie Games, Digital Culture"
+            class="w-full rounded-xl border border-white/12 bg-[#0B1020] px-4 py-2.5 text-sm text-[#E9F1FF] outline-none transition placeholder:text-[#9CA9BD]/45 focus:border-[#35C8FF]"
+          />
+        </div>
+
+        <div class="flex items-center justify-end gap-3 border-t border-white/10 pt-5">
+          <button
+            id="cancel-creator-modal-btn"
+            type="button"
+            class="inline-flex min-h-10 items-center rounded-xl border border-white/15 px-5 py-2 text-xs font-semibold text-slate-300 transition hover:text-white"
+          >
+            Batal
+          </button>
+
+          <button
+            id="save-creator-btn"
+            type="submit"
+            class="inline-flex min-h-11 items-center rounded-xl bg-[#635BFF] px-7 py-2.5 text-xs font-bold text-[#E9F1FF] transition hover:bg-[#756EFF] disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            Simpan Creator
+          </button>
+        </div>
+      </form>
+
+      <!-- Live Creator Preview -->
+      <aside class="lg:col-span-5">
+        <div class="sticky top-20 space-y-4 rounded-2xl border border-white/10 bg-[#0B1020] p-6">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-mono text-xs uppercase tracking-wider text-[#35C8FF]">
+              Pratinjau Kartu Creator
+            </span>
+            <span id="creator-preview-location" class="font-mono text-[11px] text-[#9CA9BD]">
+              Belum diatur
+            </span>
+          </div>
+
+          <div class="flex items-center gap-4 border-b border-white/10 pb-5">
+            <div class="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-white/15 bg-[#121A2B]">
+              <img
+                id="creator-preview-avatar"
+                src=""
+                alt="Avatar preview"
+                referrerpolicy="no-referrer"
+                class="hidden h-full w-full object-cover object-top"
+              />
+              <span id="creator-preview-avatar-fallback" class="font-mono text-xs text-[#9CA9BD]">
+                NKN
+              </span>
+            </div>
+            <div class="min-w-0">
+              <h3 id="creator-preview-name" class="truncate font-display text-lg font-bold text-[#E9F1FF]">
+                Nama Creator
+              </h3>
+              <p id="creator-preview-role" class="mt-0.5 truncate font-mono text-xs text-[#A59EFF]">
+                Peran Creator
+              </p>
+            </div>
+          </div>
+
+          <p id="creator-preview-headline" class="font-display text-sm font-semibold leading-6 text-[#E9F1FF]">
+            Headline profil akan tampil di sini.
+          </p>
+          <p id="creator-preview-bio" class="line-clamp-4 text-xs leading-6 text-[#9CA9BD]">
+            Isi formulir di sebelah kiri untuk memublikasikan identitas kreator ke halaman /creator.
+          </p>
+
+          <div id="creator-preview-skills" class="flex flex-wrap gap-1.5 pt-2"></div>
+
+          <div class="rounded-xl border border-white/10 bg-[#121A2B] px-3.5 py-2.5 font-mono text-[11px] text-slate-400">
+            <span id="creator-preview-url">/creator?c=creator-baru</span>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Creator Confirmation Modal -->
+<div
+  id="creator-delete-modal"
+  class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="creator-delete-title"
+>
+  <div class="w-full max-w-md rounded-2xl border border-white/12 bg-[#121926] p-6 shadow-2xl">
+    <h2 id="creator-delete-title" class="text-lg font-bold text-white">
+      Hapus creator ini?
+    </h2>
+    <p class="mt-2 text-sm leading-6 text-slate-400">
+      Profil creator <span id="creator-delete-name" class="font-semibold text-white"></span> akan dihapus permanen dari Firestore.
+    </p>
+    <div class="mt-6 flex justify-end gap-3">
+      <button
+        id="cancel-creator-delete-btn"
+        type="button"
+        class="inline-flex min-h-10 items-center rounded-xl border border-white/15 px-4 py-2 text-xs font-semibold text-slate-300 transition hover:text-white"
+      >
+        Batal
+      </button>
+      <button
+        id="confirm-creator-delete-btn"
+        type="button"
+        class="inline-flex min-h-10 items-center rounded-xl bg-rose-500 px-4 py-2 text-xs font-bold text-white transition hover:bg-rose-400 disabled:opacity-60"
+      >
+        Ya, Hapus
+      </button>
+    </div>
   </div>
 </div>
 
 <script>
   import { onAuthStateChanged, type User } from 'firebase/auth';
   import { auth, isFirebaseConfigured } from '../lib/firebase';
-  import { CREATOR_CONSTRAINTS } from '../data/creator';
+  import { CREATOR_CONSTRAINTS, type CreatorProfile } from '../data/creator';
   import {
+    createCreatorProfileInFirestore,
     deleteCreatorProfileInFirestore,
-    getCreatorProfile,
-    saveCreatorProfileInFirestore,
+    getAllCreatorProfiles,
+    slugifyCreatorId,
+    updateCreatorProfileInFirestore,
   } from '../lib/creator';
 
   const banner = document.getElementById('creator-banner')!;
+  const newCreatorBtn = document.getElementById('new-creator-btn') as HTMLButtonElement;
+  const emptyAddBtn = document.getElementById('creators-empty-add-btn') as HTMLButtonElement;
+  const searchInput = document.getElementById('creators-search') as HTMLInputElement;
+  const kpiTotal = document.getElementById('creators-kpi-total')!;
+
+  const loadingEl = document.getElementById('creators-loading')!;
+  const emptyState = document.getElementById('creators-empty-state')!;
+  const noMatchEl = document.getElementById('creators-no-match')!;
+  const gridEl = document.getElementById('creators-grid')!;
+
+  const modal = document.getElementById('creator-modal')!;
+  const modalTitle = document.getElementById('creator-modal-title')!;
+  const modalError = document.getElementById('creator-modal-error')!;
+  const closeModalBtn = document.getElementById('close-creator-modal-btn') as HTMLButtonElement;
+  const cancelModalBtn = document.getElementById('cancel-creator-modal-btn') as HTMLButtonElement;
   const form = document.getElementById('creator-profile-form') as HTMLFormElement;
   const saveBtn = document.getElementById('save-creator-btn') as HTMLButtonElement;
-  const deleteCreatorBtn = document.getElementById('delete-creator-btn') as HTMLButtonElement;
 
   const avatarFileInput = document.getElementById('creator-avatar-file') as HTMLInputElement;
   const avatarUploadBtn = document.getElementById('creator-avatar-upload-btn') as HTMLButtonElement;
@@ -275,11 +479,14 @@ import { CREATOR_CONSTRAINTS } from '../data/creator';
 
   const fieldAvatarUrl = document.getElementById('creator-field-avatarUrl') as HTMLInputElement;
   const fieldDisplayName = document.getElementById('creator-field-displayName') as HTMLInputElement;
+  const fieldId = document.getElementById('creator-field-id') as HTMLInputElement;
   const fieldLocation = document.getElementById('creator-field-location') as HTMLInputElement;
   const fieldRole = document.getElementById('creator-field-role') as HTMLInputElement;
   const fieldHeadline = document.getElementById('creator-field-headline') as HTMLInputElement;
   const fieldBio = document.getElementById('creator-field-bio') as HTMLTextAreaElement;
   const fieldJourney = document.getElementById('creator-field-journeySummary') as HTMLTextAreaElement;
+  const fieldGithubUrl = document.getElementById('creator-field-githubUrl') as HTMLInputElement;
+  const fieldWebsiteUrl = document.getElementById('creator-field-websiteUrl') as HTMLInputElement;
   const fieldSkills = document.getElementById('creator-field-skills') as HTMLInputElement;
   const fieldInterests = document.getElementById('creator-field-interests') as HTMLInputElement;
 
@@ -291,9 +498,26 @@ import { CREATOR_CONSTRAINTS } from '../data/creator';
   const previewHeadline = document.getElementById('creator-preview-headline')!;
   const previewBio = document.getElementById('creator-preview-bio')!;
   const previewSkills = document.getElementById('creator-preview-skills')!;
+  const previewUrl = document.getElementById('creator-preview-url')!;
 
+  const deleteModal = document.getElementById('creator-delete-modal')!;
+  const deleteNameEl = document.getElementById('creator-delete-name')!;
+  const cancelDeleteBtn = document.getElementById('cancel-creator-delete-btn') as HTMLButtonElement;
+  const confirmDeleteBtn = document.getElementById('confirm-creator-delete-btn') as HTMLButtonElement;
+
+  let allCreators: CreatorProfile[] = [];
+  let searchTerm = '';
+  let editingId: string | null = null;
+  let deletingId: string | null = null;
+  let isIdManuallyEdited = false;
   let isUploadingAvatar = false;
   let loadedOnce = false;
+
+  function emitCreatorsUpdated() {
+    window.dispatchEvent(
+      new CustomEvent('nkn:creators-updated', { detail: allCreators }),
+    );
+  }
 
   function showCreatorBanner(message: string, tone: 'success' | 'error') {
     banner.textContent = message;
@@ -317,7 +541,7 @@ import { CREATOR_CONSTRAINTS } from '../data/creator';
         };
         const signedEmail = parsed.authInfo?.email ?? '-';
         const op = parsed.operationType ?? 'write';
-        const targetPath = parsed.path ?? 'creatorProfile/main';
+        const targetPath = parsed.path ?? 'creatorProfile';
         if (parsed.authInfo?.emailVerified === false) {
           return `Token verifikasi email belum aktif untuk "${signedEmail}". Klik Keluar lalu login kembali.`;
         }
@@ -329,8 +553,167 @@ import { CREATOR_CONSTRAINTS } from '../data/creator';
     return msg;
   }
 
+  function getInitials(name: string): string {
+    const parts = name.trim().split(/\s+/).filter(Boolean);
+    if (parts.length === 0) return 'NKN';
+    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+    return (parts[0][0] + parts[1][0]).toUpperCase();
+  }
+
+  function renderCreatorsDirectory() {
+    loadingEl.classList.add('hidden');
+    kpiTotal.textContent = String(allCreators.length).padStart(2, '0');
+
+    if (allCreators.length === 0) {
+      emptyState.classList.remove('hidden');
+      noMatchEl.classList.add('hidden');
+      gridEl.classList.add('hidden');
+      gridEl.replaceChildren();
+      return;
+    }
+
+    emptyState.classList.add('hidden');
+    const q = searchTerm.trim().toLowerCase();
+    const filtered = allCreators.filter((creator) => {
+      if (!q) return true;
+      return (
+        creator.displayName.toLowerCase().includes(q) ||
+        creator.id.toLowerCase().includes(q) ||
+        creator.role.toLowerCase().includes(q) ||
+        (creator.location ?? '').toLowerCase().includes(q) ||
+        creator.skills.some((s) => s.toLowerCase().includes(q))
+      );
+    });
+
+    if (filtered.length === 0) {
+      noMatchEl.classList.remove('hidden');
+      gridEl.classList.add('hidden');
+      gridEl.replaceChildren();
+      return;
+    }
+
+    noMatchEl.classList.add('hidden');
+    gridEl.classList.remove('hidden');
+    gridEl.replaceChildren();
+
+    for (const creator of filtered) {
+      const card = document.createElement('article');
+      card.className =
+        'flex flex-col justify-between rounded-2xl border border-white/10 bg-[#0B1020] p-5 transition hover:border-[#35C8FF]/40';
+
+      const top = document.createElement('div');
+      const header = document.createElement('div');
+      header.className = 'flex items-center gap-3.5';
+
+      const avatarBox = document.createElement('div');
+      avatarBox.className =
+        'flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-white/15 bg-[#121A2B]';
+      if (creator.avatarUrl) {
+        const img = document.createElement('img');
+        img.src = creator.avatarUrl;
+        img.alt = creator.displayName;
+        img.referrerPolicy = 'no-referrer';
+        img.className = 'h-full w-full object-cover object-top';
+        img.onerror = () => {
+          img.style.display = 'none';
+        };
+        avatarBox.appendChild(img);
+      } else {
+        const span = document.createElement('span');
+        span.className = 'font-mono text-xs font-bold text-[#35C8FF]';
+        span.textContent = getInitials(creator.displayName);
+        avatarBox.appendChild(span);
+      }
+
+      const identity = document.createElement('div');
+      identity.className = 'min-w-0 flex-1';
+
+      const nameRow = document.createElement('div');
+      nameRow.className = 'flex items-center gap-2';
+      const nameEl = document.createElement('h3');
+      nameEl.className = 'truncate font-display text-base font-bold text-[#E9F1FF]';
+      nameEl.textContent = creator.displayName;
+      nameRow.appendChild(nameEl);
+
+      if (creator.id === 'main') {
+        const mainBadge = document.createElement('span');
+        mainBadge.className =
+          'shrink-0 rounded-md border border-[#35C8FF]/30 bg-[#35C8FF]/10 px-1.5 py-0.5 font-mono text-[10px] text-[#35C8FF]';
+        mainBadge.textContent = 'Utama';
+        nameRow.appendChild(mainBadge);
+      }
+
+      const roleEl = document.createElement('p');
+      roleEl.className = 'mt-0.5 truncate font-mono text-xs text-[#A59EFF]';
+      roleEl.textContent = creator.role;
+
+      const metaEl = document.createElement('p');
+      metaEl.className = 'mt-0.5 truncate font-mono text-[11px] text-slate-500';
+      metaEl.textContent = `@${creator.id}${creator.location ? ` · ${creator.location}` : ''}`;
+
+      identity.append(nameRow, roleEl, metaEl);
+      header.append(avatarBox, identity);
+
+      const headlineEl = document.createElement('p');
+      headlineEl.className = 'mt-4 line-clamp-2 text-xs leading-5 text-[#9CA9BD]';
+      headlineEl.textContent = creator.headline;
+
+      top.append(header, headlineEl);
+
+      if (creator.skills.length > 0) {
+        const skillWrap = document.createElement('div');
+        skillWrap.className = 'mt-4 flex flex-wrap gap-1.5';
+        for (const skill of creator.skills.slice(0, 4)) {
+          const badge = document.createElement('span');
+          badge.className =
+            'rounded-md border border-white/10 bg-[#121A2B] px-2 py-0.5 font-mono text-[10px] text-slate-300';
+          badge.textContent = skill;
+          skillWrap.appendChild(badge);
+        }
+        top.appendChild(skillWrap);
+      }
+
+      const footer = document.createElement('div');
+      footer.className =
+        'mt-5 flex items-center justify-between gap-2 border-t border-white/10 pt-4';
+
+      const viewLink = document.createElement('a');
+      viewLink.href = `/creator?c=${encodeURIComponent(creator.id)}`;
+      viewLink.target = '_blank';
+      viewLink.rel = 'noopener noreferrer';
+      viewLink.className =
+        'rounded-lg border border-white/10 px-3 py-1.5 text-xs font-medium text-[#35C8FF] transition hover:border-[#35C8FF]/50 hover:bg-[#35C8FF]/10';
+      viewLink.textContent = 'Lihat ↗';
+
+      const btnGroup = document.createElement('div');
+      btnGroup.className = 'flex items-center gap-2';
+
+      const editBtn = document.createElement('button');
+      editBtn.type = 'button';
+      editBtn.className =
+        'rounded-lg border border-white/10 px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:border-cyan-400/40 hover:text-cyan-300';
+      editBtn.textContent = 'Edit';
+      editBtn.addEventListener('click', () => openCreatorModal(creator));
+
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className =
+        'rounded-lg border border-white/10 px-3 py-1.5 text-xs font-medium text-slate-400 transition hover:border-rose-400/40 hover:text-rose-300';
+      delBtn.textContent = 'Hapus';
+      delBtn.addEventListener('click', () => openCreatorDeleteModal(creator));
+
+      btnGroup.append(editBtn, delBtn);
+      footer.append(viewLink, btnGroup);
+
+      card.append(top, footer);
+      gridEl.appendChild(card);
+    }
+  }
+
   function updateCreatorPreview() {
-    previewName.textContent = fieldDisplayName.value.trim() || 'Nama Creator';
+    const name = fieldDisplayName.value.trim() || 'Nama Creator';
+    const id = fieldId.value.trim() || 'creator-baru';
+    previewName.textContent = name;
     previewRole.textContent = fieldRole.value.trim() || 'Peran Creator';
     previewLocation.textContent = fieldLocation.value.trim() || 'Belum diatur';
     previewHeadline.textContent =
@@ -338,6 +721,8 @@ import { CREATOR_CONSTRAINTS } from '../data/creator';
     previewBio.textContent =
       fieldBio.value.trim() ||
       'Isi formulir di sebelah kiri untuk memublikasikan identitas kreator ke halaman /creator.';
+    previewUrl.textContent = `/creator?c=${id}`;
+    previewAvatarFallback.textContent = getInitials(name);
 
     const url = fieldAvatarUrl.value.trim();
     if (url) {
@@ -360,46 +745,84 @@ import { CREATOR_CONSTRAINTS } from '../data/creator';
     for (const skill of skills.slice(0, 6)) {
       const span = document.createElement('span');
       span.className =
-        'rounded-md border border-white/10 bg-[#0B1020] px-2.5 py-1 font-mono text-[11px] text-[#E9F1FF]';
+        'rounded-md border border-white/10 bg-[#121A2B] px-2.5 py-1 font-mono text-[11px] text-[#E9F1FF]';
       span.textContent = skill;
       previewSkills.appendChild(span);
     }
   }
 
-  function clearCreatorForm() {
-    form.reset();
-    fieldAvatarUrl.value = '';
-    fieldDisplayName.value = '';
-    fieldLocation.value = '';
-    fieldRole.value = '';
-    fieldHeadline.value = '';
-    fieldBio.value = '';
-    fieldJourney.value = '';
-    fieldSkills.value = '';
-    fieldInterests.value = '';
+  function openCreatorModal(creator?: CreatorProfile) {
+    modalError.classList.add('hidden');
+    avatarFileInput.value = '';
+    avatarStatus.textContent = 'PNG, JPG, WebP · Maks 5 MB';
+    avatarStatus.className = 'font-mono text-[11px] text-[#9CA9BD]';
+
+    if (creator) {
+      editingId = creator.id;
+      isIdManuallyEdited = true;
+      modalTitle.textContent = `Edit Creator — ${creator.displayName}`;
+      fieldId.value = creator.id;
+      fieldId.readOnly = true;
+      fieldDisplayName.value = creator.displayName;
+      fieldRole.value = creator.role;
+      fieldHeadline.value = creator.headline;
+      fieldBio.value = creator.bio;
+      fieldJourney.value = creator.journeySummary;
+      fieldAvatarUrl.value = creator.avatarUrl ?? '';
+      fieldLocation.value = creator.location ?? '';
+      fieldGithubUrl.value = creator.githubUrl ?? '';
+      fieldWebsiteUrl.value = creator.websiteUrl ?? '';
+      fieldSkills.value = creator.skills.join(', ');
+      fieldInterests.value = creator.interests.join(', ');
+    } else {
+      editingId = null;
+      isIdManuallyEdited = false;
+      modalTitle.textContent = 'Tambah Creator Baru';
+      form.reset();
+      fieldId.readOnly = false;
+      fieldId.value = allCreators.length === 0 ? 'main' : '';
+      if (allCreators.length === 0) {
+        isIdManuallyEdited = true;
+      }
+    }
+
     updateCreatorPreview();
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
   }
 
-  async function loadCreatorProfile() {
+  function closeCreatorModal() {
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+  }
+
+  function openCreatorDeleteModal(creator: CreatorProfile) {
+    deletingId = creator.id;
+    deleteNameEl.textContent = creator.displayName;
+    deleteModal.classList.remove('hidden');
+    deleteModal.classList.add('flex');
+  }
+
+  function closeCreatorDeleteModal() {
+    deletingId = null;
+    deleteModal.classList.add('hidden');
+    deleteModal.classList.remove('flex');
+  }
+
+  async function loadCreators() {
+    loadingEl.classList.remove('hidden');
+    emptyState.classList.add('hidden');
+    noMatchEl.classList.add('hidden');
+    gridEl.classList.add('hidden');
+
     try {
-      const profile = await getCreatorProfile();
+      allCreators = await getAllCreatorProfiles();
       loadedOnce = true;
-      if (!profile) {
-        clearCreatorForm();
-        return;
-      }
-      fieldDisplayName.value = profile.displayName;
-      fieldRole.value = profile.role;
-      fieldHeadline.value = profile.headline;
-      fieldBio.value = profile.bio;
-      fieldJourney.value = profile.journeySummary;
-      fieldAvatarUrl.value = profile.avatarUrl ?? '';
-      fieldLocation.value = profile.location ?? '';
-      fieldSkills.value = profile.skills.join(', ');
-      fieldInterests.value = profile.interests.join(', ');
-      updateCreatorPreview();
-    } catch {
-      updateCreatorPreview();
+      renderCreatorsDirectory();
+      emitCreatorsUpdated();
+    } catch (error) {
+      loadingEl.classList.add('hidden');
+      showCreatorBanner(formatFirestoreError(error), 'error');
     }
   }
 
@@ -428,7 +851,7 @@ import { CREATOR_CONSTRAINTS } from '../data/creator';
       const token = await user.getIdToken();
       const formData = new FormData();
       formData.append('file', rawFile);
-      formData.append('slug', 'creator-portrait');
+      formData.append('slug', `creator-${fieldId.value.trim() || 'portrait'}`);
 
       const res = await fetch('/api/upload-cover', {
         method: 'POST',
@@ -454,20 +877,45 @@ import { CREATOR_CONSTRAINTS } from '../data/creator';
     }
   }
 
+  newCreatorBtn.addEventListener('click', () => openCreatorModal());
+  emptyAddBtn.addEventListener('click', () => openCreatorModal());
+  closeModalBtn.addEventListener('click', closeCreatorModal);
+  cancelModalBtn.addEventListener('click', closeCreatorModal);
+
+  searchInput.addEventListener('input', () => {
+    searchTerm = searchInput.value;
+    renderCreatorsDirectory();
+  });
+
   avatarUploadBtn.addEventListener('click', () => avatarFileInput.click());
   avatarFileInput.addEventListener('change', () => {
     const file = avatarFileInput.files?.[0];
     if (file) void uploadAvatar(file);
   });
 
+  fieldDisplayName.addEventListener('input', () => {
+    if (!editingId && !isIdManuallyEdited) {
+      fieldId.value = slugifyCreatorId(fieldDisplayName.value);
+    }
+    updateCreatorPreview();
+  });
+
+  fieldId.addEventListener('input', () => {
+    if (!editingId) {
+      isIdManuallyEdited = fieldId.value.trim().length > 0;
+    }
+    updateCreatorPreview();
+  });
+
   [
     fieldAvatarUrl,
-    fieldDisplayName,
     fieldLocation,
     fieldRole,
     fieldHeadline,
     fieldBio,
     fieldJourney,
+    fieldGithubUrl,
+    fieldWebsiteUrl,
     fieldSkills,
     fieldInterests,
   ].forEach((el) => el.addEventListener('input', updateCreatorPreview));
@@ -475,71 +923,93 @@ import { CREATOR_CONSTRAINTS } from '../data/creator';
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
     if (isUploadingAvatar) {
-      showCreatorBanner('Tunggu proses unggah foto selesai.', 'error');
+      modalError.textContent = 'Tunggu proses unggah foto selesai.';
+      modalError.classList.remove('hidden');
       return;
     }
 
+    modalError.classList.add('hidden');
     saveBtn.disabled = true;
     saveBtn.textContent = 'Menyimpan...';
 
+    const payload = {
+      displayName: fieldDisplayName.value.trim(),
+      role: fieldRole.value.trim(),
+      headline: fieldHeadline.value.trim(),
+      bio: fieldBio.value.trim(),
+      journeySummary: fieldJourney.value.trim(),
+      avatarUrl: fieldAvatarUrl.value.trim() || undefined,
+      location: fieldLocation.value.trim() || undefined,
+      githubUrl: fieldGithubUrl.value.trim() || undefined,
+      websiteUrl: fieldWebsiteUrl.value.trim() || undefined,
+      skills: fieldSkills.value
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean),
+      interests: fieldInterests.value
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean),
+    };
+
     try {
-      await saveCreatorProfileInFirestore({
-        displayName: fieldDisplayName.value.trim(),
-        role: fieldRole.value.trim(),
-        headline: fieldHeadline.value.trim(),
-        bio: fieldBio.value.trim(),
-        journeySummary: fieldJourney.value.trim(),
-        avatarUrl: fieldAvatarUrl.value.trim() || undefined,
-        location: fieldLocation.value.trim() || undefined,
-        skills: fieldSkills.value
-          .split(',')
-          .map((s) => s.trim())
-          .filter(Boolean),
-        interests: fieldInterests.value
-          .split(',')
-          .map((s) => s.trim())
-          .filter(Boolean),
-      });
-      showCreatorBanner('Profil Creator berhasil diperbarui di Firestore.', 'success');
+      if (editingId) {
+        await updateCreatorProfileInFirestore(editingId, payload);
+        showCreatorBanner(`Creator "${payload.displayName}" berhasil diperbarui.`, 'success');
+      } else {
+        const targetId = fieldId.value.trim() || slugifyCreatorId(payload.displayName);
+        await createCreatorProfileInFirestore(targetId, payload);
+        showCreatorBanner(`Creator "${payload.displayName}" berhasil ditambahkan.`, 'success');
+      }
+      closeCreatorModal();
+      await loadCreators();
     } catch (error) {
-      showCreatorBanner(formatFirestoreError(error), 'error');
+      modalError.textContent = formatFirestoreError(error);
+      modalError.classList.remove('hidden');
     } finally {
       saveBtn.disabled = false;
-      saveBtn.textContent = 'Simpan Profil Creator';
+      saveBtn.textContent = 'Simpan Creator';
     }
   });
 
-  deleteCreatorBtn.addEventListener('click', async () => {
-    deleteCreatorBtn.disabled = true;
-    deleteCreatorBtn.textContent = 'Menghapus...';
+  cancelDeleteBtn.addEventListener('click', closeCreatorDeleteModal);
+  confirmDeleteBtn.addEventListener('click', async () => {
+    if (!deletingId) return;
+    confirmDeleteBtn.disabled = true;
+    confirmDeleteBtn.textContent = 'Menghapus...';
     try {
-      await deleteCreatorProfileInFirestore();
-      clearCreatorForm();
-      showCreatorBanner('Data Creator Profile berhasil dikosongkan dari Firestore.', 'success');
+      await deleteCreatorProfileInFirestore(deletingId);
+      showCreatorBanner(`Profil creator "${deletingId}" berhasil dihapus.`, 'success');
+      closeCreatorDeleteModal();
+      await loadCreators();
     } catch (error) {
+      closeCreatorDeleteModal();
       showCreatorBanner(formatFirestoreError(error), 'error');
     } finally {
-      deleteCreatorBtn.disabled = false;
-      deleteCreatorBtn.textContent = 'Kosongkan Profil';
+      confirmDeleteBtn.disabled = false;
+      confirmDeleteBtn.textContent = 'Ya, Hapus';
     }
   });
 
   window.addEventListener('nkn:database-purged', () => {
-    clearCreatorForm();
+    allCreators = [];
+    renderCreatorsDirectory();
+    emitCreatorsUpdated();
   });
 
   window.addEventListener('nkn:auth-verified', () => {
     if (!loadedOnce) {
-      void loadCreatorProfile();
+      void loadCreators();
     }
   });
 
   if (isFirebaseConfigured) {
     onAuthStateChanged(auth, (user: User | null) => {
       if (user && user.emailVerified && !loadedOnce) {
-        void loadCreatorProfile();
+        void loadCreators();
       } else if (!user) {
         loadedOnce = false;
+        allCreators = [];
       }
     });
   }

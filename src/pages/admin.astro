@@ -1138,7 +1138,7 @@ import { PROJECT_CONSTRAINTS } from "../lib/projects";
     deleteGameInFirestore,
     getAllGamesForAdmin,
   } from '../lib/games';
-  import { deleteCreatorProfileInFirestore } from '../lib/creator';
+  import { deleteAllCreatorProfilesInFirestore } from '../lib/creator';
   import {
     isProjectLiveLinkAllowed,
     PROJECT_CONSTRAINTS,
@@ -2402,7 +2402,7 @@ import { PROJECT_CONSTRAINTS } from "../lib/projects";
         ...gamesList.map((item) => deleteGameInFirestore(item.slug)),
       ]);
 
-      const creatorDeleted = await deleteCreatorProfileInFirestore();
+      const creatorDeletedCount = await deleteAllCreatorProfilesInFirestore();
 
       let deletedFiles = 0;
       try {
@@ -2429,10 +2429,10 @@ import { PROJECT_CONSTRAINTS } from "../lib/projects";
         projectsList.length +
         articlesList.length +
         gamesList.length +
-        (creatorDeleted ? 1 : 0);
+        creatorDeletedCount;
 
       showBanner(
-        `Database berhasil dibersihkan: ${totalRemoved} dokumen (${projectsList.length} proyek, ${articlesList.length} artikel, ${gamesList.length} game${creatorDeleted ? ', 1 profil creator' : ''}) dan ${deletedFiles} berkas cover dihapus.`,
+        `Database berhasil dibersihkan: ${totalRemoved} dokumen (${projectsList.length} proyek, ${articlesList.length} artikel, ${gamesList.length} game${creatorDeletedCount > 0 ? `, ${creatorDeletedCount} profil creator` : ''}) dan ${deletedFiles} berkas cover dihapus.`,
         'success',
       );
     } catch (error) {

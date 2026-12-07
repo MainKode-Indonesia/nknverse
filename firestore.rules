@@ -300,6 +300,8 @@ service cloud.firestore {
         'journeySummary',
         'avatarUrl',
         'location',
+        'githubUrl',
+        'websiteUrl',
         'skills',
         'interests',
         'authorId',
@@ -323,6 +325,8 @@ service cloud.firestore {
       && data.journeySummary.size() <= 2000
       && (!('avatarUrl' in data) || (data.avatarUrl is string && data.avatarUrl.size() <= 1000))
       && (!('location' in data) || (data.location is string && data.location.size() <= 80))
+      && (!('githubUrl' in data) || (data.githubUrl is string && data.githubUrl.size() <= 500))
+      && (!('websiteUrl' in data) || (data.websiteUrl is string && data.websiteUrl.size() <= 500))
       && data.skills is list
       && data.skills.size() <= 20
       && (data.skills.size() == 0 || data.skills[0] is string)
@@ -491,15 +495,16 @@ service cloud.firestore {
       allow delete: if isValidId(gameId) && isAdmin();
     }
 
-    // Creator Profile (Singleton 'main' doc readable publicly, writable by verified admin)
+    // Creator Profiles (Public showcase profiles readable publicly, writable by verified admin)
     match /creatorProfile/{profileId} {
-      allow get: if isValidId(profileId) && (
-        profileId == 'main' || isAdmin()
-      );
-      allow list: if false;
+      allow get: if isValidId(profileId);
+
+      // Avoid get()/exists() inside allow list; public creator profiles have no PII
+      allow list: if isBootstrapAdmin()
+        || existing().displayName > ''
+        || (isVerifiedUser() && existing().authorId == request.auth.uid);
 
       allow create: if isValidId(profileId)
-        && profileId == 'main'
         && isAdmin()
         && isValidCreatorProfile(incoming())
         && incoming().authorId == request.auth.uid
@@ -507,7 +512,6 @@ service cloud.firestore {
         && incoming().updatedAt == request.time;
 
       allow update: if isValidId(profileId)
-        && profileId == 'main'
         && isAdmin()
         && isValidCreatorProfile(incoming())
         && incoming().authorId == existing().authorId
@@ -521,12 +525,14 @@ service cloud.firestore {
           'journeySummary',
           'avatarUrl',
           'location',
+          'githubUrl',
+          'websiteUrl',
           'skills',
           'interests',
           'updatedAt'
         ]);
 
-      allow delete: if isValidId(profileId) && profileId == 'main' && isAdmin();
+      allow delete: if isValidId(profileId) && isAdmin();
     }
 
     // Admins Registry

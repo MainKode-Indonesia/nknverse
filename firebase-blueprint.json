@@ -412,6 +412,16 @@
           "description": "Optional public location label (e.g., Indonesia).",
           "maxLength": 80
         },
+        "githubUrl": {
+          "type": "string",
+          "description": "Optional GitHub profile URL.",
+          "maxLength": 500
+        },
+        "websiteUrl": {
+          "type": "string",
+          "description": "Optional personal website or portfolio URL.",
+          "maxLength": 500
+        },
         "skills": {
           "type": "array",
           "description": "List of skills and areas of expertise (max 20 items)."
@@ -490,7 +500,7 @@
     },
     "/creatorProfile/{profileId}": {
       "schema": { "$ref": "#/entities/CreatorProfile" },
-      "description": "Creator public profile document (/creatorProfile/main) editable by verified admins in /admin."
+      "description": "Public creator profiles displayed at /creator and selectable as Journal authors; created, edited, and deleted by verified admins in /admin."
     },
     "/admins/{adminId}": {
       "schema": { "$ref": "#/entities/AdminUser" },

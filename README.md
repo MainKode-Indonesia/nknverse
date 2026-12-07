@@ -36,10 +36,10 @@ Dibangun di atas **Astro 7 SSR (`@astrojs/node`)**, **Tailwind CSS v4**, **TypeS
 
 | Dimensi | Rute | Deskripsi |
 | :--- | :--- | :--- |
-| **Journal** | `/journal` · `/journal/[slug]` | Pusat publikasi dan cerita (evolusi dari *KataKode*) dengan *Featured Story*, filter kategori, pencarian real-time, estimasi waktu baca, parser Markdown-lite, serta rekomendasi artikel terkait. |
+| **Journal** | `/journal` · `/journal/[slug]` | Pusat publikasi dan cerita (evolusi dari *KataKode*) dengan *Featured Story*, filter kategori, pencarian real-time, estimasi waktu baca, parser Markdown-lite, tautan penulis langsung ke profil `/creator?c=[id]`, serta rekomendasi artikel terkait. |
 | **Projects** | `/projects` · `/project/[slug]` | Etalase portofolio dan arsip karya digital dengan status siklus hidup (`Archived`, `Completed`, `Concept`, `In Development`), galeri screenshot, sorotan pengembangan, serta filter kategori & status. |
 | **GameVault** | `/gamevault` | *Digital Playground* dengan **Steam Store Style Detail Modal** (layout 2 kolom: deskripsi lengkap, developer, publisher, tanggal rilis, poster 2:3, banner 16:9, spesifikasi sistem Minimum & Recommended, filter multi-genre, serta tombol **View on Steam** & **Download / Play**). |
-| **Creator** | `/creator` | Halaman identitas personal, headline editorial, biografi, perjalanan kreatif, keahlian, minat personal, dan karya pilihan yang dikelola secara dinamis melalui Studio Console. |
+| **Creator** | `/creator` · `/creator?c=[id]` | Halaman direktori **Multi-Creator** dengan bar pilihan nama creator tepat di atas detail profil — menampilkan foto, peran, lokasi, tautan GitHub/Website, headline editorial, biografi, perjalanan kreatif, keahlian, minat personal, dan karya pilihan yang dikelola secara dinamis melalui Studio Console. |
 
 > Rute lama `/blog/*` dan `/owner` otomatis diarahkan (`301 Redirect`) menuju `/journal/*` dan `/creator` demi menjaga kompatibilitas tautan.
 
@@ -51,10 +51,10 @@ Panel manajemen terpadu yang hanya dapat diakses melalui **Firebase Authenticati
 
 - **Auto-Import Steam Store API (`GET /api/steam-app`)** — Di tab **GameVault**, admin dapat mencari judul game, memasukkan App ID, atau menempelkan URL Steam Store untuk menarik otomatis judul, slug, multi-genre, deskripsi lengkap, developer, publisher, tanggal rilis, poster vertical 2:3, banner 16:9, link Steam, serta spesifikasi sistem **Minimum & Recommended** — admin hanya perlu memasukkan **Link Download** eksternal.
 - **Multi-Genre Manager** — Dukungan memilih banyak genre sekaligus untuk setiap game serta menambahkan genre baru secara dinamis.
-- **Manajemen Projects, Journal & GameVault (CRUD Penuh)** — Tambah, sunting, atur status visibilitas (`published` / `draft`), tandai `featured`, dan hapus entri secara real-time ke Cloud Firestore.
+- **Manajemen Projects, Journal & GameVault (CRUD Penuh)** — Tambah, sunting, atur status visibilitas (`published` / `draft`), tandai `featured`, dan hapus entri secara real-time ke Cloud Firestore. Pada form **Journal**, kolom **Penulis** otomatis menampilkan pilihan nama dari data **Creator** yang tersimpan (sinkron secara real-time).
 - **Upload Gambar Terproteksi (`POST /api/upload-cover`)** — Mendukung *drag-and-drop*, kompresi otomatis di browser, verifikasi token ID Firebase admin, validasi *magic bytes* (`PNG`, `JPG`, `WebP` maks. 5 MB), dan penyajian publik melalui `GET` / `HEAD /api/covers/[filename]`.
-- **Creator Profile Editor** — Pengelolaan foto, nama, peran, headline, biografi, perjalanan kreatif, keahlian, dan minat di dokumen `/creatorProfile/main`.
-- **Database Reset / Hapus Semua Data** — Aksi pembersihan terautentikasi di workspace admin untuk mengosongkan seluruh koleksi Firestore beserta file cover terunggah di server.
+- **Multi-Creator Manager** — Pengelolaan banyak profil kreator pada koleksi `/creatorProfile/{profileId}`: tambah creator baru dengan ID/slug otomatis, cari & sunting detail profil (foto, nama, peran, lokasi, GitHub & Website opsional, headline, biografi, perjalanan kreatif, keahlian, minat) dengan pratinjau kartu langsung, serta hapus profil creator secara individual.
+- **Database Reset / Hapus Semua Data** — Aksi pembersihan terautentikasi di workspace admin untuk mengosongkan seluruh koleksi Firestore (Projects, Journal, GameVault, dan seluruh profil Creator) beserta file cover terunggah di server.
 
 ---
 
@@ -135,7 +135,7 @@ Mengacu pada `firebase-blueprint.json` dan `firestore.rules` (lolos audit `@fire
 | `/projects/{slug}` | Proyek showcase & arsip karya | Hanya `status == 'published'` | Admin terverifikasi |
 | `/articles/{slug}` | Artikel & cerita NKNVERSE Journal | Hanya `status == 'published'` | Admin terverifikasi |
 | `/games/{slug}` | Katalog poster, banner, spek PC & tautan GameVault | Hanya `status == 'published'` | Admin terverifikasi |
-| `/creatorProfile/main` | Dokumen tunggal profil halaman `/creator` | Read-only (`get`) | Admin terverifikasi |
+| `/creatorProfile/{profileId}` | Profil publik para kreator untuk `/creator` & daftar penulis Journal | Publik (`get` & `list` dengan `displayName > ''`) | Admin terverifikasi |
 | `/admins/{uid}` | Registri role administrator tambahan | Tidak publik | Bootstrap admin |
 
 ---
@@ -148,8 +148,8 @@ Mengacu pada `firebase-blueprint.json` dan `firestore.rules` (lolos audit `@fire
 │   ├── assets/images/                   # Aset visual editorial & dimensi NKNVERSE
 │   ├── components/
 │   │   ├── AboutNknverseSection.astro   # Bagian filosofi Discover · Create · Experience
-│   │   ├── AdminArticlesPanel.astro     # Modul CMS Journal di /admin
-│   │   ├── AdminCreatorPanel.astro      # Modul editor profil Creator di /admin
+│   │   ├── AdminArticlesPanel.astro     # Modul CMS Journal di /admin (penulis tersinkron dari Creator)
+│   │   ├── AdminCreatorPanel.astro      # Modul manajemen Multi-Creator (tambah, edit, hapus) di /admin
 │   │   ├── AdminGamesPanel.astro        # Modul CMS GameVault + Auto-Import Steam API
 │   │   ├── ArticleCard.astro            # Kartu artikel editorial
 │   │   ├── ExploreUniverse.astro        # Empat dimensi utama NKNVERSE
@@ -167,7 +167,7 @@ Mengacu pada `firebase-blueprint.json` dan `firestore.rules` (lolos audit `@fire
 │   │   └── ShareButtons.astro           # Panel berbagi media sosial
 │   ├── data/
 │   │   ├── articles.ts                  # Tipe Article, parser Markdown-lite & batasan
-│   │   ├── creator.ts                   # Tipe CreatorProfile & batasan field
+│   │   ├── creator.ts                   # Tipe CreatorProfile (multi-creator) & batasan field
 │   │   ├── games.ts                     # Tipe Game, multi-genre, spek PC & batasan field
 │   │   └── projects.ts                  # Tipe Project, status metadata & batasan field
 │   ├── layouts/
@@ -175,7 +175,7 @@ Mengacu pada `firebase-blueprint.json` dan `firestore.rules` (lolos audit `@fire
 │   ├── lib/
 │   │   ├── articles.ts                  # Query & mutasi Firestore untuk Journal
 │   │   ├── cover-storage.ts             # Validasi magic bytes, auth server & path upload
-│   │   ├── creator.ts                   # Query & mutasi Firestore untuk Creator Profile
+│   │   ├── creator.ts                   # Query & mutasi Firestore untuk manajemen Multi-Creator
 │   │   ├── firebase-config.ts           # Resolver konfigurasi client Firebase (file/env/meta)
 │   │   ├── firebase-server-config.ts    # Resolver konfigurasi server Firebase (file/.env)
 │   │   ├── firebase.ts                  # Inisialisasi Firebase SDK, Firestore & Auth
@@ -185,7 +185,7 @@ Mengacu pada `firebase-blueprint.json` dan `firestore.rules` (lolos audit `@fire
 │   │   ├── index.astro                  # Beranda utama NKNVERSE
 │   │   ├── about.astro                  # Halaman About NKNVERSE
 │   │   ├── contact.astro                # Halaman kontak & inquiry kolaborasi
-│   │   ├── creator.astro                # Halaman profil Creator dinamis
+│   │   ├── creator.astro                # Halaman direktori & profil Multi-Creator (?c=[id])
 │   │   ├── gamevault.astro              # Galeri GameVault & modal detail ala Steam Store
 │   │   ├── admin.astro                  # NKNVERSE Studio Console
 │   │   ├── owner.astro                  # 301 Redirect ke /creator

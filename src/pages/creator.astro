@@ -1,13 +1,40 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ProjectCard from '../components/ProjectCard.astro';
-import { getCreatorProfile } from '../lib/creator';
+import { getAllCreatorProfiles } from '../lib/creator';
 import { getPublishedProjects } from '../lib/projects';
 
-const [profile, projects] = await Promise.all([
-  getCreatorProfile(),
+const [creators, projects] = await Promise.all([
+  getAllCreatorProfiles(),
   getPublishedProjects(),
 ]);
+
+const requestedCreatorId = Astro.url.searchParams.get('c')?.trim() ?? '';
+const profile =
+  creators.find((item) => item.id === requestedCreatorId) ?? creators[0] ?? null;
+
+function resolveGithubUrl(item: typeof profile): string | undefined {
+  if (!item) return undefined;
+  if (item.githubUrl) return item.githubUrl;
+  return item.id === 'main' ? 'https://github.com/MainKode-Indonesia' : undefined;
+}
+
+function resolveWebsiteUrl(item: typeof profile): string | undefined {
+  if (!item) return undefined;
+  if (item.websiteUrl) return item.websiteUrl;
+  return item.id === 'main' ? 'https://nafeka.my.id/' : undefined;
+}
+
+function getInitials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return 'NKN';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[1][0]).toUpperCase();
+}
+
+const activeGithubUrl = resolveGithubUrl(profile);
+const activeWebsiteUrl = resolveWebsiteUrl(profile);
+const serializedCreators = JSON.stringify(creators).replace(/</g, '\\u003c');
 
 const selectedWorks = projects.slice(0, 3);
 const contactEmail = 'mainkode4@gmail.com';
@@ -25,7 +52,7 @@ const creatorSchema = profile
         jobTitle: profile.role,
         description: profile.bio,
         email: contactEmail,
-        sameAs: ['https://github.com/MainKode-Indonesia', 'https://nafeka.my.id/'],
+        sameAs: [activeGithubUrl, activeWebsiteUrl].filter(Boolean),
       },
     }
   : undefined;
@@ -45,6 +72,63 @@ const creatorSchema = profile
   {
     profile ? (
       <>
+        <!-- Creator Name Selector Above Creator Detail -->
+        <section
+          aria-label="Pilih Creator"
+          class="border-b border-white/10 bg-[#0E1526]/90 py-5"
+        >
+          <div class="mx-auto flex max-w-7xl flex-col gap-3 px-6 sm:flex-row sm:items-center sm:justify-between lg:px-10">
+            <div class="flex items-center gap-3">
+              <span class="font-mono text-xs uppercase tracking-[0.22em] text-[#35C8FF]">
+                Pilih Creator
+              </span>
+              <span class="font-mono text-xs tabular-nums text-[#9CA9BD]">
+                · {String(creators.length).padStart(2, '0')} Profil
+              </span>
+            </div>
+
+            <div
+              id="creator-selector-list"
+              role="tablist"
+              aria-label="Daftar nama creator"
+              class="flex flex-wrap items-center gap-2.5"
+            >
+              {creators.map((item) => {
+                const isSelected = item.id === profile.id;
+                return (
+                  <button
+                    type="button"
+                    role="tab"
+                    data-creator-select={item.id}
+                    aria-selected={isSelected}
+                    class={
+                      isSelected
+                        ? 'inline-flex min-h-10 items-center gap-2.5 rounded-xl border border-[#35C8FF]/70 bg-[#635BFF]/20 px-4 py-2 text-xs font-bold text-[#E9F1FF] shadow-lg shadow-[#635BFF]/15 transition'
+                        : 'inline-flex min-h-10 items-center gap-2.5 rounded-xl border border-white/12 bg-[#121A2B] px-4 py-2 text-xs font-medium text-[#9CA9BD] transition hover:border-[#35C8FF]/45 hover:text-[#E9F1FF]'
+                    }
+                  >
+                    <span class="flex h-6 w-6 shrink-0 items-center justify-center overflow-hidden rounded-full border border-white/15 bg-[#0B1020] font-mono text-[10px] font-bold text-[#35C8FF]">
+                      {item.avatarUrl ? (
+                        <img
+                          src={item.avatarUrl}
+                          alt=""
+                          loading="lazy"
+                          referrerpolicy="no-referrer"
+                          onerror="this.style.display='none'"
+                          class="h-full w-full object-cover object-top"
+                        />
+                      ) : (
+                        getInitials(item.displayName)
+                      )}
+                    </span>
+                    <span>{item.displayName}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
         <!-- Editorial Creator Hero -->
         <section class="relative isolate overflow-hidden border-b border-white/10 py-20 sm:py-28">
           <div
@@ -54,23 +138,43 @@ const creatorSchema = profile
 
           <div class="mx-auto grid max-w-7xl items-center gap-12 px-6 lg:grid-cols-12 lg:px-10">
             <div class="lg:col-span-7">
-              <span class="nkn-hero-rise block font-mono text-xs tracking-[0.22em] text-[#35C8FF] uppercase" style="--nkn-delay: 0ms;">
+              <span
+                id="creator-detail-location"
+                class="nkn-hero-rise block font-mono text-xs tracking-[0.22em] text-[#35C8FF] uppercase"
+                style="--nkn-delay: 0ms;"
+              >
                 CREATOR PROFILE · {profile.location || 'Indonesia · Nafeka Ecosystem'}
               </span>
 
-              <h1 class="nkn-hero-rise mt-6 text-balance font-display text-4xl font-extrabold tracking-tight text-[#E9F1FF] sm:text-6xl" style="--nkn-delay: 80ms;">
+              <h1
+                id="creator-detail-name"
+                class="nkn-hero-rise mt-6 text-balance font-display text-4xl font-extrabold tracking-tight text-[#E9F1FF] sm:text-6xl"
+                style="--nkn-delay: 80ms;"
+              >
                 {profile.displayName}
               </h1>
 
-              <p class="nkn-hero-rise mt-3 font-mono text-sm text-[#A59EFF]" style="--nkn-delay: 140ms;">
+              <p
+                id="creator-detail-role"
+                class="nkn-hero-rise mt-3 font-mono text-sm text-[#A59EFF]"
+                style="--nkn-delay: 140ms;"
+              >
                 {profile.role}
               </p>
 
-              <p class="nkn-hero-rise mt-6 max-w-2xl text-xl font-medium leading-8 text-[#E9F1FF]/95" style="--nkn-delay: 200ms;">
+              <p
+                id="creator-detail-headline"
+                class="nkn-hero-rise mt-6 max-w-2xl text-xl font-medium leading-8 text-[#E9F1FF]/95"
+                style="--nkn-delay: 200ms;"
+              >
                 {profile.headline}
               </p>
 
-              <p class="nkn-hero-rise mt-5 max-w-2xl text-base leading-8 text-[#9CA9BD]" style="--nkn-delay: 260ms;">
+              <p
+                id="creator-detail-bio"
+                class="nkn-hero-rise mt-5 max-w-2xl text-base leading-8 text-[#9CA9BD]"
+                style="--nkn-delay: 260ms;"
+              >
                 {profile.bio}
               </p>
 
@@ -83,20 +187,32 @@ const creatorSchema = profile
                   <span aria-hidden="true">↗</span>
                 </a>
                 <a
-                  href="https://github.com/MainKode-Indonesia"
+                  id="creator-detail-github"
+                  href={activeGithubUrl || '#'}
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/20 bg-[#121A2B] px-6 py-3 text-sm font-semibold text-[#E9F1FF] transition hover:border-[#35C8FF]/60 hover:text-[#35C8FF] whitespace-nowrap"
+                  class={
+                    activeGithubUrl
+                      ? 'inline-flex min-h-11 items-center gap-2 rounded-full border border-white/20 bg-[#121A2B] px-6 py-3 text-sm font-semibold text-[#E9F1FF] transition hover:border-[#35C8FF]/60 hover:text-[#35C8FF] whitespace-nowrap'
+                      : 'hidden inline-flex min-h-11 items-center gap-2 rounded-full border border-white/20 bg-[#121A2B] px-6 py-3 text-sm font-semibold text-[#E9F1FF] transition hover:border-[#35C8FF]/60 hover:text-[#35C8FF] whitespace-nowrap'
+                  }
                 >
                   <span>GitHub ↗</span>
                 </a>
                 <a
-                  href="https://nafeka.my.id/"
+                  id="creator-detail-website"
+                  href={activeWebsiteUrl || '#'}
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/20 bg-[#121A2B] px-6 py-3 text-sm font-semibold text-[#E9F1FF] transition hover:border-[#35C8FF]/60 hover:text-[#35C8FF] whitespace-nowrap"
+                  class={
+                    activeWebsiteUrl
+                      ? 'inline-flex min-h-11 items-center gap-2 rounded-full border border-white/20 bg-[#121A2B] px-6 py-3 text-sm font-semibold text-[#E9F1FF] transition hover:border-[#35C8FF]/60 hover:text-[#35C8FF] whitespace-nowrap'
+                      : 'hidden inline-flex min-h-11 items-center gap-2 rounded-full border border-white/20 bg-[#121A2B] px-6 py-3 text-sm font-semibold text-[#E9F1FF] transition hover:border-[#35C8FF]/60 hover:text-[#35C8FF] whitespace-nowrap'
+                  }
                 >
-                  <span>Nafeka ↗</span>
+                  <span id="creator-detail-website-label">
+                    {profile.id === 'main' && !profile.websiteUrl ? 'Nafeka ↗' : 'Website ↗'}
+                  </span>
                 </a>
               </div>
             </div>
@@ -104,21 +220,26 @@ const creatorSchema = profile
             <div class="nkn-portal-bloom lg:col-span-5">
               <div class="relative mx-auto max-w-md overflow-hidden rounded-3xl border border-white/15 bg-[#121A2B] p-2 shadow-2xl shadow-black/60">
                 <div class="relative flex aspect-[4/5] items-center justify-center overflow-hidden rounded-2xl bg-[#0B1020]">
-                  {profile.avatarUrl ? (
-                    <img
-                      src={profile.avatarUrl}
-                      alt={`Potret ${profile.displayName}`}
-                      loading="eager"
-                      decoding="async"
-                      referrerpolicy="no-referrer"
-                      onerror="this.style.display='none'"
-                      class="h-full w-full object-cover object-top"
-                    />
-                  ) : (
-                    <span class="font-mono text-2xl tracking-[0.25em] text-[#35C8FF]">
-                      NKNVERSE
-                    </span>
-                  )}
+                  <img
+                    id="creator-detail-avatar"
+                    src={profile.avatarUrl || ''}
+                    alt={`Potret ${profile.displayName}`}
+                    loading="eager"
+                    decoding="async"
+                    referrerpolicy="no-referrer"
+                    onerror="this.style.display='none'"
+                    class={profile.avatarUrl ? 'h-full w-full object-cover object-top' : 'hidden h-full w-full object-cover object-top'}
+                  />
+                  <span
+                    id="creator-detail-avatar-fallback"
+                    class={
+                      profile.avatarUrl
+                        ? 'hidden font-mono text-2xl tracking-[0.25em] text-[#35C8FF]'
+                        : 'font-mono text-2xl tracking-[0.25em] text-[#35C8FF]'
+                    }
+                  >
+                    {getInitials(profile.displayName)}
+                  </span>
                   <div
                     aria-hidden="true"
                     class="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0B1020]/90 via-transparent to-transparent"
@@ -127,7 +248,7 @@ const creatorSchema = profile
                     <p class="font-mono text-[11px] uppercase tracking-widest text-[#35C8FF]">
                       An Ecosystem by Nafeka
                     </p>
-                    <p class="mt-1 font-display text-lg font-bold text-[#E9F1FF]">
+                    <p id="creator-detail-card-name" class="mt-1 font-display text-lg font-bold text-[#E9F1FF]">
                       {profile.displayName}
                     </p>
                   </div>
@@ -148,46 +269,62 @@ const creatorSchema = profile
                 <h2 class="mt-4 font-display text-3xl font-bold tracking-tight text-[#E9F1FF] sm:text-4xl">
                   From Ideas to Living Digital Experiences.
                 </h2>
-                <p class="mt-5 text-base leading-8 text-[#9CA9BD]">
+                <p id="creator-detail-journey" class="mt-5 text-base leading-8 text-[#9CA9BD]">
                   {profile.journeySummary}
                 </p>
               </div>
             </div>
 
             <div class="space-y-6 lg:col-span-5">
-              {profile.skills.length > 0 && (
-                <div data-anim="focus-blur" data-anim-delay="120" class="rounded-2xl border border-white/10 bg-[#121A2B] p-7">
-                  <h2 class="font-display text-lg font-bold text-[#E9F1FF]">
-                    Skills &amp; Expertise
-                  </h2>
-                  <div class="mt-4 flex flex-wrap gap-2">
-                    {profile.skills.map((skill) => (
-                      <span class="rounded-lg border border-white/10 bg-[#0B1020] px-3 py-1.5 font-mono text-xs text-[#E9F1FF]">
-                        {skill}
-                      </span>
-                    ))}
-                  </div>
+              <div
+                id="creator-detail-skills-box"
+                data-anim="focus-blur"
+                data-anim-delay="120"
+                class={
+                  profile.skills.length > 0
+                    ? 'rounded-2xl border border-white/10 bg-[#121A2B] p-7'
+                    : 'hidden rounded-2xl border border-white/10 bg-[#121A2B] p-7'
+                }
+              >
+                <h2 class="font-display text-lg font-bold text-[#E9F1FF]">
+                  Skills &amp; Expertise
+                </h2>
+                <div id="creator-detail-skills" class="mt-4 flex flex-wrap gap-2">
+                  {profile.skills.map((skill) => (
+                    <span class="rounded-lg border border-white/10 bg-[#0B1020] px-3 py-1.5 font-mono text-xs text-[#E9F1FF]">
+                      {skill}
+                    </span>
+                  ))}
                 </div>
-              )}
+              </div>
 
-              {profile.interests.length > 0 && (
-                <div data-anim="focus-blur" data-anim-delay="240" class="rounded-2xl border border-white/10 bg-[#121A2B] p-7">
-                  <h2 class="font-display text-lg font-bold text-[#E9F1FF]">
-                    Personal Interests
-                  </h2>
-                  <ul class="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                    {profile.interests.map((interest) => (
-                      <li class="flex items-center gap-2 text-sm text-[#9CA9BD]">
-                        <span aria-hidden="true" class="text-[#35C8FF]">◆</span>
-                        <span>{interest}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
+              <div
+                id="creator-detail-interests-box"
+                data-anim="focus-blur"
+                data-anim-delay="240"
+                class={
+                  profile.interests.length > 0
+                    ? 'rounded-2xl border border-white/10 bg-[#121A2B] p-7'
+                    : 'hidden rounded-2xl border border-white/10 bg-[#121A2B] p-7'
+                }
+              >
+                <h2 class="font-display text-lg font-bold text-[#E9F1FF]">
+                  Personal Interests
+                </h2>
+                <ul id="creator-detail-interests" class="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                  {profile.interests.map((interest) => (
+                    <li class="flex items-center gap-2 text-sm text-[#9CA9BD]">
+                      <span aria-hidden="true" class="text-[#35C8FF]">◆</span>
+                      <span>{interest}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </div>
           </div>
         </section>
+
+        <script id="nkn-creators-data" type="application/json" set:html={serializedCreators} />
       </>
     ) : (
       <section class="relative isolate overflow-hidden border-b border-white/10 py-24 sm:py-32">
@@ -289,3 +426,163 @@ const creatorSchema = profile
     </div>
   </section>
 </BaseLayout>
+
+<script>
+  import type { CreatorProfile } from '../data/creator';
+
+  const dataEl = document.getElementById('nkn-creators-data');
+  if (dataEl?.textContent) {
+    let creators: CreatorProfile[] = [];
+    try {
+      creators = JSON.parse(dataEl.textContent) as CreatorProfile[];
+    } catch {
+      creators = [];
+    }
+
+    const selectorButtons = Array.from(
+      document.querySelectorAll<HTMLButtonElement>('[data-creator-select]'),
+    );
+
+    const detailLocation = document.getElementById('creator-detail-location');
+    const detailName = document.getElementById('creator-detail-name');
+    const detailRole = document.getElementById('creator-detail-role');
+    const detailHeadline = document.getElementById('creator-detail-headline');
+    const detailBio = document.getElementById('creator-detail-bio');
+    const detailGithub = document.getElementById('creator-detail-github') as HTMLAnchorElement | null;
+    const detailWebsite = document.getElementById('creator-detail-website') as HTMLAnchorElement | null;
+    const detailWebsiteLabel = document.getElementById('creator-detail-website-label');
+    const detailAvatar = document.getElementById('creator-detail-avatar') as HTMLImageElement | null;
+    const detailAvatarFallback = document.getElementById('creator-detail-avatar-fallback');
+    const detailCardName = document.getElementById('creator-detail-card-name');
+    const detailJourney = document.getElementById('creator-detail-journey');
+    const detailSkillsBox = document.getElementById('creator-detail-skills-box');
+    const detailSkills = document.getElementById('creator-detail-skills');
+    const detailInterestsBox = document.getElementById('creator-detail-interests-box');
+    const detailInterests = document.getElementById('creator-detail-interests');
+
+    function getInitials(name: string): string {
+      const parts = name.trim().split(/\s+/).filter(Boolean);
+      if (parts.length === 0) return 'NKN';
+      if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+      return (parts[0][0] + parts[1][0]).toUpperCase();
+    }
+
+    function applyActiveCreator(creator: CreatorProfile, updateUrl = true) {
+      selectorButtons.forEach((btn) => {
+        const isSelected = btn.dataset.creatorSelect === creator.id;
+        btn.setAttribute('aria-selected', String(isSelected));
+        btn.className = isSelected
+          ? 'inline-flex min-h-10 items-center gap-2.5 rounded-xl border border-[#35C8FF]/70 bg-[#635BFF]/20 px-4 py-2 text-xs font-bold text-[#E9F1FF] shadow-lg shadow-[#635BFF]/15 transition'
+          : 'inline-flex min-h-10 items-center gap-2.5 rounded-xl border border-white/12 bg-[#121A2B] px-4 py-2 text-xs font-medium text-[#9CA9BD] transition hover:border-[#35C8FF]/45 hover:text-[#E9F1FF]';
+      });
+
+      if (detailLocation) {
+        detailLocation.textContent = `CREATOR PROFILE · ${creator.location || 'Indonesia · Nafeka Ecosystem'}`;
+      }
+      if (detailName) detailName.textContent = creator.displayName;
+      if (detailRole) detailRole.textContent = creator.role;
+      if (detailHeadline) detailHeadline.textContent = creator.headline;
+      if (detailBio) detailBio.textContent = creator.bio;
+      if (detailCardName) detailCardName.textContent = creator.displayName;
+      if (detailJourney) detailJourney.textContent = creator.journeySummary;
+
+      document.title = `Creator | ${creator.displayName} — NKNVERSE`;
+
+      const githubHref =
+        creator.githubUrl ||
+        (creator.id === 'main' ? 'https://github.com/MainKode-Indonesia' : '');
+      if (detailGithub) {
+        if (githubHref) {
+          detailGithub.href = githubHref;
+          detailGithub.classList.remove('hidden');
+        } else {
+          detailGithub.href = '#';
+          detailGithub.classList.add('hidden');
+        }
+      }
+
+      const websiteHref =
+        creator.websiteUrl ||
+        (creator.id === 'main' ? 'https://nafeka.my.id/' : '');
+      if (detailWebsite && detailWebsiteLabel) {
+        if (websiteHref) {
+          detailWebsite.href = websiteHref;
+          detailWebsiteLabel.textContent =
+            creator.id === 'main' && !creator.websiteUrl ? 'Nafeka ↗' : 'Website ↗';
+          detailWebsite.classList.remove('hidden');
+        } else {
+          detailWebsite.href = '#';
+          detailWebsite.classList.add('hidden');
+        }
+      }
+
+      if (detailAvatar && detailAvatarFallback) {
+        if (creator.avatarUrl) {
+          detailAvatar.src = creator.avatarUrl;
+          detailAvatar.alt = `Potret ${creator.displayName}`;
+          detailAvatar.style.display = '';
+          detailAvatar.classList.remove('hidden');
+          detailAvatarFallback.classList.add('hidden');
+        } else {
+          detailAvatar.removeAttribute('src');
+          detailAvatar.classList.add('hidden');
+          detailAvatarFallback.textContent = getInitials(creator.displayName);
+          detailAvatarFallback.classList.remove('hidden');
+        }
+      }
+
+      if (detailSkillsBox && detailSkills) {
+        detailSkills.replaceChildren();
+        if (creator.skills.length > 0) {
+          detailSkillsBox.classList.remove('hidden');
+          for (const skill of creator.skills) {
+            const span = document.createElement('span');
+            span.className =
+              'rounded-lg border border-white/10 bg-[#0B1020] px-3 py-1.5 font-mono text-xs text-[#E9F1FF]';
+            span.textContent = skill;
+            detailSkills.appendChild(span);
+          }
+        } else {
+          detailSkillsBox.classList.add('hidden');
+        }
+      }
+
+      if (detailInterestsBox && detailInterests) {
+        detailInterests.replaceChildren();
+        if (creator.interests.length > 0) {
+          detailInterestsBox.classList.remove('hidden');
+          for (const interest of creator.interests) {
+            const li = document.createElement('li');
+            li.className = 'flex items-center gap-2 text-sm text-[#9CA9BD]';
+            const diamond = document.createElement('span');
+            diamond.setAttribute('aria-hidden', 'true');
+            diamond.className = 'text-[#35C8FF]';
+            diamond.textContent = '◆';
+            const label = document.createElement('span');
+            label.textContent = interest;
+            li.append(diamond, label);
+            detailInterests.appendChild(li);
+          }
+        } else {
+          detailInterestsBox.classList.add('hidden');
+        }
+      }
+
+      if (updateUrl) {
+        const nextUrl = new URL(window.location.href);
+        nextUrl.searchParams.set('c', creator.id);
+        window.history.replaceState({}, '', nextUrl.toString());
+      }
+    }
+
+    selectorButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const targetId = btn.dataset.creatorSelect;
+        const found = creators.find((c) => c.id === targetId);
+        if (found) {
+          applyActiveCreator(found, true);
+        }
+      });
+    });
+  }
+</script>

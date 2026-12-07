@@ -7,15 +7,30 @@ import {
   getPublishedArticleBySlug,
   getPublishedArticles,
 } from "../../lib/articles";
+import { getAllCreatorProfiles } from "../../lib/creator";
 
 const slug = Astro.params.slug ?? "";
-const article = slug ? await getPublishedArticleBySlug(slug) : null;
+const [article, allArticles, creators] = await Promise.all([
+  slug ? getPublishedArticleBySlug(slug) : Promise.resolve(null),
+  getPublishedArticles(),
+  getAllCreatorProfiles(),
+]);
 
 if (!article) {
   Astro.response.status = 404;
 }
 
-const allArticles = await getPublishedArticles();
+const matchedCreator = article
+  ? creators.find(
+      (c) =>
+        c.displayName.trim().toLowerCase() ===
+        article.authorName.trim().toLowerCase(),
+    )
+  : undefined;
+const authorCreatorHref = matchedCreator
+  ? `/creator?c=${encodeURIComponent(matchedCreator.id)}`
+  : "/creator";
+
 const relatedArticles = article
   ? allArticles.filter((item) => item.slug !== article.slug).slice(0, 3)
   : allArticles.slice(0, 3);
@@ -162,7 +177,7 @@ const articleStructuredData = article
             <span aria-hidden="true" class="text-white/20">
               ·
             </span>
-            <a href="/creator" class="text-[#E9F1FF] hover:text-[#35C8FF]">
+            <a href={authorCreatorHref} class="text-[#E9F1FF] hover:text-[#35C8FF]">
               {article.authorName}
             </a>
           </div>
@@ -253,7 +268,7 @@ const articleStructuredData = article
                     Penulis
                   </p>
                   <a
-                    href="/creator"
+                    href={authorCreatorHref}
                     class="mt-1.5 inline-block font-semibold text-[#E9F1FF] hover:text-[#35C8FF]"
                   >
                     {article.authorName} ↗
