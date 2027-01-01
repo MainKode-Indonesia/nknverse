@@ -18,9 +18,14 @@ const [allProjects, allArticles, allGames] = await Promise.all([
   getPublishedGames(),
 ]);
 
-const featuredProjects = allProjects.filter((p) => p.featured).slice(0, 6);
+const featuredProjects = allProjects.filter((p) => p.featured).slice(0, 4);
 const displayedProjects =
-  featuredProjects.length > 0 ? featuredProjects : allProjects.slice(0, 6);
+  featuredProjects.length > 0 ? featuredProjects : allProjects.slice(0, 4);
+
+const discoveryProject =
+  allProjects.find((p) => p.featured && p.slug !== displayedProjects[0]?.slug) ??
+  displayedProjects[0] ??
+  allProjects[0];
 
 const latestArticles = allArticles.slice(0, 3);
 const highlightedGames = [
@@ -34,7 +39,7 @@ const homeSchema = {
   '@type': 'CollectionPage',
   name: 'NKNVERSE — One Universe. Endless Creations.',
   description:
-    'A Digital Universe of Creativity, Ideas, and Experiences. An Ecosystem by Nafeka Kreasi Nusantara.',
+    'Ekosistem digital independen oleh Nafeka Kreasi Nusantara yang menyatukan Journal, Projects, GameVault, dan profil Creator.',
   url: siteOrigin,
   mainEntity: {
     '@type': 'ItemList',
@@ -51,18 +56,18 @@ const homeSchema = {
 
 <BaseLayout
   title="NKNVERSE | One Universe. Endless Creations."
-  description="Welcome to NKNVERSE, a digital universe by Nafeka Kreasi Nusantara where ideas, creativity, technology, and experiences come together."
+  description="NKNVERSE adalah ekosistem digital oleh Nafeka Kreasi Nusantara tempat ide, teknologi, karya digital, publikasi Journal, dan GameVault bertemu."
   image="/og-image.png"
   imageAlt="NKNVERSE — One Universe. Endless Creations."
   structuredData={homeSchema}
 >
   <Hero />
+  <ExploreUniverse />
   <FeaturedDiscoveries
-    featuredProjects={displayedProjects}
+    featuredProject={discoveryProject}
     latestArticle={latestArticles[0]}
     featuredGame={highlightedGames[0]}
   />
-  <ExploreUniverse />
   <FeaturedProjects projects={displayedProjects} />
   <LatestStories articles={latestArticles} />
   <FeaturedGames games={highlightedGames} />

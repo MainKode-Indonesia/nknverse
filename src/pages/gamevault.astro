@@ -21,15 +21,45 @@ for (const g of games) {
 
 const categories = ['Semua', ...Array.from(allGenresSet)];
 const featuredGame = games.find((g) => g.featured) ?? games[0];
+
+function isNafekaCreated(dev?: string, pub?: string): boolean {
+  const combined = `${dev ?? ''} ${pub ?? ''}`.toLowerCase();
+  return combined.includes('nafeka') || combined.includes('nknverse');
+}
+
+const featuredIsNafeka = featuredGame
+  ? isNafekaCreated(featuredGame.developer, featuredGame.publisher)
+  : false;
+
+const siteOrigin = Astro.site?.origin ?? Astro.url.origin;
+const gameVaultSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: 'GameVault | NKNVERSE — Kurasi & Eksplorasi Game',
+  description:
+    'Ruang kurasi dan eksplorasi game dalam ekosistem NKNVERSE. Menampilkan koleksi game pilihan, detail informasi, serta tautan resmi.',
+  url: new URL('/gamevault', siteOrigin).href,
+  mainEntity: {
+    '@type': 'ItemList',
+    numberOfItems: games.length,
+    itemListElement: games.map((game, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name: game.title,
+      url: new URL(`/gamevault#${game.slug}`, siteOrigin).href,
+    })),
+  },
+};
 ---
 
 <BaseLayout
-  title="GameVault | NKNVERSE — Digital Playground & Game Collection"
-  description="Jelajahi GameVault di dalam NKNVERSE: digital playground untuk dunia permainan, poster vertical, banner, spesifikasi Steam, dan tautan akses langsung."
+  title="GameVault | NKNVERSE — Kurasi & Koleksi Game"
+  description="Jelajahi GameVault di NKNVERSE: ruang kurasi, rekomendasi, dan informasi game pilihan serta pembedaan jelas antara karya Nafeka dan game pihak ketiga."
   image="/og-image.png"
-  imageAlt="GameVault — NKNVERSE Digital Playground"
+  imageAlt="GameVault — NKNVERSE"
+  structuredData={gameVaultSchema}
 >
-  <!-- Playful yet refined GameVault Header -->
+  <!-- GameVault Header -->
   <section class="relative isolate overflow-hidden border-b border-white/10 py-20 sm:py-24">
     <div
       aria-hidden="true"
@@ -42,21 +72,21 @@ const featuredGame = games.find((g) => g.featured) ?? games[0];
 
     <div class="mx-auto grid max-w-7xl items-center gap-12 px-6 lg:grid-cols-12 lg:px-10">
       <div class="lg:col-span-7">
-        <span class="nkn-hero-rise block font-mono text-xs tracking-[0.22em] text-[#35C8FF] uppercase" style="--nkn-delay: 0ms;">
-          NKNVERSE · GAMEVAULT PLAYGROUND
+        <span class="nkn-hero-rise block font-mono text-xs tracking-[0.14em] text-[#35C8FF]" style="--nkn-delay: 0ms;">
+          03 · GameVault · Kurasi &amp; Koleksi Game
         </span>
 
         <h1 class="nkn-hero-rise mt-6 max-w-3xl text-balance font-display text-5xl font-extrabold tracking-tight text-[#E9F1FF] sm:text-6xl" style="--nkn-delay: 90ms;">
-          A Digital Playground for{' '}
+          Explore the World of{' '}
           <span class="bg-gradient-to-r from-[#35C8FF] to-[#635BFF] bg-clip-text text-transparent">
-            Interactive Worlds.
+            Games.
           </span>
         </h1>
 
         <p class="nkn-hero-rise mt-6 max-w-2xl text-lg leading-8 text-[#9CA9BD]" style="--nkn-delay: 170ms;">
-          Ruang hiburan dan kurasi game dalam semesta NKNVERSE. Klik poster
-          vertical game untuk melihat banner, detail spesifikasi Steam, serta
-          tautan akses atau unduhan pilihan.
+          Dimensi gaming di dalam NKNVERSE untuk kurasi, rekomendasi, dan dokumentasi
+          permainan pilihan. Setiap judul diberi keterangan asal yang jelas untuk
+          membedakan karya Nafeka dari game pihak ketiga yang dikurasi.
         </p>
 
         <div class="nkn-hero-rise mt-8 flex flex-wrap items-center gap-x-8 gap-y-3 border-t border-white/10 pt-6 font-mono text-xs text-[#9CA9BD]" style="--nkn-delay: 250ms;">
@@ -64,10 +94,10 @@ const featuredGame = games.find((g) => g.featured) ?? games[0];
             <strong class="text-lg text-[#E9F1FF] tabular-nums">
               {String(games.length).padStart(2, '0')}
             </strong>{' '}
-            Judul Tersimpan
+            Judul Terkurasi
           </span>
           <span aria-hidden="true" class="text-white/20">·</span>
-          <span class="text-[#35C8FF]">Multi-Genre + Poster + Steam Spec + Direct Access</span>
+          <span class="text-[#35C8FF]">Detail Game · Tautan Resmi · Kurasi Transparan</span>
         </div>
       </div>
 
@@ -90,38 +120,42 @@ const featuredGame = games.find((g) => g.featured) ?? games[0];
     featuredGame && (
       <section class="border-b border-white/10 bg-[#0E1526] py-14">
         <div class="mx-auto max-w-7xl px-6 lg:px-10">
-          <p class="mb-4 font-mono text-xs tracking-[0.2em] text-[#35C8FF] uppercase">
-            Featured Spotlight
+          <p class="mb-4 font-mono text-xs tracking-[0.14em] text-[#35C8FF]">
+            Pilihan Utama GameVault
           </p>
           <div data-anim="portal-expand" class="nkn-sheen grid items-center gap-8 overflow-hidden rounded-3xl border border-white/12 bg-[#121A2B] p-6 lg:grid-cols-12 lg:p-8">
             <div class="relative aspect-[16/9] overflow-hidden rounded-2xl border border-white/10 bg-[#0B1020] lg:col-span-7">
+              <div aria-hidden="true" class="absolute inset-0 flex items-center justify-center bg-[#0B1020] px-4 text-center">
+                <span class="font-mono text-xs text-[#9CA9BD]">{featuredGame.title}</span>
+              </div>
               <img
                 src={featuredGame.bannerUrl || gamevaultArtImg.src}
                 alt={`Banner ${featuredGame.title}`}
                 referrerpolicy="no-referrer"
-                class="h-full w-full object-cover"
+                onerror="this.style.display='none'"
+                class="relative z-10 h-full w-full object-cover"
               />
             </div>
             <div class="lg:col-span-5">
-              <div class="flex flex-wrap gap-1.5">
-                {(featuredGame.genres && featuredGame.genres.length > 0 ? featuredGame.genres : [featuredGame.category || 'Game']).map((genre) => (
-                  <span class="rounded-md border border-white/10 bg-white/[0.04] px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-[#35C8FF]">
-                    {genre}
-                  </span>
-                ))}
-              </div>
+              <p class="font-mono text-xs text-[#35C8FF]">
+                {featuredIsNafeka ? 'Karya Nafeka' : 'Kurasi Pihak Ketiga'}
+                <span aria-hidden="true" class="mx-2 text-white/25">·</span>
+                <span class="text-[#9CA9BD]">
+                  {(featuredGame.genres && featuredGame.genres.length > 0 ? featuredGame.genres : [featuredGame.category || 'Game']).slice(0, 3).join(' · ')}
+                </span>
+              </p>
               <h2 class="mt-3 font-display text-3xl font-bold text-[#E9F1FF]">
                 {featuredGame.title}
               </h2>
               <p class="mt-3 text-sm leading-7 text-[#9CA9BD]">
                 {featuredGame.description ||
-                  'Jelajahi banner, poster vertical, spesifikasi sistem resmi di Steam, serta tautan unduhan cepat.'}
+                  'Lihat detail informasi, spesifikasi yang tercatat, serta tautan resmi untuk judul ini.'}
               </p>
               <div class="mt-6 flex flex-wrap gap-3">
                 <button
                   type="button"
                   data-open-featured-game={featuredGame.slug}
-                  class="inline-flex min-h-10 items-center rounded-full bg-[#35C8FF] px-5 py-2 text-xs font-bold text-[#0B1020] transition hover:bg-[#66D7FF]"
+                  class="inline-flex min-h-10 items-center rounded-full bg-[#35C8FF] px-5 py-2 text-xs font-bold text-[#0B1020] transition hover:bg-[#66D7FF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#35C8FF]"
                 >
                   Buka Detail Game
                 </button>
@@ -130,9 +164,9 @@ const featuredGame = games.find((g) => g.featured) ?? games[0];
                     href={featuredGame.playUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    class="inline-flex min-h-10 items-center rounded-full border border-white/20 px-5 py-2 text-xs font-semibold text-[#E9F1FF] transition hover:border-[#635BFF]"
+                    class="inline-flex min-h-10 items-center rounded-full border border-white/20 px-5 py-2 text-xs font-semibold text-[#E9F1FF] transition hover:border-[#635BFF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#35C8FF]"
                   >
-                    Play Now ↗
+                    Tautan Resmi ↗
                   </a>
                 )}
               </div>
@@ -248,13 +282,9 @@ const featuredGame = games.find((g) => g.featured) ?? games[0];
 
                       <div class="absolute inset-x-3 bottom-3 z-30 space-y-1">
                         {gameGenres.length > 0 && (
-                          <div class="flex flex-wrap gap-1">
-                            {gameGenres.slice(0, 2).map((g) => (
-                              <span class="rounded bg-[#35C8FF]/20 px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-wider text-[#35C8FF]">
-                                {g}
-                              </span>
-                            ))}
-                          </div>
+                          <p class="truncate font-mono text-[10px] tracking-wide text-[#35C8FF]">
+                            {gameGenres.slice(0, 2).join(' · ')}
+                          </p>
                         )}
                         <p class="truncate text-sm font-bold text-[#E9F1FF]">
                           {game.title}
@@ -311,51 +341,40 @@ const featuredGame = games.find((g) => g.featured) ?? games[0];
           </>
         ) : (
           <div class="mx-auto max-w-xl rounded-2xl border border-white/10 bg-[#121A2B] px-8 py-14 text-center">
-            <span class="font-mono text-xs tracking-[0.2em] text-[#35C8FF] uppercase">
-              GAMEVAULT LIBRARY
+            <span class="font-mono text-xs tracking-[0.14em] text-[#35C8FF]">
+              GameVault Library
             </span>
             <h2 class="mt-4 font-display text-2xl font-bold text-[#E9F1FF]">
-              Belum ada game yang ditambahkan
+              Belum ada game yang dipublikasikan
             </h2>
             <p class="mt-3 text-sm leading-6 text-[#9CA9BD]">
-              Tambahkan poster game vertical, banner, pilihan genre, tautan Steam Spec, dan link Download melalui panel Admin NKNVERSE.
+              Kurasi dan dokumentasi game pilihan akan segera tersedia di dalam dimensi GameVault NKNVERSE.
             </p>
-            <a
-              href="/admin?tab=games"
-              class="mt-7 inline-flex min-h-11 items-center rounded-full bg-[#35C8FF] px-6 py-2.5 text-xs font-bold text-[#0B1020] transition hover:bg-[#66D7FF]"
-            >
-              Kelola GameVault di Admin ↗
-            </a>
           </div>
         )
       }
     </div>
   </section>
 
-  <!-- Steam Store Style Game Detail Modal -->
+  <!-- Game Detail Modal -->
   <div
     id="gamevault-modal"
-    class="fixed inset-0 z-50 hidden items-center justify-center bg-[#0B0F19]/90 p-3 sm:p-6 backdrop-blur-md overflow-y-auto"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-[#060913]/85 p-3 sm:p-6 backdrop-blur-md overflow-y-auto"
     role="dialog"
     aria-modal="true"
-    aria-label="Steam Store Game Detail"
+    aria-labelledby="gv-modal-title"
   >
-    <div class="relative w-full max-w-4xl max-h-[92vh] overflow-y-auto rounded-2xl border border-[#2a475e] bg-[#1b2838] text-[#c7d5e0] shadow-2xl shadow-black/80">
-      <!-- Steam Header Bar -->
-      <div class="sticky top-0 z-40 flex items-center justify-between border-b border-[#2a475e] bg-[#171a21] px-6 py-3.5">
-        <div class="flex items-center gap-2">
-          <span class="inline-block h-3 w-3 rounded-full bg-rose-500"></span>
-          <span class="inline-block h-3 w-3 rounded-full bg-amber-400"></span>
-          <span class="inline-block h-3 w-3 rounded-full bg-emerald-400"></span>
-          <span class="ml-3 font-mono text-xs font-bold uppercase tracking-wider text-[#66c0f4]">
-            STEAM STORE // NKNVERSE VAULT
-          </span>
-        </div>
+    <div class="relative w-full max-w-4xl max-h-[92vh] overflow-y-auto rounded-2xl border border-white/15 bg-[#121A2B] text-[#E9F1FF] shadow-2xl shadow-black/80">
+      <!-- Clean Header Bar -->
+      <div class="sticky top-0 z-40 flex items-center justify-between border-b border-white/10 bg-[#0B1020]/95 px-6 py-4 backdrop-blur-md">
+        <span class="font-mono text-xs tracking-[0.14em] text-[#35C8FF]">
+          Detail Game · GameVault
+        </span>
         <button
           id="close-gamevault-modal"
           type="button"
-          aria-label="Tutup modal"
-          class="rounded-lg p-1 text-[#c7d5e0] transition hover:bg-[#2a475e] hover:text-white"
+          aria-label="Tutup detail game"
+          class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 text-[#9CA9BD] transition hover:border-[#35C8FF]/50 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#35C8FF]"
         >
           ✕
         </button>
@@ -365,19 +384,27 @@ const featuredGame = games.find((g) => g.featured) ?? games[0];
       <div class="p-6 sm:p-8 space-y-8">
         <!-- Top Banner & Header Info -->
         <div class="space-y-4">
-          <div class="relative aspect-[16/9] w-full overflow-hidden rounded-xl border border-[#2a475e] bg-[#0b1020]">
+          <div class="relative aspect-[16/9] w-full overflow-hidden rounded-xl border border-white/10 bg-[#0B1020]">
+            <div aria-hidden="true" class="absolute inset-0 flex items-center justify-center bg-[#0B1020] px-4 text-center">
+              <span id="gv-modal-banner-fallback" class="font-mono text-xs text-[#9CA9BD]">Banner Game</span>
+            </div>
             <img
               id="gv-modal-banner"
               src=""
               alt="Banner game"
               referrerpolicy="no-referrer"
-              class="h-full w-full object-cover"
+              onerror="this.style.display='none'"
+              class="relative z-10 h-full w-full object-cover"
             />
           </div>
-          <div class="flex flex-wrap items-center justify-between gap-4">
+          <div class="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <div id="gv-modal-genres" class="flex flex-wrap gap-1.5 mb-2"></div>
-              <h2 id="gv-modal-title" class="font-display text-3xl font-extrabold text-white"></h2>
+              <p class="mb-2 font-mono text-xs text-[#9CA9BD]">
+                <span id="gv-modal-ownership" class="font-semibold text-[#35C8FF]">Kurasi Pihak Ketiga</span>
+                <span aria-hidden="true" class="mx-2 text-white/25">·</span>
+                <span id="gv-modal-genres"></span>
+              </p>
+              <h2 id="gv-modal-title" class="font-display text-3xl font-extrabold text-[#E9F1FF]"></h2>
             </div>
             <div class="flex flex-wrap items-center gap-3">
               <a
@@ -385,86 +412,81 @@ const featuredGame = games.find((g) => g.featured) ?? games[0];
                 href="#"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#2a475e] bg-[#2a475e]/40 px-5 py-2.5 text-xs font-bold text-[#66c0f4] transition hover:bg-[#2a475e] hover:text-white whitespace-nowrap"
+                class="hidden min-h-11 items-center justify-center gap-2 rounded-full border border-white/20 bg-[#0B1020] px-5 py-2.5 text-xs font-semibold text-[#E9F1FF] transition hover:border-[#35C8FF]/60 hover:text-[#35C8FF] whitespace-nowrap"
               >
-                <span>View on Steam ↗</span>
+                <span>Halaman Steam ↗</span>
               </a>
               <a
                 id="gv-modal-download-btn"
                 href="#"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#47bfff] to-[#2092df] px-6 py-2.5 text-xs font-bold text-[#1b2838] shadow-lg shadow-cyan-500/20 transition hover:brightness-110 whitespace-nowrap"
+                class="hidden min-h-11 items-center justify-center gap-2 rounded-full bg-[#35C8FF] px-6 py-2.5 text-xs font-bold text-[#0B1020] transition hover:bg-[#66D7FF] whitespace-nowrap"
               >
-                <span>Download / Play ↗</span>
+                <span>Akses / Unduh Resmi ↗</span>
               </a>
             </div>
           </div>
         </div>
 
-        <!-- Two Column Steam Layout: Left = Description & Info, Right = Poster & System Specs -->
+        <!-- Two Column Layout: Left = Description & Info, Right = Poster & System Specs -->
         <div class="grid gap-8 lg:grid-cols-12">
-          <!-- Left Column (Description, Dev, Publisher, Release Date) -->
+          <!-- Left Column -->
           <div class="space-y-6 lg:col-span-7">
-            <div class="rounded-xl border border-[#2a475e]/60 bg-[#171a21] p-6 space-y-4">
-              <h3 class="font-mono text-xs uppercase tracking-wider text-[#66c0f4]">About This Game</h3>
-              <p id="gv-modal-desc" class="text-sm leading-7 text-[#c7d5e0] whitespace-pre-line">Jelajahi pengalaman bermain game interaktif di NKNVERSE GameVault.</p>
+            <div class="rounded-xl border border-white/10 bg-[#0B1020]/70 p-6 space-y-3">
+              <h3 class="font-mono text-xs tracking-wider text-[#35C8FF]">Tentang Game Ini</h3>
+              <p id="gv-modal-desc" class="text-sm leading-7 text-[#9CA9BD] whitespace-pre-line"></p>
             </div>
 
-            <div class="grid grid-cols-2 gap-4 rounded-xl border border-[#2a475e]/60 bg-[#171a21] p-5 text-xs">
+            <div class="grid grid-cols-2 gap-4 rounded-xl border border-white/10 bg-[#0B1020]/70 p-5 text-xs">
               <div>
-                <span class="block font-mono uppercase text-slate-400">Developer</span>
-                <span id="gv-modal-dev" class="mt-1 block font-semibold text-white">NKN Studios</span>
+                <span class="block font-mono text-[#9CA9BD]">Developer</span>
+                <span id="gv-modal-dev" class="mt-1 block font-semibold text-[#E9F1FF]">Tidak tercantum</span>
               </div>
               <div>
-                <span class="block font-mono uppercase text-slate-400">Publisher</span>
-                <span id="gv-modal-pub" class="mt-1 block font-semibold text-white">Nafeka Kreasi</span>
+                <span class="block font-mono text-[#9CA9BD]">Publisher</span>
+                <span id="gv-modal-pub" class="mt-1 block font-semibold text-[#E9F1FF]">Tidak tercantum</span>
               </div>
-              <div class="col-span-2 pt-3 border-t border-[#2a475e]/40">
-                <span class="block font-mono uppercase text-slate-400">Release Date</span>
-                <span id="gv-modal-releasedate" class="mt-1 block font-semibold text-white">2026</span>
+              <div class="col-span-2 border-t border-white/10 pt-3">
+                <span class="block font-mono text-[#9CA9BD]">Tanggal Rilis</span>
+                <span id="gv-modal-releasedate" class="mt-1 block font-semibold text-[#E9F1FF]">Tidak tercantum</span>
+              </div>
+              <div class="col-span-2 border-t border-white/10 pt-3">
+                <p id="gv-modal-attribution" class="text-[11px] leading-5 text-[#9CA9BD]"></p>
               </div>
             </div>
           </div>
 
-          <!-- Right Column (Poster & System Requirements) -->
+          <!-- Right Column -->
           <div class="space-y-6 lg:col-span-5">
             <div class="flex justify-center">
-              <div class="aspect-[2/3] w-48 overflow-hidden rounded-xl border border-[#2a475e] bg-[#0b1020] shadow-xl">
+              <div class="relative aspect-[2/3] w-48 overflow-hidden rounded-xl border border-white/10 bg-[#0B1020] shadow-xl">
+                <div aria-hidden="true" class="absolute inset-0 flex items-center justify-center p-4 text-center">
+                  <span id="gv-modal-poster-fallback" class="font-mono text-xs text-[#9CA9BD]">Poster</span>
+                </div>
                 <img
                   id="gv-modal-poster"
                   src=""
-                  alt="Poster vertical"
+                  alt="Poster vertical game"
                   referrerpolicy="no-referrer"
-                  class="h-full w-full object-cover"
+                  onerror="this.style.display='none'"
+                  class="relative z-10 h-full w-full object-cover"
                 />
               </div>
             </div>
 
             <!-- System Requirements Card -->
-            <div class="rounded-xl border border-[#2a475e]/60 bg-[#171a21] p-5 space-y-4 text-xs">
-              <h4 class="font-mono uppercase tracking-wider text-[#66c0f4] font-bold">System Requirements</h4>
-              
+            <div class="rounded-xl border border-white/10 bg-[#0B1020]/70 p-5 space-y-4 text-xs">
+              <h4 class="font-mono tracking-wider text-[#35C8FF] font-semibold">Spesifikasi Sistem</h4>
+
               <div class="space-y-2">
-                <span class="font-semibold text-white uppercase tracking-wider text-[11px]">Minimum:</span>
-                <ul id="gv-modal-min-specs" class="space-y-1 text-[#9CA9BD] font-mono text-[11px]">
-                  <li>OS: Windows 10 64-bit</li>
-                  <li>Processor: Intel Core i5</li>
-                  <li>Memory: 8 GB RAM</li>
-                  <li>Graphics: NVIDIA GTX 1060</li>
-                  <li>Storage: 20 GB available space</li>
-                </ul>
+                <span class="font-semibold text-[#E9F1FF] text-[11px]">Minimum</span>
+                <ul id="gv-modal-min-specs" class="space-y-1 text-[#9CA9BD] font-mono text-[11px]"></ul>
               </div>
 
-              <div class="space-y-2 pt-3 border-t border-[#2a475e]/40">
-                <span class="font-semibold text-white uppercase tracking-wider text-[11px]">Recommended:</span>
-                <ul id="gv-modal-rec-specs" class="space-y-1 text-[#9CA9BD] font-mono text-[11px]">
-                  <li>OS: Windows 11 64-bit</li>
-                  <li>Processor: Intel Core i7</li>
-                  <li>Memory: 16 GB RAM</li>
-                  <li>Graphics: NVIDIA RTX 3060</li>
-                  <li>Storage: 20 GB SSD</li>
-                </ul>
+              <div class="space-y-2 border-t border-white/10 pt-3">
+                <span class="font-semibold text-[#E9F1FF] text-[11px]">Rekomendasi</span>
+                <ul id="gv-modal-rec-specs" class="space-y-1 text-[#9CA9BD] font-mono text-[11px]"></ul>
               </div>
             </div>
           </div>
@@ -492,8 +514,12 @@ const featuredGame = games.find((g) => g.featured) ?? games[0];
   const closeBtn = document.getElementById('close-gamevault-modal');
   const bannerImg = document.getElementById('gv-modal-banner') as HTMLImageElement | null;
   const posterImg = document.getElementById('gv-modal-poster') as HTMLImageElement | null;
+  const bannerFallback = document.getElementById('gv-modal-banner-fallback');
+  const posterFallback = document.getElementById('gv-modal-poster-fallback');
   const modalTitle = document.getElementById('gv-modal-title');
   const modalGenres = document.getElementById('gv-modal-genres');
+  const modalOwnership = document.getElementById('gv-modal-ownership');
+  const modalAttribution = document.getElementById('gv-modal-attribution');
   const modalDesc = document.getElementById('gv-modal-desc');
   const devEl = document.getElementById('gv-modal-dev');
   const pubEl = document.getElementById('gv-modal-pub');
@@ -651,6 +677,28 @@ const featuredGame = games.find((g) => g.featured) ?? games[0];
 
   renderGames();
 
+  function renderSpecList(el: HTMLElement | null, entries: Array<[string, string | undefined]>) {
+    if (!el) return;
+    el.replaceChildren();
+    const valid = entries.filter(([, value]) => Boolean(value && value.trim()));
+    if (valid.length === 0) {
+      const li = document.createElement('li');
+      li.className = 'text-[#9CA9BD]/80 italic';
+      li.textContent = 'Tidak tercantum — lihat tautan resmi.';
+      el.appendChild(li);
+      return;
+    }
+    for (const [label, value] of valid) {
+      const li = document.createElement('li');
+      li.textContent = `${label}: ${value!.trim()}`;
+      el.appendChild(li);
+    }
+  }
+
+  function isValidExternalUrl(value: string): boolean {
+    return /^https?:\/\//i.test(value.trim());
+  }
+
   function openGameModalFromCard(card: HTMLButtonElement) {
     if (!modal || !bannerImg || !posterImg || !specBtn || !downloadBtn) return;
     const title = card.dataset.title || 'Game';
@@ -660,82 +708,87 @@ const featuredGame = games.find((g) => g.featured) ?? games[0];
     } catch {
       genres = [card.dataset.category || 'Collection'];
     }
-    const desc = card.dataset.description || 'Jelajahi pengalaman bermain game interaktif di NKNVERSE GameVault.';
-    const developer = card.dataset.developer || 'NKN Studios';
-    const publisher = card.dataset.publisher || 'Nafeka Kreasi Nusantara';
-    const releaseDate = card.dataset.releasedate || '2026';
-    const minOs = card.dataset.minos || 'Windows 10/11 64-bit';
-    const minCpu = card.dataset.mincpu || 'Intel Core i5 / AMD Ryzen 5';
-    const minRam = card.dataset.minram || '8 GB RAM';
-    const minGpu = card.dataset.mingpu || 'NVIDIA GTX 1060 / AMD RX 580';
-    const minStorage = card.dataset.minstorage || '20 GB available space';
+    const desc = card.dataset.description?.trim() || 'Deskripsi lengkap belum ditambahkan. Silakan periksa tautan resmi untuk informasi terbaru.';
+    const rawDev = card.dataset.developer?.trim() || '';
+    const rawPub = card.dataset.publisher?.trim() || '';
+    const rawRelease = card.dataset.releasedate?.trim() || '';
 
-    const recOs = card.dataset.recos || 'Windows 11 64-bit';
-    const recCpu = card.dataset.reccpu || 'Intel Core i7 / AMD Ryzen 7';
-    const recRam = card.dataset.recram || '16 GB RAM';
-    const recGpu = card.dataset.recgpu || 'NVIDIA RTX 3060 / AMD RX 6600';
-    const recStorage = card.dataset.recstorage || '20 GB SSD';
+    const combinedCredit = `${rawDev} ${rawPub}`.toLowerCase();
+    const isNafeka = combinedCredit.includes('nafeka') || combinedCredit.includes('nknverse');
 
-    const poster = card.dataset.poster || '';
-    const banner = card.dataset.banner || poster;
-    const steam = card.dataset.steam || '#';
-    const download = card.dataset.download || card.dataset.play || '#';
+    const poster = card.dataset.poster?.trim() || '';
+    const banner = card.dataset.banner?.trim() || poster;
+    const steam = card.dataset.steam?.trim() || '';
+    const download = card.dataset.download?.trim() || card.dataset.play?.trim() || '';
 
+    if (bannerFallback) bannerFallback.textContent = title;
+    if (posterFallback) posterFallback.textContent = title;
+
+    bannerImg.style.display = banner ? '' : 'none';
     bannerImg.src = banner;
+    bannerImg.alt = `Banner ${title}`;
+
+    posterImg.style.display = poster ? '' : 'none';
     posterImg.src = poster;
+    posterImg.alt = `Poster ${title}`;
+
     if (modalTitle) modalTitle.textContent = title;
-    if (devEl) devEl.textContent = developer;
-    if (pubEl) pubEl.textContent = publisher;
-    if (relEl) relEl.textContent = releaseDate;
+    if (devEl) devEl.textContent = rawDev || 'Tidak tercantum';
+    if (pubEl) pubEl.textContent = rawPub || 'Tidak tercantum';
+    if (relEl) relEl.textContent = rawRelease || 'Tidak tercantum';
+
+    if (modalOwnership) {
+      modalOwnership.textContent = isNafeka ? 'Karya Nafeka' : 'Kurasi Pihak Ketiga';
+    }
+    if (modalAttribution) {
+      modalAttribution.textContent = isNafeka
+        ? 'Dikembangkan atau diterbitkan di bawah ekosistem Nafeka Kreasi Nusantara.'
+        : 'Game ini dikurasi dan direkomendasikan di GameVault. Hak cipta dan pengembangan dimiliki oleh developer serta publisher terkait.';
+    }
 
     if (modalGenres) {
-      modalGenres.replaceChildren();
-      for (const g of genres) {
-        const badge = document.createElement('span');
-        badge.className = 'rounded-md border border-[#66c0f4]/30 bg-[#66c0f4]/10 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-[#66c0f4]';
-        badge.textContent = g;
-        modalGenres.appendChild(badge);
-      }
+      modalGenres.textContent = genres.filter(Boolean).join(' · ') || 'Game';
     }
 
     if (modalDesc) {
       modalDesc.textContent = desc;
     }
 
-    if (minSpecsEl) {
-      minSpecsEl.replaceChildren();
-      const specs = [
-        `OS: ${minOs}`,
-        `Processor: ${minCpu}`,
-        `Memory: ${minRam}`,
-        `Graphics: ${minGpu}`,
-        `Storage: ${minStorage}`
-      ];
-      for (const s of specs) {
-        const li = document.createElement('li');
-        li.textContent = s;
-        minSpecsEl.appendChild(li);
-      }
+    renderSpecList(minSpecsEl, [
+      ['OS', card.dataset.minos],
+      ['Processor', card.dataset.mincpu],
+      ['Memory', card.dataset.minram],
+      ['Graphics', card.dataset.mingpu],
+      ['Storage', card.dataset.minstorage],
+    ]);
+
+    renderSpecList(recSpecsEl, [
+      ['OS', card.dataset.recos],
+      ['Processor', card.dataset.reccpu],
+      ['Memory', card.dataset.recram],
+      ['Graphics', card.dataset.recgpu],
+      ['Storage', card.dataset.recstorage],
+    ]);
+
+    if (isValidExternalUrl(steam)) {
+      specBtn.href = steam;
+      specBtn.classList.remove('hidden');
+      specBtn.classList.add('inline-flex');
+    } else {
+      specBtn.classList.add('hidden');
+      specBtn.classList.remove('inline-flex');
+      specBtn.removeAttribute('href');
     }
 
-    if (recSpecsEl) {
-      recSpecsEl.replaceChildren();
-      const specs = [
-        `OS: ${recOs}`,
-        `Processor: ${recCpu}`,
-        `Memory: ${recRam}`,
-        `Graphics: ${recGpu}`,
-        `Storage: ${recStorage}`
-      ];
-      for (const s of specs) {
-        const li = document.createElement('li');
-        li.textContent = s;
-        recSpecsEl.appendChild(li);
-      }
+    if (isValidExternalUrl(download)) {
+      downloadBtn.href = download;
+      downloadBtn.classList.remove('hidden');
+      downloadBtn.classList.add('inline-flex');
+    } else {
+      downloadBtn.classList.add('hidden');
+      downloadBtn.classList.remove('inline-flex');
+      downloadBtn.removeAttribute('href');
     }
-
-    specBtn.href = steam;
-    downloadBtn.href = download;
 
     modal.classList.remove('hidden');
     modal.classList.add('flex');

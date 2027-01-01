@@ -8,9 +8,9 @@ const realms = [
   {
     code: '01',
     name: 'Journal',
-    tagline: 'Stories, Creativity & Insights',
+    tagline: 'Ide, Cerita & Perspektif',
     description:
-      'Pusat publikasi dan pemikiran NKNVERSE — merangkum artikel teknologi kreatif, pengalaman, opini, dan catatan perjalanan ide.',
+      'Ruang publikasi artikel teknologi, pengembangan, gagasan kreatif, pembaruan proyek, dan wawasan personal.',
     href: '/journal',
     cta: 'Baca Journal',
     image: journalHubImg.src,
@@ -19,9 +19,9 @@ const realms = [
   {
     code: '02',
     name: 'Projects',
-    tagline: 'Digital Works & Portfolio Archive',
+    tagline: 'Karya Digital & Eksperimen',
     description:
-      'Arsip dan etalase karya pengembangan digital dalam ekosistem Nafeka Kreasi Nusantara & NKNVERSE.',
+      'Etalase produk digital, perangkat lunak, eksperimen kreatif, dan arsip karya yang terdokumentasi rapi.',
     href: '/projects',
     cta: 'Lihat Projects',
     image: lokarayaImg.src,
@@ -30,9 +30,9 @@ const realms = [
   {
     code: '03',
     name: 'GameVault',
-    tagline: 'A Digital Playground',
+    tagline: 'Eksplorasi Dunia Game',
     description:
-      'Ruang eksplorasi dunia permainan dan hiburan interaktif lengkap dengan poster, detail spesifikasi Steam, dan akses cepat.',
+      'Ruang kurasi koleksi dan rekomendasi game lengkap dengan informasi teknis serta pembeda karya independen dan pihak ketiga.',
     href: '/gamevault',
     cta: 'Masuk GameVault',
     image: gamevaultArtImg.src,
@@ -41,9 +41,9 @@ const realms = [
   {
     code: '04',
     name: 'Creator',
-    tagline: 'Identity & Creative Journey',
+    tagline: 'Sosok di Balik Semesta',
     description:
-      'Mengenal sosok di balik NKNVERSE, rekam jejak karya, keahlian lintas disiplin, serta arah eksplorasi ke depan.',
+      'Profil kreator independen, filosofi berkarya, keahlian lintas disiplin, serta arah eksplorasi NKNVERSE.',
     href: '/creator',
     cta: 'Kenali Creator',
     image: creatorImg.src,
@@ -54,31 +54,32 @@ const realms = [
 
 <section
   id="explore-universe"
-  class="border-b border-white/10 py-24 sm:py-32"
+  class="border-b border-white/10 py-24 sm:py-28"
 >
   <div class="mx-auto max-w-7xl px-6 lg:px-10">
     <div data-anim="rise-subtle" class="max-w-3xl">
-      <span class="font-mono text-xs tracking-[0.22em] text-[#35C8FF] uppercase">
-        02 · Explore the Universe
-      </span>
+      <p class="font-mono text-xs tracking-[0.14em] text-[#35C8FF]">
+        02 · Universe Dimensions
+      </p>
 
-      <h2 class="mt-5 text-balance font-display text-4xl font-bold tracking-tight text-[#E9F1FF] sm:text-5xl">
-        Four dimensions. One cohesive digital ecosystem.
+      <h2 class="mt-4 text-balance font-display text-3xl font-bold tracking-tight text-[#E9F1FF] sm:text-5xl">
+        Four Dimensions. One Universe.
       </h2>
 
-      <p class="mt-5 text-lg leading-8 text-[#9CA9BD]">
-        Jelajahi setiap dimensi di dalam NKNVERSE—dari gagasan yang ditulis,
-        produk yang dibangun, hingga pengalaman interaktif yang dapat dinikmati.
+      <p class="mt-5 text-base leading-8 text-[#9CA9BD] sm:text-lg">
+        Jelajahi empat dimensi utama yang saling terhubung di dalam NKNVERSE—dari
+        gagasan yang ditulis, produk yang dibangun, hingga pengalaman bermain dan
+        identitas kreatif di baliknya.
       </p>
     </div>
 
-    <div class="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+    <div class="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
       {realms.map((realm, idx) => (
         <a
           href={realm.href}
           data-anim="tilt-unfold"
-          data-anim-delay={String(idx * 95)}
-          class="nkn-top-beam group flex h-full flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#121A2B] transition duration-200 hover:-translate-y-1 hover:border-[#635BFF]/60 hover:shadow-2xl hover:shadow-black/40"
+          data-anim-delay={String(idx * 85)}
+          class="nkn-top-beam group flex h-full flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#121A2B] transition duration-200 hover:-translate-y-1 hover:border-[#635BFF]/60 hover:shadow-xl hover:shadow-black/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#35C8FF]"
         >
           <div class="relative aspect-[16/10] w-full overflow-hidden border-b border-white/10 bg-[#0B1020]">
             <img
@@ -86,25 +87,19 @@ const realms = [
               alt={`Ilustrasi dimensi ${realm.name}`}
               loading="lazy"
               decoding="async"
+              referrerpolicy="no-referrer"
+              onerror="this.style.display='none'"
               class="h-full w-full object-cover opacity-85 transition duration-300 group-hover:scale-105 group-hover:opacity-100"
             />
             <div
               aria-hidden="true"
               class="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#121A2B] via-[#121A2B]/25 to-transparent"
             ></div>
-            <span
-              class:list={[
-                'absolute left-4 top-3.5 rounded-md border border-white/15 bg-[#0B1020]/80 px-2.5 py-1 font-mono text-[11px] backdrop-blur-md',
-                realm.accent,
-              ]}
-            >
-              {realm.code}
-            </span>
           </div>
 
           <div class="flex flex-1 flex-col p-6">
-            <p class:list={['font-mono text-[11px] uppercase tracking-wider', realm.accent]}>
-              {realm.tagline}
+            <p class:list={['font-mono text-xs tabular-nums', realm.accent]}>
+              {realm.code} · {realm.tagline}
             </p>
             <h3 class="mt-2 font-display text-2xl font-bold text-[#E9F1FF] transition group-hover:text-[#35C8FF]">
               {realm.name}

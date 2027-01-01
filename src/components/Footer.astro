@@ -14,49 +14,74 @@ const contactEmail = 'mainkode4@gmail.com';
     <div class="grid gap-12 sm:grid-cols-2 lg:grid-cols-12">
       <!-- Brand & Positioning -->
       <div data-anim="rise-subtle" data-anim-delay="0" class="lg:col-span-4">
-        <a href="/" aria-label="NKNVERSE Home" class="inline-block">
+        <a href="/" aria-label="NKNVERSE Home" class="inline-block focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#35C8FF]">
           <NknverseLogo size="md" showDescriptor={true} />
         </a>
 
         <p class="mt-5 max-w-sm text-sm leading-7 text-[#9CA9BD]">
-          A Digital Universe of Creativity, Ideas, and Experiences. Rumah bagi
-          karya digital, publikasi Journal, identitas Creator, Projects, dan
-          GameVault.
+          Ekosistem digital independen di bawah identitas Nafeka Kreasi Nusantara
+          tempat gagasan, teknologi, karya digital, dan eksplorasi kreatif
+          berkumpul.
         </p>
 
-        <p class="mt-5 font-mono text-xs tracking-wide text-[#35C8FF]/85">
+        <p class="mt-5 font-mono text-xs text-[#35C8FF]">
           One Universe. Endless Creations.
         </p>
       </div>
 
-      <!-- Navigation -->
-      <div data-anim="rise-subtle" data-anim-delay="80" class="lg:col-span-3">
-        <p class="mb-4 font-mono text-xs uppercase tracking-[0.18em] text-[#E9F1FF]">
-          Explore Universe
+      <!-- Four Universe Dimensions -->
+      <div data-anim="rise-subtle" data-anim-delay="80" class="lg:col-span-2">
+        <p class="mb-4 text-xs font-semibold tracking-wide text-[#E9F1FF]">
+          Dimensions
         </p>
 
-        <nav aria-label="Navigasi footer" class="grid grid-cols-2 gap-x-6 gap-y-2.5 text-sm text-[#9CA9BD]">
-          <a href="/" class="w-fit transition hover:text-[#35C8FF]">Home</a>
+        <nav aria-label="Empat dimensi NKNVERSE" class="flex flex-col gap-2.5 text-sm text-[#9CA9BD]">
           <a href="/journal" class="w-fit transition hover:text-[#35C8FF]">Journal</a>
-          <a href="/creator" class="w-fit transition hover:text-[#35C8FF]">Creator</a>
           <a href="/projects" class="w-fit transition hover:text-[#35C8FF]">Projects</a>
           <a href="/gamevault" class="w-fit transition hover:text-[#35C8FF]">GameVault</a>
-          <a href="/about" class="w-fit transition hover:text-[#35C8FF]">About</a>
-          <a href="/contact" class="w-fit transition hover:text-[#35C8FF]">Contact</a>
-          <a href="/admin" class="w-fit transition hover:text-[#35C8FF]">Admin</a>
+          <a href="/creator" class="w-fit transition hover:text-[#35C8FF]">Creator</a>
         </nav>
       </div>
 
-      <!-- Contact -->
-      <div data-anim="rise-subtle" data-anim-delay="160" class="lg:col-span-3">
-        <p class="mb-4 font-mono text-xs uppercase tracking-[0.18em] text-[#E9F1FF]">
-          Contact &amp; Inquiry
+      <!-- Main Navigation -->
+      <div data-anim="rise-subtle" data-anim-delay="120" class="lg:col-span-2">
+        <p class="mb-4 text-xs font-semibold tracking-wide text-[#E9F1FF]">
+          Navigation
+        </p>
+
+        <nav aria-label="Navigasi utama footer" class="flex flex-col gap-2.5 text-sm text-[#9CA9BD]">
+          <a href="/" class="w-fit transition hover:text-[#35C8FF]">Home</a>
+          <a href="/about" class="w-fit transition hover:text-[#35C8FF]">About</a>
+          <a href="/contact" class="w-fit transition hover:text-[#35C8FF]">Contact</a>
+          <a
+            href="https://nafeka.my.id/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="w-fit transition hover:text-[#35C8FF]"
+          >
+            Nafeka ↗
+          </a>
+          <a
+            href="https://github.com/MainKode-Indonesia"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="w-fit transition hover:text-[#35C8FF]"
+          >
+            GitHub ↗
+          </a>
+        </nav>
+      </div>
+
+      <!-- Contact & Inquiry -->
+      <div data-anim="rise-subtle" data-anim-delay="160" class="lg:col-span-4">
+        <p class="mb-4 text-xs font-semibold tracking-wide text-[#E9F1FF]">
+          Kontak &amp; Kolaborasi
         </p>
 
         <div class="space-y-3.5 text-sm text-[#9CA9BD]">
           <p class="leading-6">
-            Terbuka untuk kolaborasi kreatif, pengembangan produk digital, dan
-            kemitraan ekosistem.
+            Terbuka untuk diskusi proyek digital, kontribusi gagasan, maupun
+            kolaborasi kreatif independen.
           </p>
 
           <div class="flex flex-wrap items-center gap-2">
@@ -70,7 +95,7 @@ const contactEmail = 'mainkode4@gmail.com';
               id="copy-footer-email-btn"
               type="button"
               data-email={contactEmail}
-              class="rounded-lg border border-white/15 bg-[#121A2B] px-2.5 py-1 font-mono text-[11px] text-[#E9F1FF] transition hover:border-[#35C8FF]/50 hover:text-[#35C8FF]"
+              class="rounded-lg border border-white/15 bg-[#121A2B] px-2.5 py-1 font-mono text-[11px] text-[#E9F1FF] transition hover:border-[#35C8FF]/50 hover:text-[#35C8FF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#35C8FF]"
             >
               Salin
             </button>
@@ -79,7 +104,7 @@ const contactEmail = 'mainkode4@gmail.com';
           <div class="pt-1">
             <a
               href="/contact"
-              class="inline-flex min-h-10 items-center gap-2 rounded-full border border-[#635BFF]/45 bg-[#635BFF]/15 px-5 py-2 text-xs font-semibold text-[#E9F1FF] transition hover:border-[#635BFF] hover:bg-[#635BFF]/30 whitespace-nowrap"
+              class="inline-flex min-h-10 items-center gap-2 rounded-full border border-[#635BFF]/45 bg-[#635BFF]/15 px-5 py-2 text-xs font-semibold text-[#E9F1FF] transition hover:border-[#635BFF] hover:bg-[#635BFF]/30 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#35C8FF]"
             >
               <span>Buka Halaman Kontak</span>
               <span aria-hidden="true">↗</span>
@@ -87,52 +112,17 @@ const contactEmail = 'mainkode4@gmail.com';
           </div>
         </div>
       </div>
-
-      <!-- Ecosystem Links -->
-      <div data-anim="rise-subtle" data-anim-delay="240" class="lg:col-span-2">
-        <p class="mb-4 font-mono text-xs uppercase tracking-[0.18em] text-[#E9F1FF]">
-          Ecosystem
-        </p>
-
-        <div class="flex flex-col gap-2.5 text-sm text-[#9CA9BD]">
-          <a
-            href="https://nafeka.my.id/"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="w-fit transition hover:text-[#35C8FF]"
-          >
-            Nafeka Kreasi Nusantara ↗
-          </a>
-
-          <a
-            href="/projects"
-            class="w-fit transition hover:text-[#35C8FF]"
-          >
-            Projects Archive
-          </a>
-
-          <a
-            href="/journal"
-            class="w-fit transition hover:text-[#35C8FF]"
-          >
-            NKNVERSE Journal
-          </a>
-
-          <a
-            href="https://github.com/MainKode-Indonesia"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="w-fit transition hover:text-[#35C8FF]"
-          >
-            GitHub ↗
-          </a>
-        </div>
-      </div>
     </div>
 
-    <div data-anim="rise-subtle" data-anim-delay="180" class="mt-14 flex flex-col justify-between gap-3 border-t border-white/10 pt-7 text-xs text-[#9CA9BD]/80 md:flex-row">
-      <p>© {year} NKNVERSE · Nafeka Kreasi Nusantara. All rights reserved.</p>
-      <p class="font-mono">An Ecosystem by Nafeka Kreasi Nusantara</p>
+    <div
+      data-anim="rise-subtle"
+      data-anim-delay="180"
+      class="mt-14 flex flex-col justify-between gap-3 border-t border-white/10 pt-7 text-xs text-[#9CA9BD]/85 md:flex-row md:items-center"
+    >
+      <p>© {year} NKNVERSE · An Ecosystem by Nafeka Kreasi Nusantara.</p>
+      <div class="flex items-center gap-5">
+        <a href="/admin" class="transition hover:text-[#35C8FF]">Admin Studio</a>
+      </div>
     </div>
   </div>
 </footer>

@@ -127,8 +127,8 @@ const articleStructuredData = article
   {!article ? (
     <section class="py-28 sm:py-36">
       <div class="mx-auto max-w-3xl px-6 text-center lg:px-10">
-        <span class="font-mono text-xs tracking-[0.25em] text-[#35C8FF]">
-          404 / NOT FOUND
+        <span class="font-mono text-xs tracking-[0.18em] text-[#35C8FF]">
+          404 · Tidak Ditemukan
         </span>
         <h1 class="mt-6 font-display text-4xl font-extrabold tracking-tight text-[#E9F1FF] sm:text-5xl">
           Artikel tidak ditemukan.
@@ -162,7 +162,7 @@ const articleStructuredData = article
             <span>Kembali ke NKNVERSE Journal</span>
           </a>
 
-          <div class="nkn-hero-rise mt-8 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs text-[#9CA9BD]">
+          <div class="nkn-hero-rise mt-8 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs text-[#9CA9BD]" style="--nkn-delay: 0ms;">
             <span class="text-[#35C8FF]">{article.category}</span>
             <span aria-hidden="true" class="text-white/20">
               ·
@@ -182,22 +182,25 @@ const articleStructuredData = article
             </a>
           </div>
 
-          <h1 class="nkn-hero-rise nkn-hero-delay-1 mt-5 max-w-4xl text-balance font-display text-4xl font-extrabold leading-[1.12] tracking-tight text-[#E9F1FF] sm:text-5xl">
+          <h1 class="nkn-hero-rise mt-5 max-w-4xl text-balance font-display text-4xl font-extrabold leading-[1.12] tracking-tight text-[#E9F1FF] sm:text-5xl" style="--nkn-delay: 80ms;">
             {article.title}
           </h1>
 
-          <p class="nkn-hero-rise nkn-hero-delay-2 mt-6 max-w-3xl text-base leading-8 text-[#9CA9BD] sm:text-lg">
+          <p class="nkn-hero-rise mt-6 max-w-3xl text-base leading-8 text-[#9CA9BD] sm:text-lg" style="--nkn-delay: 140ms;">
             {article.excerpt}
           </p>
 
           {article.coverUrl && (
-            <div class="nkn-portal-bloom mt-10 aspect-[16/9] w-full overflow-hidden rounded-2xl border border-white/12 bg-[#121A2B] shadow-2xl shadow-black/45">
+            <div class="nkn-portal-bloom relative mt-10 aspect-[16/9] w-full overflow-hidden rounded-2xl border border-white/12 bg-[#121A2B] shadow-2xl shadow-black/45">
+              <div aria-hidden="true" class="absolute inset-0 flex items-center justify-center bg-[#0B1020] px-6 text-center">
+                <span class="font-mono text-xs text-[#9CA9BD]">{article.category}</span>
+              </div>
               <img
                 src={article.coverUrl}
                 alt={`Cover artikel ${article.title}`}
                 referrerpolicy="no-referrer"
                 onerror="this.style.display='none'"
-                class="h-full w-full object-cover"
+                class="relative z-10 h-full w-full object-cover"
               />
             </div>
           )}
@@ -264,7 +267,7 @@ const articleStructuredData = article
 
               <div class="space-y-5 p-6 text-sm">
                 <div>
-                  <p class="font-mono text-xs uppercase tracking-widest text-[#9CA9BD]">
+                  <p class="font-mono text-xs tracking-wider text-[#9CA9BD]">
                     Penulis
                   </p>
                   <a
@@ -276,7 +279,7 @@ const articleStructuredData = article
                 </div>
 
                 <div class="border-t border-white/10 pt-5">
-                  <p class="font-mono text-xs uppercase tracking-widest text-[#9CA9BD]">
+                  <p class="font-mono text-xs tracking-wider text-[#9CA9BD]">
                     Kategori
                   </p>
                   <p class="mt-1.5 font-medium text-[#E9F1FF]">
@@ -286,7 +289,7 @@ const articleStructuredData = article
 
                 {article.tags.length > 0 && (
                   <div class="border-t border-white/10 pt-5">
-                    <p class="font-mono text-xs uppercase tracking-widest text-[#9CA9BD]">
+                    <p class="font-mono text-xs tracking-wider text-[#9CA9BD]">
                       Topik
                     </p>
                     <p class="mt-2 flex flex-wrap gap-x-3 gap-y-1.5 font-mono text-xs text-[#35C8FF]">
@@ -317,8 +320,8 @@ const articleStructuredData = article
               class="flex flex-wrap items-end justify-between gap-4"
             >
               <div>
-                <p class="font-mono text-xs tracking-[0.2em] text-[#35C8FF]">
-                  RELATED STORIES
+                <p class="font-mono text-xs tracking-[0.14em] text-[#35C8FF]">
+                  Bacaan Terkait
                 </p>
                 <h2 class="mt-3 font-display text-2xl font-bold tracking-tight text-[#E9F1FF] sm:text-3xl">
                   Cerita lainnya di Journal.
@@ -337,7 +340,7 @@ const articleStructuredData = article
               {relatedArticles.map((item, idx) => (
                 <div
                   data-anim="curtain-wipe"
-                  data-delay={String(idx * 90)}
+                  data-anim-delay={String(idx * 90)}
                   class="flex flex-col"
                 >
                   <ArticleCard article={item} index={idx} />

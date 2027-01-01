@@ -2,13 +2,23 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 
 const contactEmail = 'mainkode4@gmail.com';
+const siteOrigin = Astro.site?.origin ?? Astro.url.origin;
+const contactSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'ContactPage',
+  name: 'Contact | NKNVERSE — Nafeka Kreasi Nusantara',
+  description:
+    'Hubungi NKNVERSE dan Nafeka Kreasi Nusantara untuk kolaborasi kreatif, diskusi produk digital, publikasi, atau pertanyaan ekosistem.',
+  url: new URL('/contact', siteOrigin).href,
+};
 ---
 
 <BaseLayout
-  title="Contact | NKNVERSE — Collaboration & Inquiries"
-  description="Hubungi NKNVERSE dan Nafeka Kreasi Nusantara untuk kolaborasi kreatif, diskusi produk digital, atau pertanyaan ekosistem."
+  title="Contact | NKNVERSE — Kolaborasi & Pertanyaan"
+  description="Hubungi NKNVERSE dan Nafeka Kreasi Nusantara untuk kolaborasi kreatif, diskusi produk digital, atau pertanyaan seputar ekosistem."
   image="/og-image.png"
   imageAlt="Contact NKNVERSE"
+  structuredData={contactSchema}
 >
   <section class="relative isolate overflow-hidden border-b border-white/10 py-24 sm:py-28">
     <div
@@ -20,8 +30,8 @@ const contactEmail = 'mainkode4@gmail.com';
       <div class="grid gap-14 lg:grid-cols-12">
         <!-- Left Intro & Direct Channels -->
         <div class="lg:col-span-5">
-          <span class="nkn-hero-rise block font-mono text-xs tracking-[0.22em] text-[#35C8FF] uppercase" style="--nkn-delay: 0ms;">
-            CONNECT WITH NKNVERSE
+          <span class="nkn-hero-rise block font-mono text-xs tracking-[0.14em] text-[#35C8FF]" style="--nkn-delay: 0ms;">
+            Kontak NKNVERSE
           </span>
 
           <h1 class="nkn-hero-rise mt-6 text-balance font-display text-5xl font-extrabold tracking-tight text-[#E9F1FF] sm:text-6xl" style="--nkn-delay: 90ms;">
@@ -37,8 +47,8 @@ const contactEmail = 'mainkode4@gmail.com';
 
           <div class="nkn-hero-rise mt-10 space-y-6 rounded-2xl border border-white/10 bg-[#121A2B] p-7" style="--nkn-delay: 250ms;">
             <div>
-              <p class="font-mono text-xs uppercase tracking-widest text-[#9CA9BD]">
-                Official Email
+              <p class="font-mono text-xs tracking-wider text-[#9CA9BD]">
+                Email Resmi
               </p>
               <div class="mt-2 flex flex-wrap items-center gap-3">
                 <a
@@ -59,8 +69,8 @@ const contactEmail = 'mainkode4@gmail.com';
             </div>
 
             <div class="border-t border-white/10 pt-5">
-              <p class="font-mono text-xs uppercase tracking-widest text-[#9CA9BD]">
-                Verified Ecosystem Channels
+              <p class="font-mono text-xs tracking-wider text-[#9CA9BD]">
+                Kanal Ekosistem Resmi
               </p>
               <div class="mt-3 flex flex-col gap-2.5 text-sm">
                 <a
@@ -89,10 +99,10 @@ const contactEmail = 'mainkode4@gmail.com';
           <div class="overflow-hidden rounded-3xl border border-white/12 bg-[#121A2B]">
             <div class="border-b border-white/10 bg-[#0B1020]/70 px-7 py-5">
               <h2 class="font-display text-lg font-bold text-[#E9F1FF]">
-                Collaboration Inquiry Form
+                Formulir Kolaborasi &amp; Pesan
               </h2>
               <p class="mt-1 text-xs text-[#9CA9BD]">
-                Isi ringkasan pesan Anda di bawah untuk menyiapkan pesan langsung ke email resmi NKNVERSE.
+                Isi ringkasan pesan Anda di bawah untuk menyiapkan draf langsung ke email resmi NKNVERSE.
               </p>
             </div>
 
@@ -107,7 +117,7 @@ const contactEmail = 'mainkode4@gmail.com';
                 <div>
                   <label
                     for="contact-name"
-                    class="mb-2 block text-xs font-medium uppercase tracking-wider text-[#E9F1FF]"
+                    class="mb-2 block text-xs font-medium text-[#E9F1FF]"
                   >
                     Nama Anda *
                   </label>
@@ -124,7 +134,7 @@ const contactEmail = 'mainkode4@gmail.com';
                 <div>
                   <label
                     for="contact-email"
-                    class="mb-2 block text-xs font-medium uppercase tracking-wider text-[#E9F1FF]"
+                    class="mb-2 block text-xs font-medium text-[#E9F1FF]"
                   >
                     Email Anda *
                   </label>
@@ -142,7 +152,7 @@ const contactEmail = 'mainkode4@gmail.com';
               <div>
                 <label
                   for="contact-topic"
-                  class="mb-2 block text-xs font-medium uppercase tracking-wider text-[#E9F1FF]"
+                  class="mb-2 block text-xs font-medium text-[#E9F1FF]"
                 >
                   Topik Kolaborasi
                 </label>
@@ -162,7 +172,7 @@ const contactEmail = 'mainkode4@gmail.com';
               <div>
                 <label
                   for="contact-message"
-                  class="mb-2 block text-xs font-medium uppercase tracking-wider text-[#E9F1FF]"
+                  class="mb-2 block text-xs font-medium text-[#E9F1FF]"
                 >
                   Pesan *
                 </label>

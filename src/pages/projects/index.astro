@@ -51,21 +51,21 @@ const projectsSchema = {
     ></div>
 
     <div class="mx-auto max-w-7xl px-6 lg:px-10">
-      <span class="nkn-hero-rise block font-mono text-xs tracking-[0.22em] text-[#35C8FF] uppercase" style="--nkn-delay: 0ms;">
-        NKNVERSE PROJECTS · PORTFOLIO &amp; ARCHIVE
-      </span>
+      <p class="nkn-hero-rise font-mono text-xs tracking-[0.14em] text-[#35C8FF]" style="--nkn-delay: 0ms;">
+        NKNVERSE Projects · Portofolio &amp; Arsip
+      </p>
 
-      <h1 class="nkn-hero-rise mt-7 max-w-4xl text-balance font-display text-5xl font-extrabold tracking-tight text-[#E9F1FF] sm:text-7xl" style="--nkn-delay: 90ms;">
+      <h1 class="nkn-hero-rise mt-6 max-w-4xl text-balance font-display text-4xl font-extrabold tracking-tight text-[#E9F1FF] sm:text-6xl lg:text-7xl" style="--nkn-delay: 80ms;">
         Digital Works &amp;{' '}
         <span class="text-[#35C8FF]">Project Archive.</span>
       </h1>
 
-      <p class="nkn-hero-rise mt-7 max-w-2xl text-lg leading-8 text-[#9CA9BD]" style="--nkn-delay: 170ms;">
-        Etalase portofolio dan arsip pengembangan karya digital di dalam
-        ekosistem Nafeka Kreasi Nusantara dan NKNVERSE.
+      <p class="nkn-hero-rise mt-6 max-w-2xl text-base leading-8 text-[#9CA9BD] sm:text-lg" style="--nkn-delay: 160ms;">
+        Katalog produk digital, perangkat lunak, eksperimen kreatif, serta arsip
+        historis yang didokumentasikan di dalam ekosistem NKNVERSE.
       </p>
 
-      <div class="nkn-hero-rise mt-12 flex flex-wrap items-center gap-x-8 gap-y-4 border-t border-white/10 pt-8 text-sm" style="--nkn-delay: 250ms;">
+      <div class="nkn-hero-rise mt-10 flex flex-wrap items-center gap-x-8 gap-y-4 border-t border-white/10 pt-7 text-sm" style="--nkn-delay: 240ms;">
         <div class="flex items-baseline gap-2.5">
           <span class="font-mono text-2xl font-bold tabular-nums text-[#E9F1FF]">
             {String(projects.length).padStart(2, '0')}
@@ -76,19 +76,19 @@ const projectsSchema = {
         <span aria-hidden="true" class="hidden h-4 w-px bg-white/15 sm:inline-block"></span>
 
         <div class="flex items-baseline gap-2.5">
-          <span class="font-mono text-2xl font-bold tabular-nums text-slate-300">
-            {String(archivedCount).padStart(2, '0')}
+          <span class="font-mono text-2xl font-bold tabular-nums text-emerald-300">
+            {String(completedCount).padStart(2, '0')}
           </span>
-          <span class="text-[#9CA9BD]">Archived</span>
+          <span class="text-[#9CA9BD]">Selesai</span>
         </div>
 
         <span aria-hidden="true" class="hidden h-4 w-px bg-white/15 sm:inline-block"></span>
 
         <div class="flex items-baseline gap-2.5">
-          <span class="font-mono text-2xl font-bold tabular-nums text-emerald-400">
-            {String(completedCount).padStart(2, '0')}
+          <span class="font-mono text-2xl font-bold tabular-nums text-[#35C8FF]">
+            {String(devCount).padStart(2, '0')}
           </span>
-          <span class="text-[#9CA9BD]">Completed</span>
+          <span class="text-[#9CA9BD]">Pengembangan</span>
         </div>
 
         <span aria-hidden="true" class="hidden h-4 w-px bg-white/15 sm:inline-block"></span>
@@ -97,29 +97,29 @@ const projectsSchema = {
           <span class="font-mono text-2xl font-bold tabular-nums text-[#B4AEFF]">
             {String(conceptCount).padStart(2, '0')}
           </span>
-          <span class="text-[#9CA9BD]">Concept</span>
+          <span class="text-[#9CA9BD]">Konsep</span>
         </div>
 
         <span aria-hidden="true" class="hidden h-4 w-px bg-white/15 sm:inline-block"></span>
 
         <div class="flex items-baseline gap-2.5">
-          <span class="font-mono text-2xl font-bold tabular-nums text-amber-300">
-            {String(devCount).padStart(2, '0')}
+          <span class="font-mono text-2xl font-bold tabular-nums text-slate-300">
+            {String(archivedCount).padStart(2, '0')}
           </span>
-          <span class="text-[#9CA9BD]">In Development</span>
+          <span class="text-[#9CA9BD]">Arsip</span>
         </div>
       </div>
     </div>
   </section>
 
   <!-- Projects Catalog -->
-  <section class="bg-[#0E1526] py-20 sm:py-28">
+  <section class="bg-[#0E1526] py-20 sm:py-24">
     <div class="mx-auto max-w-7xl px-6 lg:px-10">
       {
         projects.length > 0 ? (
           <>
-            <!-- Minimalist Search & Filter Toolbar -->
-            <div class="mb-6 flex flex-col gap-3 border-b border-white/10 pb-4 lg:flex-row lg:items-center lg:justify-between">
+            <!-- Search, Filter & Sort Toolbar -->
+            <div class="mb-8 flex flex-col gap-3 border-b border-white/10 pb-5 lg:flex-row lg:items-center lg:justify-between">
               <div class="relative flex-1 lg:max-w-sm">
                 <svg class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9CA9BD]/70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                   <circle cx="11" cy="11" r="8" />
@@ -128,7 +128,7 @@ const projectsSchema = {
                 <input
                   id="projects-search-input"
                   type="search"
-                  placeholder="Cari judul, kategori, atau teknologi..."
+                  placeholder="Cari nama proyek, kategori, atau teknologi..."
                   class="h-10 w-full rounded-xl border border-white/12 bg-[#121A2B] pl-10 pr-4 text-xs text-[#E9F1FF] outline-none transition placeholder:text-[#9CA9BD]/60 focus:border-[#35C8FF]"
                 />
               </div>
@@ -156,11 +156,22 @@ const projectsSchema = {
                   <option value="archived">Archived</option>
                 </select>
 
+                <select
+                  id="projects-sort-select"
+                  aria-label="Urutkan proyek"
+                  class="h-10 rounded-xl border border-white/12 bg-[#121A2B] px-3.5 text-xs font-medium text-[#E9F1FF] outline-none transition focus:border-[#35C8FF]"
+                >
+                  <option value="featured">Urutkan: Unggulan</option>
+                  <option value="newest">Terbaru</option>
+                  <option value="az">Judul A–Z</option>
+                  <option value="za">Judul Z–A</option>
+                </select>
+
                 <span
                   id="projects-count"
-                  class="font-mono text-xs tabular-nums text-[#35C8FF] whitespace-nowrap px-1"
+                  class="px-1 font-mono text-xs tabular-nums text-[#35C8FF] whitespace-nowrap"
                 >
-                  {String(projects.length).padStart(2, '0')} Projects
+                  {String(projects.length).padStart(2, '0')} Karya
                 </span>
               </div>
             </div>
@@ -171,9 +182,12 @@ const projectsSchema = {
                   data-project-item
                   data-category={project.category}
                   data-status={project.status}
+                  data-title={project.title.toLowerCase()}
+                  data-featured={project.featured ? '1' : '0'}
+                  data-updated={project.updatedAt ?? ''}
                   data-search={`${project.title} ${project.description} ${project.category} ${project.technologies.join(' ')}`.toLowerCase()}
                   data-anim="skew-glide"
-                  data-anim-delay={String((index % 3) * 100)}
+                  data-anim-delay={String((index % 3) * 90)}
                   class="h-full"
                 >
                   <ProjectCard project={project} index={index} />
@@ -243,6 +257,7 @@ const projectsSchema = {
   const searchInput = document.getElementById('projects-search-input') as HTMLInputElement | null;
   const catSelect = document.getElementById('projects-cat-select') as HTMLSelectElement | null;
   const statusSelect = document.getElementById('projects-status-select') as HTMLSelectElement | null;
+  const sortSelect = document.getElementById('projects-sort-select') as HTMLSelectElement | null;
   const projectItems = Array.from(document.querySelectorAll<HTMLElement>('[data-project-item]'));
   const countLabel = document.getElementById('projects-count');
   const emptyState = document.getElementById('projects-empty-filter');
@@ -257,8 +272,13 @@ const projectsSchema = {
     new URLSearchParams(window.location.search).get('page') || '1',
     10,
   );
+  const originalOrder = new Map<HTMLElement, number>(
+    projectItems.map((item, idx) => [item, idx]),
+  );
+
   let activeCategory = 'Semua';
   let activeStatus = 'all';
+  let activeSort = sortSelect?.value || 'featured';
   let searchQ = '';
   let pageSize = Number(pageSizeSelect?.value || 6) || 6;
   let currentPage = Number.isFinite(initialPageParam) && initialPageParam >= 1 ? initialPageParam : 1;
@@ -277,9 +297,37 @@ const projectsSchema = {
     }
   }
 
+  function sortItems(items: HTMLElement[]): HTMLElement[] {
+    const copy = [...items];
+    copy.sort((a, b) => {
+      if (activeSort === 'az') {
+        return (a.dataset.title ?? '').localeCompare(b.dataset.title ?? '', 'id');
+      }
+      if (activeSort === 'za') {
+        return (b.dataset.title ?? '').localeCompare(a.dataset.title ?? '', 'id');
+      }
+      if (activeSort === 'newest') {
+        const ta = Date.parse(a.dataset.updated ?? '') || 0;
+        const tb = Date.parse(b.dataset.updated ?? '') || 0;
+        if (tb !== ta) return tb - ta;
+        return (originalOrder.get(a) ?? 0) - (originalOrder.get(b) ?? 0);
+      }
+      const fa = a.dataset.featured === '1' ? 1 : 0;
+      const fb = b.dataset.featured === '1' ? 1 : 0;
+      if (fb !== fa) return fb - fa;
+      return (originalOrder.get(a) ?? 0) - (originalOrder.get(b) ?? 0);
+    });
+    return copy;
+  }
+
   function renderProjects(scrollToGrid = false) {
     const q = searchQ.trim().toLowerCase();
-    const matched = projectItems.filter((item) => {
+    const sortedAll = sortItems(projectItems);
+    if (grid) {
+      sortedAll.forEach((item) => grid.appendChild(item));
+    }
+
+    const matched = sortedAll.filter((item) => {
       const itemCategory = item.dataset.category ?? '';
       const itemStatus = item.dataset.status ?? '';
       const itemSearch = item.dataset.search ?? '';
@@ -297,14 +345,14 @@ const projectsSchema = {
     const endIdx = startIdx + pageSize;
     const visibleSet = new Set(matched.slice(startIdx, endIdx));
 
-    projectItems.forEach((item) => {
+    sortedAll.forEach((item) => {
       const visible = visibleSet.has(item);
       item.classList.toggle('hidden', !visible);
       if (visible) item.setAttribute('data-anim-state', 'in');
     });
 
     if (countLabel) {
-      countLabel.textContent = `${String(total).padStart(2, '0')} ${total === 1 ? 'Project' : 'Projects'}`;
+      countLabel.textContent = `${String(total).padStart(2, '0')} Karya`;
     }
 
     if (emptyState && grid) {
@@ -320,7 +368,7 @@ const projectsSchema = {
         paginationWrap.classList.remove('hidden');
         paginationWrap.classList.add('flex');
         const showingEnd = Math.min(endIdx, total);
-        pageInfo.textContent = `Menampilkan ${startIdx + 1}–${showingEnd} dari ${total} proyek (Hal ${currentPage}/${totalPages})`;
+        pageInfo.textContent = `Menampilkan ${startIdx + 1}–${showingEnd} dari ${total} karya (Hal ${currentPage}/${totalPages})`;
 
         pageButtons.replaceChildren();
         const makeBtn = (label: string, page: number, disabled: boolean, active = false) => {
@@ -385,6 +433,13 @@ const projectsSchema = {
     renderProjects();
   });
 
+  sortSelect?.addEventListener('change', () => {
+    activeSort = sortSelect.value || 'featured';
+    currentPage = 1;
+    syncUrlPage(currentPage);
+    renderProjects();
+  });
+
   pageSizeSelect?.addEventListener('change', () => {
     pageSize = Number(pageSizeSelect.value) || 6;
     currentPage = 1;
@@ -395,11 +450,13 @@ const projectsSchema = {
   resetButton?.addEventListener('click', () => {
     activeCategory = 'Semua';
     activeStatus = 'all';
+    activeSort = 'featured';
     searchQ = '';
     currentPage = 1;
     if (searchInput) searchInput.value = '';
     if (catSelect) catSelect.value = 'Semua';
     if (statusSelect) statusSelect.value = 'all';
+    if (sortSelect) sortSelect.value = 'featured';
     syncUrlPage(currentPage);
     renderProjects();
   });

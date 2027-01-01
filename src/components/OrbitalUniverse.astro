@@ -44,6 +44,8 @@ import universePortalImg from '../assets/images/nknverse_universe_portal_1796385
         alt="Visual portal orbital NKNVERSE"
         loading="eager"
         decoding="async"
+        referrerpolicy="no-referrer"
+        onerror="this.style.display='none'"
         class="h-full w-full object-cover opacity-90"
       />
       <div
@@ -54,61 +56,61 @@ import universePortalImg from '../assets/images/nknverse_universe_portal_1796385
         aria-hidden="true"
         class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center"
       >
-        <span class="font-mono text-[10px] tracking-[0.28em] text-[#35C8FF] uppercase">
+        <span class="font-mono text-[10px] tracking-[0.26em] text-[#35C8FF]">
           NKN · VERSE
         </span>
-        <span class="mt-1 font-display text-lg font-extrabold tracking-[0.14em] text-[#E9F1FF]">
-          CORE
+        <span class="mt-1 font-display text-base font-extrabold tracking-[0.12em] text-[#E9F1FF] sm:text-lg">
+          Ecosystem
         </span>
       </div>
     </div>
   </div>
 
-  <!-- 4 Floating Realm Nodes (each bobbing out of phase) -->
-  <a
-    href="/projects"
-    class="nkn-node-bob-1 absolute left-2 top-12 z-20 rounded-xl border border-white/15 bg-[#121A2B]/90 px-3.5 py-2 backdrop-blur-md transition duration-200 hover:scale-105 hover:border-[#35C8FF]/60"
-  >
-    <span class="block font-mono text-[10px] uppercase tracking-wider text-[#35C8FF]">
-      01 · Realm
-    </span>
-    <span class="mt-0.5 block font-display text-xs font-bold text-[#E9F1FF]">
-      Projects
-    </span>
-  </a>
-
+  <!-- 4 Floating Realm Nodes matching the four primary dimensions -->
   <a
     href="/journal"
-    class="nkn-node-bob-2 absolute right-1 top-20 z-20 rounded-xl border border-white/15 bg-[#121A2B]/90 px-3.5 py-2 backdrop-blur-md transition duration-200 hover:scale-105 hover:border-[#635BFF]/70"
+    class="nkn-node-bob-1 absolute left-2 top-8 z-20 rounded-xl border border-white/15 bg-[#121A2B]/90 px-3 py-2 backdrop-blur-md transition duration-200 hover:scale-105 hover:border-[#35C8FF]/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#35C8FF] sm:left-3 sm:top-12 sm:px-3.5"
   >
-    <span class="block font-mono text-[10px] uppercase tracking-wider text-[#A59EFF]">
-      02 · Realm
+    <span class="block font-mono text-[10px] tabular-nums text-[#35C8FF]">
+      01
     </span>
-    <span class="mt-0.5 block font-display text-xs font-bold text-[#E9F1FF]">
+    <span class="mt-0.5 block font-display text-xs font-semibold text-[#E9F1FF] whitespace-nowrap">
       Journal
     </span>
   </a>
 
   <a
-    href="/gamevault"
-    class="nkn-node-bob-3 absolute bottom-14 left-0 z-20 rounded-xl border border-white/15 bg-[#121A2B]/90 px-3.5 py-2 backdrop-blur-md transition duration-200 hover:scale-105 hover:border-[#35C8FF]/60"
+    href="/projects"
+    class="nkn-node-bob-2 absolute right-2 top-14 z-20 rounded-xl border border-white/15 bg-[#121A2B]/90 px-3 py-2 backdrop-blur-md transition duration-200 hover:scale-105 hover:border-[#635BFF]/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#35C8FF] sm:right-2 sm:top-20 sm:px-3.5"
   >
-    <span class="block font-mono text-[10px] uppercase tracking-wider text-[#35C8FF]">
-      03 · Realm
+    <span class="block font-mono text-[10px] tabular-nums text-[#A59EFF]">
+      02
     </span>
-    <span class="mt-0.5 block font-display text-xs font-bold text-[#E9F1FF]">
+    <span class="mt-0.5 block font-display text-xs font-semibold text-[#E9F1FF] whitespace-nowrap">
+      Projects
+    </span>
+  </a>
+
+  <a
+    href="/gamevault"
+    class="nkn-node-bob-3 absolute bottom-12 left-2 z-20 rounded-xl border border-white/15 bg-[#121A2B]/90 px-3 py-2 backdrop-blur-md transition duration-200 hover:scale-105 hover:border-[#35C8FF]/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#35C8FF] sm:bottom-14 sm:left-1 sm:px-3.5"
+  >
+    <span class="block font-mono text-[10px] tabular-nums text-[#35C8FF]">
+      03
+    </span>
+    <span class="mt-0.5 block font-display text-xs font-semibold text-[#E9F1FF] whitespace-nowrap">
       GameVault
     </span>
   </a>
 
   <a
     href="/creator"
-    class="nkn-node-bob-4 absolute bottom-10 right-3 z-20 rounded-xl border border-white/15 bg-[#121A2B]/90 px-3.5 py-2 backdrop-blur-md transition duration-200 hover:scale-105 hover:border-[#635BFF]/70"
+    class="nkn-node-bob-4 absolute bottom-8 right-2 z-20 rounded-xl border border-white/15 bg-[#121A2B]/90 px-3 py-2 backdrop-blur-md transition duration-200 hover:scale-105 hover:border-[#635BFF]/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#35C8FF] sm:bottom-10 sm:right-3 sm:px-3.5"
   >
-    <span class="block font-mono text-[10px] uppercase tracking-wider text-[#A59EFF]">
-      04 · Realm
+    <span class="block font-mono text-[10px] tabular-nums text-[#A59EFF]">
+      04
     </span>
-    <span class="mt-0.5 block font-display text-xs font-bold text-[#E9F1FF]">
+    <span class="mt-0.5 block font-display text-xs font-semibold text-[#E9F1FF] whitespace-nowrap">
       Creator
     </span>
   </a>
@@ -124,7 +126,7 @@ import universePortalImg from '../assets/images/nknverse_universe_portal_1796385
       const rect = stage.getBoundingClientRect();
       const nx = (e.clientX - rect.left) / rect.width - 0.5;
       const ny = (e.clientY - rect.top) / rect.height - 0.5;
-      stage.style.transform = `perspective(900px) rotateX(${(-ny * 9).toFixed(2)}deg) rotateY(${(nx * 9).toFixed(2)}deg)`;
+      stage.style.transform = `perspective(900px) rotateX(${(-ny * 8).toFixed(2)}deg) rotateY(${(nx * 8).toFixed(2)}deg)`;
     });
 
     stage.addEventListener('pointerleave', () => {
@@ -141,13 +143,16 @@ import universePortalImg from '../assets/images/nknverse_universe_portal_1796385
       canvas.height = size * dpr;
       ctx.scale(dpr, dpr);
 
-      const particles = Array.from({ length: 28 }, (_, i) => ({
-        angle: (i / 28) * Math.PI * 2,
+      const particles = Array.from({ length: 24 }, (_, i) => ({
+        angle: (i / 24) * Math.PI * 2,
         radius: 130 + (i % 5) * 24,
-        speed: (0.0012 + (i % 4) * 0.0005) * (i % 2 === 0 ? 1 : -1),
-        dotSize: i % 3 === 0 ? 2.1 : 1.3,
-        color: i % 2 === 0 ? 'rgba(53, 200, 255, 0.55)' : 'rgba(99, 91, 255, 0.55)',
+        speed: (0.0011 + (i % 4) * 0.00045) * (i % 2 === 0 ? 1 : -1),
+        dotSize: i % 3 === 0 ? 2 : 1.25,
+        color: i % 2 === 0 ? 'rgba(53, 200, 255, 0.5)' : 'rgba(99, 91, 255, 0.5)',
       }));
+
+      let rafId = 0;
+      let inView = true;
 
       const drawFrame = () => {
         ctx.clearRect(0, 0, size, size);
@@ -164,12 +169,46 @@ import universePortalImg from '../assets/images/nknverse_universe_portal_1796385
           ctx.fill();
         }
 
-        if (!reducedMotion) {
-          requestAnimationFrame(drawFrame);
+        if (!reducedMotion && inView && !document.hidden) {
+          rafId = requestAnimationFrame(drawFrame);
+        } else {
+          rafId = 0;
+        }
+      };
+
+      const startLoop = () => {
+        if (!reducedMotion && inView && !document.hidden && !rafId) {
+          rafId = requestAnimationFrame(drawFrame);
+        }
+      };
+
+      const stopLoop = () => {
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
         }
       };
 
       drawFrame();
+
+      if (!reducedMotion) {
+        document.addEventListener('visibilitychange', () => {
+          if (document.hidden) stopLoop();
+          else startLoop();
+        });
+
+        if ('IntersectionObserver' in window && stage) {
+          const io = new IntersectionObserver(
+            (entries) => {
+              inView = entries.some((entry) => entry.isIntersecting);
+              if (inView) startLoop();
+              else stopLoop();
+            },
+            { threshold: 0.05 },
+          );
+          io.observe(stage);
+        }
+      }
     }
   }
 </script>

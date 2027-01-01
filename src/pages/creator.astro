@@ -79,7 +79,7 @@ const creatorSchema = profile
         >
           <div class="mx-auto flex max-w-7xl flex-col gap-3 px-6 sm:flex-row sm:items-center sm:justify-between lg:px-10">
             <div class="flex items-center gap-3">
-              <span class="font-mono text-xs uppercase tracking-[0.22em] text-[#35C8FF]">
+              <span class="font-mono text-xs tracking-[0.14em] text-[#35C8FF]">
                 Pilih Creator
               </span>
               <span class="font-mono text-xs tabular-nums text-[#9CA9BD]">
@@ -140,10 +140,10 @@ const creatorSchema = profile
             <div class="lg:col-span-7">
               <span
                 id="creator-detail-location"
-                class="nkn-hero-rise block font-mono text-xs tracking-[0.22em] text-[#35C8FF] uppercase"
+                class="nkn-hero-rise block font-mono text-xs tracking-[0.14em] text-[#35C8FF]"
                 style="--nkn-delay: 0ms;"
               >
-                CREATOR PROFILE · {profile.location || 'Indonesia · Nafeka Ecosystem'}
+                04 · Creator · {profile.location || 'Indonesia · Nafeka Ecosystem'}
               </span>
 
               <h1
@@ -245,7 +245,7 @@ const creatorSchema = profile
                     class="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0B1020]/90 via-transparent to-transparent"
                   ></div>
                   <div class="absolute inset-x-5 bottom-5">
-                    <p class="font-mono text-[11px] uppercase tracking-widest text-[#35C8FF]">
+                    <p class="font-mono text-[11px] tracking-wide text-[#35C8FF]">
                       An Ecosystem by Nafeka
                     </p>
                     <p id="creator-detail-card-name" class="mt-1 font-display text-lg font-bold text-[#E9F1FF]">
@@ -263,11 +263,11 @@ const creatorSchema = profile
           <div class="mx-auto grid max-w-7xl gap-12 px-6 lg:grid-cols-12 lg:px-10">
             <div data-anim="slide-left" class="space-y-8 lg:col-span-7">
               <div>
-                <span class="font-mono text-xs tracking-[0.22em] text-[#35C8FF] uppercase">
-                  Creative Journey &amp; Experience
+                <span class="font-mono text-xs tracking-[0.14em] text-[#35C8FF]">
+                  Perjalanan Kreatif
                 </span>
                 <h2 class="mt-4 font-display text-3xl font-bold tracking-tight text-[#E9F1FF] sm:text-4xl">
-                  From Ideas to Living Digital Experiences.
+                  Where Ideas Become Experiences.
                 </h2>
                 <p id="creator-detail-journey" class="mt-5 text-base leading-8 text-[#9CA9BD]">
                   {profile.journeySummary}
@@ -287,15 +287,11 @@ const creatorSchema = profile
                 }
               >
                 <h2 class="font-display text-lg font-bold text-[#E9F1FF]">
-                  Skills &amp; Expertise
+                  Keahlian &amp; Eksplorasi
                 </h2>
-                <div id="creator-detail-skills" class="mt-4 flex flex-wrap gap-2">
-                  {profile.skills.map((skill) => (
-                    <span class="rounded-lg border border-white/10 bg-[#0B1020] px-3 py-1.5 font-mono text-xs text-[#E9F1FF]">
-                      {skill}
-                    </span>
-                  ))}
-                </div>
+                <p id="creator-detail-skills" class="mt-4 font-mono text-xs leading-7 text-[#E9F1FF]/90">
+                  {profile.skills.join(' · ')}
+                </p>
               </div>
 
               <div
@@ -333,21 +329,21 @@ const creatorSchema = profile
           class="pointer-events-none absolute -top-24 left-1/3 -z-10 h-96 w-96 rounded-full bg-[#635BFF]/16 blur-3xl"
         ></div>
         <div class="mx-auto max-w-3xl px-6 text-center lg:px-10">
-          <span class="nkn-hero-rise inline-block font-mono text-xs tracking-[0.22em] text-[#35C8FF] uppercase">
-            CREATOR PROFILE
+          <span class="nkn-hero-rise inline-block font-mono text-xs tracking-[0.14em] text-[#35C8FF]">
+            04 · Creator · Nafeka Ecosystem
           </span>
           <h1 class="nkn-hero-rise mt-6 font-display text-4xl font-extrabold tracking-tight text-[#E9F1FF] sm:text-5xl" style="--nkn-delay: 80ms;">
-            Profil Creator belum diatur.
+            Where Ideas Become Experiences.
           </h1>
           <p class="nkn-hero-rise mt-5 text-base leading-8 text-[#9CA9BD]" style="--nkn-delay: 160ms;">
-            Belum ada data identitas kreator yang tersimpan di database. Lengkapi foto, biografi, perjalanan karya, keahlian, dan minat melalui panel Admin.
+            NKNVERSE dibangun dan dikelola secara independen sebagai ruang eksplorasi teknologi, kreativitas digital, dan pengalaman interaktif di bawah ekosistem Nafeka Kreasi Nusantara. Profil detail kreator akan segera ditampilkan.
           </p>
           <div class="nkn-hero-rise mt-9 flex flex-wrap justify-center gap-4" style="--nkn-delay: 240ms;">
             <a
-              href="/admin?tab=creator"
+              href="/projects"
               class="nkn-sheen inline-flex min-h-11 items-center rounded-full bg-[#635BFF] px-7 py-3 text-xs font-bold text-[#E9F1FF] transition hover:bg-[#756EFF]"
             >
-              Isi Profil di Admin ↗
+              Jelajahi Karya ↗
             </a>
             <a
               href="/contact"
@@ -368,8 +364,8 @@ const creatorSchema = profile
         <div class="mx-auto max-w-7xl px-6 lg:px-10">
           <div class="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <span class="font-mono text-xs tracking-[0.22em] text-[#35C8FF] uppercase">
-                Selected Works
+              <span class="font-mono text-xs tracking-[0.14em] text-[#35C8FF]">
+                Karya Pilihan
               </span>
               <h2 class="mt-4 font-display text-3xl font-bold tracking-tight text-[#E9F1FF] sm:text-4xl">
                 Karya Pilihan dalam Ekosistem.
@@ -400,8 +396,8 @@ const creatorSchema = profile
   <section class="bg-[#0E1526] py-16">
     <div class="mx-auto flex max-w-7xl flex-col items-start justify-between gap-6 px-6 sm:flex-row sm:items-center lg:px-10">
       <div>
-        <p class="font-mono text-xs tracking-[0.2em] text-[#35C8FF] uppercase">
-          Connect
+        <p class="font-mono text-xs tracking-[0.14em] text-[#35C8FF]">
+          Kontak &amp; Kolaborasi
         </p>
         <h2 class="mt-2 font-display text-2xl font-bold text-[#E9F1FF]">
           Tertarik berdiskusi atau berkolaborasi?
@@ -417,10 +413,10 @@ const creatorSchema = profile
           Kirim Pesan ↗
         </a>
         <a
-          href="/admin?tab=creator"
+          href="/about"
           class="inline-flex min-h-11 items-center rounded-full border border-white/20 px-5 py-2.5 text-xs font-semibold text-[#E9F1FF] transition hover:border-[#635BFF] hover:text-[#A59EFF]"
         >
-          Kelola Profil di Admin
+          Tentang NKNVERSE
         </a>
       </div>
     </div>
@@ -477,7 +473,7 @@ const creatorSchema = profile
       });
 
       if (detailLocation) {
-        detailLocation.textContent = `CREATOR PROFILE · ${creator.location || 'Indonesia · Nafeka Ecosystem'}`;
+        detailLocation.textContent = `04 · Creator · ${creator.location || 'Indonesia · Nafeka Ecosystem'}`;
       }
       if (detailName) detailName.textContent = creator.displayName;
       if (detailRole) detailRole.textContent = creator.role;
@@ -532,18 +528,12 @@ const creatorSchema = profile
       }
 
       if (detailSkillsBox && detailSkills) {
-        detailSkills.replaceChildren();
         if (creator.skills.length > 0) {
           detailSkillsBox.classList.remove('hidden');
-          for (const skill of creator.skills) {
-            const span = document.createElement('span');
-            span.className =
-              'rounded-lg border border-white/10 bg-[#0B1020] px-3 py-1.5 font-mono text-xs text-[#E9F1FF]';
-            span.textContent = skill;
-            detailSkills.appendChild(span);
-          }
+          detailSkills.textContent = creator.skills.join(' · ');
         } else {
           detailSkillsBox.classList.add('hidden');
+          detailSkills.textContent = '';
         }
       }
 
