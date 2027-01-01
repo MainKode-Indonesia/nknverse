@@ -453,3 +453,52 @@ input:disabled {
   gap: 8px;
   padding-top: 8px;
 }
+
+/* Watermark khusus Nafeka Kreasi Nusantara */
+.wm-overlay {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  z-index: 9998;
+}
+
+.wm-grid {
+  position: absolute;
+  inset: -40%;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  align-content: space-around;
+  justify-items: center;
+  gap: 88px 44px;
+  transform: rotate(-24deg);
+}
+
+.wm-item {
+  color: rgba(148, 163, 184, 0.24);
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  white-space: nowrap;
+  text-transform: uppercase;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+
+.wm-signature {
+  position: fixed;
+  right: 18px;
+  bottom: 16px;
+  z-index: 9999;
+  pointer-events: none;
+  user-select: none;
+  padding: 7px 14px;
+  border-radius: 8px;
+  background: rgba(17, 22, 34, 0.92);
+  border: 1px solid rgba(99, 102, 241, 0.55);
+  color: #e6eaf2;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+}
