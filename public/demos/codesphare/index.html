@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CodeSphere Demo</title>
+  <link rel="stylesheet" href="codesphare/style.css" />
+</head>
+
+<body>
+  <!-- 1. LOGIN VIEW -->
+  <section id="login-view" class="center-page">
+    <div class="card login-card">
+      <h1>CodeSphere <span class="muted">Demo</span></h1>
+      <p class="sub">Isi email dan password apa saja untuk masuk. Auth asli tersedia di <strong>(fullcode)</strong>.</p>
+
+      <form id="login-form" class="stack">
+        <label>
+          <span>Email</span>
+          <input id="login-email" type="email" placeholder="nama@contoh.com" />
+        </label>
+        <label>
+          <span>Password</span>
+          <input id="login-password" type="password" placeholder="••••••" />
+        </label>
+        <p id="login-error" class="error hidden">Email dan password tidak boleh kosong.</p>
+        <button type="submit" class="btn primary">Masuk Demo</button>
+      </form>
+
+      <p class="note">
+        Firebase Auth &amp; Cloud Firestore: <strong>(fullcode)</strong>
+      </p>
+    </div>
+  </section>
+
+  <!-- 2. WORKSPACES VIEW -->
+  <section id="workspaces-view" class="page hidden">
+    <header class="topbar">
+      <div class="brand">CodeSphere <span class="muted">Demo</span></div>
+      <div class="topbar-right">
+        <span id="user-email-label" class="muted small"></span>
+        <button id="logout-btn" type="button" class="btn">Keluar</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <div class="row-between">
+        <div>
+          <h2>Workspaces</h2>
+          <p class="sub">Tersimpan di browser (localStorage). Cloud sync: <strong>(fullcode)</strong>.</p>
+        </div>
+        <button id="open-new-ws-btn" type="button" class="btn primary">+ Workspace Baru</button>
+      </div>
+
+      <form id="new-ws-form" class="card inline-form hidden">
+        <input id="new-ws-name" type="text" placeholder="Nama workspace baru..." />
+        <button type="submit" class="btn primary">Buat</button>
+        <button id="cancel-new-ws-btn" type="button" class="btn">Batal</button>
+      </form>
+
+      <div id="workspaces-grid" class="grid"></div>
+    </main>
+  </section>
+
+  <!-- 3. STUDIO / EDITOR VIEW -->
+  <section id="studio-view" class="studio hidden">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button id="back-ws-btn" type="button" class="btn">← Workspaces</button>
+        <span id="current-ws-name" class="ws-title"></span>
+      </div>
+
+      <div class="tabs">
+        <button type="button" class="tab active" data-tab="code">Code</button>
+        <button type="button" class="tab" data-tab="preview">Preview</button>
+        <button type="button" class="tab" data-tab="settings">Settings</button>
+      </div>
+
+      <div class="topbar-right">
+        <button type="button" class="btn disabled-btn" disabled title="Memerlukan backend / Gemini API">
+          Edit with AI (fullcode)
+        </button>
+      </div>
+    </header>
+
+    <div class="studio-body">
+      <!-- Sidebar File & Folder Explorer -->
+      <aside id="sidebar" class="sidebar">
+        <div class="sidebar-head">
+          <span class="small muted">Files</span>
+          <div class="btn-group">
+            <button id="new-file-btn" type="button" class="btn xs" title="Buat file">+ File</button>
+            <button id="new-folder-btn" type="button" class="btn xs" title="Buat folder">+ Folder</button>
+          </div>
+        </div>
+
+        <form id="create-item-form" class="create-box hidden">
+          <span id="create-item-label" class="small muted"></span>
+          <input id="create-item-input" type="text" placeholder="nama..." />
+          <div class="btn-group">
+            <button type="submit" class="btn xs primary">Buat</button>
+            <button id="cancel-item-btn" type="button" class="btn xs">Batal</button>
+          </div>
+        </form>
+
+        <div id="file-tree" class="tree"></div>
+      </aside>
+
+      <!-- Main Panel -->
+      <main class="main-panel">
+        <!-- Code Tab -->
+        <div id="tab-code" class="panel">
+          <div class="editor-head">
+            <span id="active-file-path" class="mono small muted">Pilih file...</span>
+            <span id="save-status" class="small muted">localStorage</span>
+          </div>
+          <textarea id="code-editor" class="code-editor" spellcheck="false"
+            placeholder="Pilih atau buat file di sebelah kiri..."></textarea>
+        </div>
+
+        <!-- Preview Tab -->
+        <div id="tab-preview" class="panel hidden">
+          <div class="editor-head">
+            <span class="small muted">Live Preview (HTML / CSS / JS)</span>
+            <button id="reload-preview-btn" type="button" class="btn xs">Reload</button>
+          </div>
+          <iframe id="preview-frame" class="preview-frame" sandbox="allow-scripts"></iframe>
+        </div>
+
+        <!-- Settings Tab -->
+        <div id="tab-settings" class="panel settings-panel hidden">
+          <div class="settings-inner">
+            <div class="card stack">
+              <h3>Kolaborator (fullcode)</h3>
+              <p class="sub">Undang kolaborator dan edit real-time memerlukan Firebase backend.</p>
+              <div class="inline-row">
+                <input type="email" placeholder="email@teman.com" disabled />
+                <button type="button" class="btn disabled-btn" disabled>Undang (fullcode)</button>
+              </div>
+            </div>
+
+            <div class="card stack">
+              <h3>Fitur Backend / Firebase (fullcode)</h3>
+              <ul class="feature-list">
+                <li>Autentikasi email &amp; password asli <strong>(fullcode)</strong></li>
+                <li>Database &amp; sinkronisasi Cloud Firestore <strong>(fullcode)</strong></li>
+                <li>Undang &amp; kelola kolaborator real-time <strong>(fullcode)</strong></li>
+                <li>AI Code Assistant via server API <strong>(fullcode)</strong></li>
+              </ul>
+            </div>
+
+            <div class="card row-between danger-card">
+              <div>
+                <h3>Hapus Workspace</h3>
+                <p class="sub">Menghapus workspace ini dari localStorage.</p>
+              </div>
+              <button id="delete-ws-btn" type="button" class="btn danger">Hapus</button>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </section>
+
+  <!-- Simple Confirm Modal -->
+  <div id="confirm-modal" class="modal hidden">
+    <div class="card modal-card">
+      <h3 id="confirm-title">Konfirmasi</h3>
+      <p id="confirm-desc" class="sub"></p>
+      <div class="modal-actions">
+        <button id="confirm-cancel-btn" type="button" class="btn">Batal</button>
+        <button id="confirm-ok-btn" type="button" class="btn danger">Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="codesphare/app.js"></script>
+</body>
+
+</html>
